@@ -21,6 +21,7 @@ export interface Habit {
   status: Status;
   /** Rentang saat kebiasaan tidak aktif, agar tidak dihitung terlewat. */
   pauses: { from: string; to?: string }[];
+  updatedAt?: number;
 }
 
 export interface Log {
@@ -28,6 +29,7 @@ export interface Log {
   done: boolean;
   /** Hanya untuk 'reduce': hari itu terpeleset. */
   slip?: boolean;
+  updatedAt?: number;
 }
 
 export interface Data {
@@ -38,4 +40,8 @@ export interface Data {
   habits: Habit[];
   /** Kunci `${habitId}|${date}`: satu catatan per kebiasaan per hari. */
   logs: Record<string, Log>;
+  nameAt?: number;
+  /** Penanda untuk sinkronisasi: kapan semua data dikosongkan, dan kebiasaan yang dihapus permanen. */
+  resetAt?: number;
+  deleted?: Record<string, number>;
 }

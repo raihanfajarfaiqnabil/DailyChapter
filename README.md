@@ -11,9 +11,9 @@ npm test         # uji logika streak, XP, jadwal
 npm run build    # hasil produksi di dist/
 ```
 
-Stack: React, TypeScript, Vite. Data disimpan di `localStorage` perangkat.
+Stack: React, TypeScript, Vite. Data disimpan di `localStorage`; sinkronisasi opsional lewat Firebase. Bisa dipasang sebagai PWA dan dibuka offline.
 
-## Status: Tahap 1 (Core Experience)
+## Status: Tahap 1, plus sinkronisasi dan PWA
 
 Sudah ada: Beranda, kebiasaan *dibangun* dan *dikurangi*, target hitungan, frekuensi per hari atau per minggu,
 isi susulan 7 hari, kalender, progres mingguan/bulanan, XP, level, streak, tema terang/gelap, ekspor/pulihkan cadangan.
@@ -29,15 +29,26 @@ isi susulan 7 hari, kalender, progres mingguan/bulanan, XP, level, streak, tema 
 - **Arsip tidak menghapus riwayat** dan masa arsip tidak dihitung terlewat.
 - **Navigasi 4 tab.** Tab Jadwal baru ditambahkan saat fiturnya ada.
 
+## Firebase (sinkronisasi dan push)
+
+Yang perlu disiapkan di Firebase Console proyek `evermoreproject23`:
+
+1. **Authentication > Sign-in method:** aktifkan Google.
+2. **Authentication > Settings > Authorized domains:** tambahkan domain tempat aplikasi dipasang.
+3. **Realtime Database > Rules:** **gabungkan** blok `dailychapter` dari `database.rules.json` ke aturan yang ada.
+   Jangan menimpa aturan milik aplikasi lain. Jika aturan di root mengizinkan baca/tulis bebas,
+   aturan di bawahnya tidak bisa mencabutnya, jadi data belum privat.
+
+Data ada di `dailychapter/users/{uid}`. Yang terbaru menang per kebiasaan dan per catatan.
+
 ## Batasan saat ini
 
-- Belum bisa dipasang sebagai PWA atau dibuka tanpa jaringan (belum ada service worker).
+- Pengingat terjadwal belum ada. Aplikasi baru mendaftarkan perangkat untuk push; pengirimnya butuh server
+  (mis. Cloud Functions terjadwal, paket Blaze).
 - Mengubah frekuensi kebiasaan ikut mengubah perhitungan persentase dan streak masa lalu.
+- Sinkronisasi menulis seluruh data tiap ada perubahan; cukup untuk pemakaian pribadi.
 
 ## Berikutnya
 
-- **Tahap 2:** jadwal, pengingat, achievement, statistik lanjutan, foto profil.
-- **Tahap 3:** PWA, autentikasi, sinkronisasi cloud, Android (Capacitor) dengan notifikasi native.
-
-Catatan pengingat: PWA tidak bisa menjamin notifikasi terjadwal saat aplikasi tertutup tanpa server push.
-Pengingat yang andal tanpa server baru tersedia di versi Android.
+- Jadwal, pengingat, achievement, statistik lanjutan, foto profil.
+- Android (Capacitor) dengan notifikasi native.

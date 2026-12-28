@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, daysBetween, format, toKey, fromKey, weekStart, weekday } from '../lib/date';
-import { daySummary, rate, streak, totalXp } from '../lib/stats';
+import { daySummary, getLog, rate, streak, totalXp } from '../lib/stats';
 import type { Data } from '../lib/types';
 
 const monthStart = (key: string) => `${key.slice(0, 7)}-01`;
@@ -39,8 +39,8 @@ export function Progress({ data, today }: { data: Data; today: string }) {
   const best = habits.reduce((a, b) => (b.s.best > (a?.s.best ?? 0) ? b : a), undefined as (typeof habits)[number] | undefined);
 
   const history = data.habits
-    .map((h) => ({ h, log: data.logs[`${h.id}|${picked}`] }))
-    .filter((x) => x.log);
+    .map((h) => ({ h, log: getLog(data, h.id, picked) }))
+    .flatMap(({ h, log }) => (log ? [{ h, log }] : []));
 
   return (
     <div className="page">

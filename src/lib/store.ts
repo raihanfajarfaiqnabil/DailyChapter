@@ -5,7 +5,7 @@ import type { Data, Habit, Log, Status } from './types';
 
 const KEY = 'dailychapter:v1';
 
-const empty = (): Data => ({ version: 1, name: '', theme: 'system', createdAt: toKey(new Date()), habits: [], logs: {} });
+export const empty = (): Data => ({ version: 1, name: '', theme: 'system', createdAt: toKey(new Date()), habits: [], logs: {} });
 
 /** Validasi ringan untuk data tersimpan dan berkas cadangan. */
 export const parseData = (raw: string): Data => {
@@ -57,10 +57,12 @@ window.addEventListener('storage', (e) => {
   }
 });
 
-const subscribe = (l: () => void) => {
+export const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => void listeners.delete(l);
 };
+
+export const getData = () => state;
 
 export const useData = () => useSyncExternalStore(subscribe, () => state);
 export const useSaveFailed = () => useSyncExternalStore(subscribe, () => saveFailed);
@@ -78,21 +80,28 @@ export const useTheme = (theme: Data['theme']) => {
   }, [theme]);
 };
 
+/** Selalu lebih baru dari versi sebelumnya, walau jam perangkat lain sedikit lebih cepat. */
+const stamp = (previous = 0) => Math.max(Date.now(), previous + 1);
+
 export const setLog = (habitId: string, date: string, log: Log | null) =>
   update((d) => {
-    const logs = { ...d.logs };
-    if (log) logs[logKey(habitId, date)] = log;
-    else delete logs[logKey(habitId, date)];
-    return { ...d, logs };
+    const key = logKey(habitId, date);
+    const updatedAt = stamp(d.logs[key]?.updatedAt);
+    return { ...d, logs: { ...d.logs, [key]: { ...(log ?? { count: 0, done: false }), updatedAt } } };
   });
 
 export const saveHabit = (habit: Habit) =>
-  update((d) => ({
-    ...d,
-    habits: d.habits.some((h) => h.id === habit.id)
-      ? d.habits.map((h) => (h.id === habit.id ? habit : h))
-      : [...d.habits, habit],
-  }));
+  update((d) => {
+    const next = { ...habit, updatedAt: stamp(habit.updatedAt) };
+    return {
+      ...d,
+      habits: d.habits.some((h) => h.id === habit.id)
+        ? d.habits.map((h) => (h.id === habit.id ? next : h))
+        : [...d.habits, next],
+    };
+  });
+
+export const setName = (name: string) => update((d) => ({ ...d, name, nameAt: stamp(d.nameAt) }));
 
 /** Arsip/selesai tidak menghapus riwayat; hanya membuka jeda. */
 export const withStatus = (h: Habit, status: Status, today: string): Habit => {
@@ -108,6 +117,21 @@ export const deleteHabit = (id: string) =>
     ...d,
     habits: d.habits.filter((h) => h.id !== id),
     logs: Object.fromEntries(Object.entries(d.logs).filter(([k]) => !k.startsWith(`${id}|`))),
+    deleted: { ...d.deleted, [id]: stamp() },
   }));
 
-export const resetAll = () => update(empty);
+export const resetAll = () => update((d) => ({ ...empty(), theme: d.theme, resetAt: stamp(d.resetAt) }));
+
+/** Pemulihan cadangan menggantikan data di semua perangkat, bukan digabung. */
+export const restore = (next: Data) =>
+  update((d) => {
+    const at = stamp(d.resetAt);
+    return {
+      ...next,
+      resetAt: at,
+      nameAt: at,
+      deleted: {},
+      habits: next.habits.map((h) => ({ ...h, updatedAt: at })),
+      logs: Object.fromEntries(Object.entries(next.logs).map(([k, l]) => [k, { ...l, updatedAt: at }])),
+    };
+  });

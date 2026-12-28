@@ -1,0 +1,68 @@
+import type { Data, Habit, Log } from './types';
+
+type Stamped = { updatedAt?: number };
+
+/** JSON dengan urutan kunci tetap, untuk membandingkan isi. */
+const stable = (v: unknown): string =>
+  Array.isArray(v) ? `[${v.map(stable).join(',')}]`
+    : v && typeof v === 'object'
+      ? `{${Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${stable(x)}`).join(',')}}`
+      : JSON.stringify(v);
+
+const newer = <T extends Stamped>(a: T | undefined, b: T): T => {
+  if (!a) return b;
+  const diff = (a.updatedAt ?? 0) - (b.updatedAt ?? 0);
+  return diff ? (diff > 0 ? a : b) : stable(a) >= stable(b) ? a : b;
+};
+
+/** Isi data tanpa urutan daftar dan tanpa preferensi lokal (tema). */
+export const fingerprint = (d: Data) =>
+  stable({
+    ...d,
+    theme: undefined,
+    habits: [...d.habits].sort((a, b) => (a.id < b.id ? -1 : 1)),
+    deleted: d.deleted ?? {},
+    resetAt: d.resetAt ?? 0,
+    nameAt: d.nameAt ?? 0,
+  });
+
+/**
+ * Menggabungkan dua salinan data: per kebiasaan dan per catatan, yang terbaru menang.
+ * Penghapusan dan pengosongan diingat, sehingga data lama tidak hidup kembali.
+ */
+export const mergeData = (local: Data, remote: Data): Data => {
+  const resetAt = Math.max(local.resetAt ?? 0, remote.resetAt ?? 0);
+  const alive = (x: Stamped) => (x.updatedAt ?? 0) >= resetAt;
+
+  const deleted = { ...remote.deleted };
+  for (const [id, at] of Object.entries(local.deleted ?? {})) deleted[id] = Math.max(at, deleted[id] ?? 0);
+
+  const habits = new Map<string, Habit>();
+  for (const h of [...local.habits, ...remote.habits])
+    if (alive(h) && !deleted[h.id]) habits.set(h.id, newer(habits.get(h.id), h));
+
+  const logs: Record<string, Log> = {};
+  for (const [key, log] of [...Object.entries(local.logs), ...Object.entries(remote.logs)])
+    if (alive(log) && !deleted[key.split('|')[0]]) logs[key] = newer(logs[key], log);
+
+  const localReset = local.resetAt ?? 0;
+  const remoteReset = remote.resetAt ?? 0;
+  const createdAt =
+    localReset !== remoteReset ? (localReset > remoteReset ? local : remote).createdAt
+      : local.createdAt < remote.createdAt ? local.createdAt : remote.createdAt;
+
+  const nameDiff = (local.nameAt ?? 0) - (remote.nameAt ?? 0);
+  const nameFrom = nameDiff ? (nameDiff > 0 ? local : remote) : local.name >= remote.name ? local : remote;
+
+  return {
+    version: 1,
+    theme: local.theme,
+    name: nameFrom.name,
+    nameAt: nameFrom.nameAt,
+    createdAt,
+    resetAt,
+    deleted,
+    habits: [...habits.values()],
+    logs,
+  };
+};

@@ -4,8 +4,11 @@ import type { Data, Habit, Log } from './types';
 export const XP_PER_DONE = 10;
 
 export const logKey = (habitId: string, date: string) => `${habitId}|${date}`;
-export const getLog = (data: Data, habitId: string, date: string): Log | undefined =>
-  data.logs[logKey(habitId, date)];
+/** Catatan kosong hanyalah penanda batal centang untuk sinkronisasi. */
+export const getLog = (data: Data, habitId: string, date: string): Log | undefined => {
+  const log = data.logs[logKey(habitId, date)];
+  return log && (log.count > 0 || log.done || log.slip) ? log : undefined;
+};
 const isDone = (data: Data, h: Habit, date: string) => !!getLog(data, h.id, date)?.done;
 
 export const isActiveOn = (h: Habit, date: string) =>
