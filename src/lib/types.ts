@@ -1,0 +1,41 @@
+export type Kind = 'build' | 'reduce';
+export type Status = 'active' | 'completed' | 'archived';
+
+/** 'days' = hari tertentu; 'weekly' = sejumlah kali per minggu, harinya bebas. */
+export type Schedule =
+  | { type: 'days'; days: number[] } // 0 = Minggu
+  | { type: 'weekly'; times: number };
+
+export interface Habit {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  icon: string;
+  kind: Kind;
+  schedule: Schedule;
+  /** Hitungan per hari, mis. 8 gelas. Kebiasaan 'reduce' selalu 1. */
+  target: number;
+  unit: string;
+  startDate: string; // YYYY-MM-DD, waktu lokal
+  status: Status;
+  /** Rentang saat kebiasaan tidak aktif, agar tidak dihitung terlewat. */
+  pauses: { from: string; to?: string }[];
+}
+
+export interface Log {
+  count: number;
+  done: boolean;
+  /** Hanya untuk 'reduce': hari itu terpeleset. */
+  slip?: boolean;
+}
+
+export interface Data {
+  version: 1;
+  name: string;
+  theme: 'system' | 'light' | 'dark';
+  createdAt: string;
+  habits: Habit[];
+  /** Kunci `${habitId}|${date}`: satu catatan per kebiasaan per hari. */
+  logs: Record<string, Log>;
+}
