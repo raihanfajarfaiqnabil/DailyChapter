@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { OpenBook } from '../components/OpenBook';
 import { toast } from '../components/Toaster';
 import { clearMessage, loadCloud, login, loginEmail, register, resetPassword, useSession } from '../lib/session';
 
@@ -53,7 +52,7 @@ export function Auth() {
   return (
     <main className="auth">
       <div className="auth-hero">
-        <OpenBook />
+        <img className="auth-logo" src="./logo.png" alt="" />
         <h1>DailyChapter</h1>
         <p>Make Every Day Count.</p>
       </div>

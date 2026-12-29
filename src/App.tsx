@@ -81,7 +81,7 @@ export function App() {
   return (
     <div className="shell">
       <nav className="nav" aria-label="Utama">
-        <span className="brand"><img src="./icon.svg" alt="" />DailyChapter<small>Make Every Day Count.</small></span>
+        <span className="brand"><img src="./logo.png" alt="" />DailyChapter<small>Make Every Day Count.</small></span>
         {PAGES.map(([key, label, Icon]) => (
           <a key={key} href={`#/${key}`} aria-current={page === key ? 'page' : undefined}>
             <Icon size={21} /><span>{label}</span>
