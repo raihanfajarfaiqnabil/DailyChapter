@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromAi, parseText } from './parse';
+import { parseText } from './parse';
 
 const SKINCARE = `☀️ Pemakaian Pagi Hari
 1. Oil Free Acne Control Cleanser – Basahi wajah, tuangkan cleanser secukupnya.
@@ -33,9 +33,21 @@ describe('parseText', () => {
     expect(c).toMatchObject({ kind: 'reduce', name: 'Kurangi scrolling', schedule: { type: 'days', days: [1, 4] } });
   });
   it('teks kosong tidak menghasilkan apa pun', () => expect(parseText('  \n ✨ ')).toEqual([]));
-  it('menyaring keluaran AI', () => {
-    const out = fromAi('{"habits":[{"name":"Baca","times":["25:00","08:15"]},{"name":""}]}');
-    expect(out).toHaveLength(1);
-    expect(out[0].reminder).toBe('08:15');
+  it('memecah kalimat bebas', () => {
+    const out = parseText('aku mau bangun jam 5 pagi lalu olahraga, baca buku 10 halaman dan tidur jam 10 malam');
+    expect(out.map((h) => h.name)).toEqual(['Bangun', 'Olahraga', 'Baca buku 10 halaman', 'Tidur']);
+    expect(out.map((h) => h.reminder)).toEqual(['05:00', undefined, undefined, '22:00']);
   });
+  it('mengenali rentang hari, setengah jam, dan hitungan harian', () => {
+    const [a, b, c] = parseText('Lari senin-jumat setengah 6 pagi\nSikat gigi 2x sehari\nGym hari sabtu dan minggu pukul 4 sore');
+    expect(a).toMatchObject({ name: 'Lari', reminder: '05:30', schedule: { type: 'days', days: [1, 2, 3, 4, 5] } });
+    expect(b).toMatchObject({ name: 'Sikat gigi', target: 2, unit: 'kali' });
+    expect(c).toMatchObject({ name: 'Gym', reminder: '16:00', schedule: { type: 'days', days: [0, 6] } });
+  });
+  it('judul bertitik dua menjadi rutinitas', () => {
+    const [r, next] = parseText('Persiapan tidur:\nMatikan lampu\nRapikan meja\n\nMinum air');
+    expect(r.steps!.map((s) => s.title)).toEqual(['Matikan lampu', 'Rapikan meja']);
+    expect(next.name).toBe('Minum air');
+  });
+  it('daftar belanja angka tidak dianggap jam', () => expect(parseText('Minum 2.50 liter air')[0].reminder).toBeUndefined());
 });

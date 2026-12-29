@@ -25,10 +25,9 @@ Di APK, pengingat berbunyi seperti alarm (banyak jam per kebiasaan, tombol Seles
 hingga 200 bunyi atau 30 hari ke depan (diperbarui tiap aplikasi dibuka), dan masuk memakai email.
 Bangun lokal: `npm run android`, lalu buka folder `android` di Android Studio.
 
-## Scan teks dan AI
+## Scan teks
 
-Deteksi otomatis berbasis aturan berjalan di perangkat. "Baca dengan AI" dan "Scan foto" memakai Firebase AI Logic
-(Gemini) dan baru berfungsi setelah diaktifkan di Console (**AI Logic > Get started > Gemini Developer API**).
+Deteksi otomatis berbasis aturan (`src/lib/parse.ts`) berjalan di perangkat, tanpa AI dan tanpa internet.
 
 ## Keputusan produk
 

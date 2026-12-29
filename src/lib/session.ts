@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import { toKey } from './date';
-import { fromAi } from './parse';
 import { empty, getData, parseData, restore, setName, subscribe, update } from './store';
 import { startSync, type SyncStatus } from './sync';
 
@@ -176,13 +175,3 @@ export const restoreBackup = (date: string) =>
     restore({ ...next, theme: getData().theme });
   });
 
-export const readWithAi = async (text: string, image?: { data: string; mimeType: string }) => {
-  patch({ message: '' });
-  try {
-    await loadCloud();
-    return fromAi(await cloud!.askGemini(text, image));
-  } catch {
-    patch({ message: 'AI belum bisa dipakai. Pastikan online dan Firebase AI Logic sudah diaktifkan. Deteksi otomatis tetap bisa dipakai.' });
-    return null;
-  }
-};

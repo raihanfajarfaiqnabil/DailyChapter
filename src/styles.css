@@ -323,9 +323,8 @@ summary { cursor: pointer; min-height: 40px; display: flex; align-items: center;
 .scan-link { display: flex; align-items: center; gap: 14px; margin: 16px 0; padding: 14px; border-radius: 18px; border: 1.5px dashed var(--pine); color: var(--pine); text-decoration: none; text-align: left; }
 .scan-link span { display: grid; color: var(--ink); }
 .primary svg, .secondary svg { flex: none; }
-a.secondary, label.secondary { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+a.secondary { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
 .secondary { display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
-label.file { margin: 0; cursor: pointer; }
 .found > input { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--pine); }
 .faq { background: var(--leaf); box-shadow: var(--lift); border-radius: 16px; padding: 4px 16px; margin-bottom: 8px; }
 .faq p { padding: 0 0 12px; color: var(--muted); }

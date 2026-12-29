@@ -4,9 +4,9 @@ import { toast } from '../components/Toaster';
 
 const FAQ: [string, string][] = [
   ['Bagaimana membuat rutinitas berlangkah?', 'Buka Kebiasaan, pilih templat atau tekan Tambah, lalu isi bagian Langkah. Di Beranda, ketuk tanda panah untuk mencentang satu per satu.'],
-  ['Cara memakai Scan teks?', 'Tempel daftar Anda. Judul diikuti daftar bernomor menjadi satu rutinitas; baris lain menjadi satu kebiasaan. Kata seperti "jam 7", "8 gelas", "3x seminggu", dan "kurangi" dikenali.'],
+  ['Cara memakai Scan teks?', 'Tempel daftar Anda. Judul diikuti daftar bernomor (atau judul bertitik dua) menjadi satu rutinitas. Kalimat bebas dipecah di kata seperti "lalu" dan "dan". Dikenali: "jam 7 malam", "setengah 6", "senin-jumat", "2x sehari", "3x seminggu", "8 gelas", dan "kurangi".'],
   ['Kenapa pengingat tidak berbunyi?', 'Pakai APK agar berbunyi saat aplikasi ditutup. Izinkan Notifikasi serta "Alarm & pengingat", matikan penghemat baterai untuk DailyChapter, dan cek mode senyap atau Jangan Ganggu.'],
-  ['Apakah perlu internet?', 'Tidak untuk mencatat. Internet hanya untuk masuk, sinkronisasi, cadangan cloud, dan AI.'],
+  ['Apakah perlu internet?', 'Tidak untuk mencatat. Internet hanya untuk masuk, sinkronisasi, dan cadangan cloud.'],
   ['Bagaimana cadangan bekerja?', 'Setelah masuk dan online, data tersinkron otomatis dan disalin sekali sehari ke cloud (7 hari terakhir). Pulihkan dari halaman Profil. Anda juga bisa ekspor berkas.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];
