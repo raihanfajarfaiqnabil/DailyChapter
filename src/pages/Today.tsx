@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ScanText } from 'lucide-react';
 import { TemplateList } from '../components/TemplateList';
 import { OpenBook } from '../components/OpenBook';
 import { Ring } from '../components/Ring';
@@ -64,6 +65,7 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               <OpenBook />
               <h2>Bab pertama masih kosong</h2>
               <p>Mulai dari satu kebiasaan kecil. Pilih contoh di bawah atau tulis sendiri.</p>
+              <a className="scan-link" href="#/scan"><ScanText size={20} /><span><strong>Scan teks</strong><small>Tempel daftar, jadi kebiasaan otomatis</small></span></a>
               <TemplateList onPick={onNew} />
               <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
             </div>

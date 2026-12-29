@@ -63,8 +63,8 @@ main { padding: 16px 14px calc(112px + env(safe-area-inset-bottom)); min-width: 
 .week button { display: grid; justify-items: center; gap: 2px; padding: 8px 0 9px; border-radius: 12px; }
 .week small { color: rgb(244 241 228 / .7); font-size: .72rem; }
 .week span { font: 500 1.2rem var(--serif); }
-.week button[aria-pressed='true'] { background: var(--on-cover); color: #123429; }
-.week button[aria-pressed='true'] small { color: #3d5a50; }
+.week button[aria-pressed='true'] { background: var(--on-cover); color: var(--cover-b); }
+.week button[aria-pressed='true'] small { color: var(--cover-a); }
 .week i { width: 20px; height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--brass) calc(var(--fill) * 100%), rgb(128 128 128 / .3) 0); }
 
 .columns { margin-top: 24px; }
@@ -184,7 +184,7 @@ legend { font-size: .9rem; font-weight: 560; margin-bottom: 6px; }
   .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100dvh; }
   .nav { position: sticky; top: 14px; bottom: auto; height: calc(100dvh - 28px); margin: 14px 0 14px 14px; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 22px 12px; border-radius: 24px; color: var(--on-cover); background: var(--grain), linear-gradient(170deg, var(--cover-a), var(--cover-b)); background-blend-mode: soft-light, normal; }
   .nav a { flex: none; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; font-size: .96rem; color: rgb(244 241 228 / .76); }
-  .nav a[aria-current] { background: var(--on-cover); color: #123429; }
+  .nav a[aria-current] { background: var(--on-cover); color: var(--cover-b); }
   .brand { display: block; font: 600 1.4rem var(--serif); padding: 0 8px 26px; }
   .brand img { display: block; width: 40px; margin-bottom: 12px; border-radius: 10px; box-shadow: 0 0 0 1px rgb(214 172 92 / .6); }
   .brand small { display: block; font: 400 .8rem 'Figtree Variable', sans-serif; color: rgb(244 241 228 / .7); }
@@ -306,3 +306,26 @@ summary { cursor: pointer; min-height: 40px; display: flex; align-items: center;
 .step-editor li { display: grid; gap: 6px; padding: 10px; border-radius: 16px; box-shadow: var(--lift); background: var(--leaf); }
 .step-editor li > div { display: flex; align-items: center; gap: 4px; }
 .step-editor .switch { flex: 1; margin: 0; }
+
+/* Warna sampul */
+:root[data-accent='biru'] { --pine: #274b7a; --cover-a: #335f96; --cover-b: #142a48; }
+:root[data-accent='marun'] { --pine: #7a2f3c; --cover-a: #8d3b49; --cover-b: #3f151d; }
+:root[data-accent='ungu'] { --pine: #55407a; --cover-a: #654d90; --cover-b: #2a1e42; }
+:root[data-theme='dark'][data-accent='biru'] { --pine: #9bbcf0; --cover-a: #284a73; --cover-b: #111f36; }
+:root[data-theme='dark'][data-accent='marun'] { --pine: #eba2ad; --cover-a: #6b2b36; --cover-b: #2f1016; }
+:root[data-theme='dark'][data-accent='ungu'] { --pine: #c3b0ee; --cover-a: #4b3a6c; --cover-b: #1f1732; }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.swatches button { display: grid; justify-items: center; gap: 6px; padding: 10px 0; border-radius: 16px; font-size: .85rem; }
+.swatches i { width: 36px; height: 36px; border-radius: 50%; box-shadow: var(--lift); }
+.swatches button[aria-pressed='true'] { background: var(--leaf); box-shadow: var(--lift); font-weight: 650; }
+
+/* Scan dan bantuan */
+.scan-link { display: flex; align-items: center; gap: 14px; margin: 16px 0; padding: 14px; border-radius: 18px; border: 1.5px dashed var(--pine); color: var(--pine); text-decoration: none; text-align: left; }
+.scan-link span { display: grid; color: var(--ink); }
+.primary svg, .secondary svg { flex: none; }
+a.secondary, label.secondary { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.secondary { display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
+label.file { margin: 0; cursor: pointer; }
+.found > input { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--pine); }
+.faq { background: var(--leaf); box-shadow: var(--lift); border-radius: 16px; padding: 4px 16px; margin-bottom: 8px; }
+.faq p { padding: 0 0 12px; color: var(--muted); }

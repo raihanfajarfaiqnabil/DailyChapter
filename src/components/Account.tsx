@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { format } from '../lib/date';
+import { listBackups, restoreBackup } from '../lib/session';
 import { deleteAccount, disableNotifications, enableNotifications, loadCloud, logout, resetPassword, useSession } from '../lib/session';
 import { isNative } from '../lib/native';
 import { toast } from './Toaster';
@@ -8,6 +10,8 @@ const STATUS = { syncing: 'Menyinkronkan…', synced: 'Tersinkron.', error: 'Sin
 export function Account() {
   const { user, status, token, message } = useSession();
   useEffect(() => void loadCloud(), []);
+  const [backups, setBackups] = useState<string[] | null>(null);
+  const showBackups = async () => setBackups(await listBackups().catch(() => []));
   const canNotify = !isNative && 'Notification' in window && 'serviceWorker' in navigator;
 
   if (!user)
@@ -45,6 +49,18 @@ export function Account() {
           confirm('Hapus akun beserta semua data di cloud dan perangkat ini? Ini tidak bisa dibatalkan.') && (await deleteAccount()) && toast('Akun dihapus.')}>
           Hapus akun
         </button>
+      </div>
+      <h3>Cadangan otomatis</h3>
+      <p className="muted">Disalin sekali sehari saat online, 7 hari terakhir.</p>
+      <div className="buttons">
+        {backups === null ? <button className="secondary" onClick={showBackups}>Lihat cadangan</button>
+          : !backups.length ? <p className="muted">Belum ada cadangan.</p>
+          : backups.map((d) => (
+            <button key={d} className="secondary" onClick={async () =>
+              confirm('Ganti data sekarang dengan cadangan tanggal ini?') && (await restoreBackup(d)) && toast('Cadangan dipulihkan.')}>
+              {format(d, { day: 'numeric', month: 'short' })}
+            </button>
+          ))}
       </div>
       <p className="muted">Data tetap ada di perangkat ini setelah keluar.</p>
       {message && <p className="error" role="alert">{message}</p>}

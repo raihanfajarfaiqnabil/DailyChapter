@@ -131,3 +131,16 @@ export const useReminders = () =>
       document.removeEventListener('visibilitychange', run);
     };
   }, []);
+
+export const testReminder = async () => {
+  if (isNative) {
+    await LocalNotifications.schedule({
+      notifications: [{ id: SNOOZE_ID - 1 + SNOOZE_ID, title: 'Uji alarm', body: BODY, channelId: CHANNEL, schedule: { at: new Date(Date.now() + 10_000), allowWhileIdle: true } }],
+    });
+    return;
+  }
+  const options = { body: 'Pengingat berfungsi.', icon: './icon-192.png', tag: 'dc-uji' };
+  const registration = await navigator.serviceWorker?.getRegistration();
+  if (registration) await registration.showNotification('Uji pengingat', options);
+  else new Notification('Uji pengingat', options);
+};

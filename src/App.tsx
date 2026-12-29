@@ -4,6 +4,8 @@ import { Celebrate } from './components/Celebrate';
 import { Toaster } from './components/Toaster';
 import { Auth } from './pages/Auth';
 import { Agenda } from './pages/Agenda';
+import { Help } from './pages/Help';
+import { Scan } from './pages/Scan';
 import { HabitForm, newHabit } from './components/HabitForm';
 import { toKey } from './lib/date';
 import { useData, useSaveFailed, useTheme } from './lib/store';
@@ -89,6 +91,8 @@ export function App() {
           {page === 'kebiasaan' ? <Habits data={data} today={today} onNew={onNew} onEdit={(habit) => setEditing({ habit, isNew: false })} />
             : page === 'jadwal' ? <Agenda data={data} today={today} onNew={() => onNew({ reminder: '07:00' })} onEdit={(habit) => setEditing({ habit, isNew: false })} />
             : page === 'progres' ? <Progress data={data} today={today} />
+            : page === 'scan' ? <Scan />
+            : page === 'bantuan' ? <Help />
             : page === 'profil' ? <Profile data={data} />
             : <Today data={data} today={today} onNew={onNew} />}
         </div>

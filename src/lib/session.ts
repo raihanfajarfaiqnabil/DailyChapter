@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { empty, getData, parseData, setName, subscribe, update } from './store';
+import { toKey } from './date';
+import { fromAi } from './parse';
+import { empty, getData, parseData, restore, setName, subscribe, update } from './store';
 import { startSync, type SyncStatus } from './sync';
 
 const OWNER = 'dailychapter:owner';
@@ -30,6 +32,19 @@ let cloud: Cloud | undefined;
 let loading: Promise<void> | undefined;
 let stop: (() => void) | undefined;
 
+const BACKUP = 'dailychapter:backup';
+const dailyBackup = async (uid: string) => {
+  const mark = `${uid}|${toKey(new Date())}`;
+  const data = getData();
+  if (!data.habits.length || localStorage.getItem(BACKUP) === mark) return;
+  localStorage.setItem(BACKUP, mark);
+  try {
+    await cloud!.saveBackup(uid, toKey(new Date()), JSON.stringify(data));
+  } catch {
+    localStorage.removeItem(BACKUP); // coba lagi pada sinkronisasi berikutnya
+  }
+};
+
 /** Firebase dimuat hanya bila dibutuhkan. */
 export const loadCloud = () =>
   (loading ??= import('./cloud')
@@ -49,7 +64,10 @@ export const loadCloud = () =>
           }
           localStorage.setItem(OWNER, user.uid);
           if (!getData().name && user.name) setName(user.name.slice(0, 30));
-          stop = startSync(c.userRemote(user.uid), { get: getData, set: (d) => update(() => d), subscribe }, parseData, (status) => patch({ status }));
+          stop = startSync(c.userRemote(user.uid), { get: getData, set: (d) => update(() => d), subscribe }, parseData, (status) => {
+            patch({ status });
+            if (status === 'synced') void dailyBackup(user.uid);
+          });
         }
         patch({ ready: true, user });
       });
@@ -148,4 +166,23 @@ export const disableNotifications = async () => {
 export const logout = async () => {
   await disableNotifications();
   await cloud!.logout();
+};
+
+export const listBackups = async () => (session.user && cloud ? cloud.listBackups(session.user.uid) : []);
+
+export const restoreBackup = (date: string) =>
+  attempt(async (c) => {
+    const next = parseData(await c.readBackup(session.user!.uid, date));
+    restore({ ...next, theme: getData().theme });
+  });
+
+export const readWithAi = async (text: string, image?: { data: string; mimeType: string }) => {
+  patch({ message: '' });
+  try {
+    await loadCloud();
+    return fromAi(await cloud!.askGemini(text, image));
+  } catch {
+    patch({ message: 'AI belum bisa dipakai. Pastikan online dan Firebase AI Logic sudah diaktifkan. Deteksi otomatis tetap bisa dipakai.' });
+    return null;
+  }
 };

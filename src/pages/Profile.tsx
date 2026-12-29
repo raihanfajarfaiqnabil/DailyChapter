@@ -3,6 +3,7 @@ import { Share } from '@capacitor/share';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { toKey } from '../lib/date';
 import { Account } from '../components/Account';
+import { ACCENTS, setAccent, useAccent } from '../lib/accent';
 import { isNative } from '../lib/native';
 import { parseData, resetAll, restore, setName, update } from '../lib/store';
 import type { Data } from '../lib/types';
@@ -12,6 +13,7 @@ const THEMES: [Data['theme'], string][] = [['system', 'Ikuti perangkat'], ['ligh
 export function Profile({ data }: { data: Data }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
+  const accent = useAccent();
 
   const exportData = async () => {
     const name = `dailychapter-${toKey(new Date())}.json`;
@@ -57,7 +59,20 @@ export function Profile({ data }: { data: Data }) {
         {THEMES.map(([key, label]) => <button key={key} aria-pressed={data.theme === key} onClick={() => update((d) => ({ ...d, theme: key }))}>{label}</button>)}
       </div>
 
+      <h2>Warna sampul</h2>
+      <div className="swatches" role="group" aria-label="Warna sampul">
+        {ACCENTS.map(([key, label, color]) => (
+          <button key={key} aria-pressed={accent === key} onClick={() => setAccent(key)}><i style={{ background: color }} />{label}</button>
+        ))}
+      </div>
+
       <Account />
+
+      <h2>Lainnya</h2>
+      <div className="buttons">
+        <a className="secondary" href="#/scan">Scan teks</a>
+        <a className="secondary" href="#/bantuan">Bantuan dan uji pengingat</a>
+      </div>
 
       <h2>Data Anda</h2>
       <p className="muted">Catatan tersimpan di perangkat ini, dan juga di cloud bila Anda masuk. Ekspor cadangan sesekali.</p>
