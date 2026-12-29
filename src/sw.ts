@@ -10,6 +10,20 @@ precacheAndRoute(self.__WB_MANIFEST);
 self.skipWaiting();
 self.addEventListener('activate', () => self.clients.claim());
 
+// Pembaca teks untuk scan produk: simpan sesudah unduhan pertama agar bisa dipakai tanpa internet.
+type FetchEvent = Event & { request: Request; respondWith(r: Promise<Response>): void };
+self.addEventListener('fetch', (event) => {
+  const { request, respondWith } = event as FetchEvent;
+  if (request.method !== 'GET' || !new URL(request.url).pathname.includes('/ocr/')) return;
+  respondWith.call(event, caches.open('dc-ocr-7').then(async (cache) => {
+    const hit = await cache.match(request);
+    if (hit) return hit;
+    const res = await fetch(request);
+    if (res.ok) void cache.put(request, res.clone());
+    return res;
+  }));
+});
+
 // Ketuk pengingat: buka atau fokuskan aplikasi.
 type ClickEvent = Event & { notification: Notification; waitUntil(p: Promise<unknown>): void };
 type Clients = { matchAll(o: { type: 'window' }): Promise<{ focus(): Promise<unknown> }[]>; openWindow(url: string): Promise<unknown> };

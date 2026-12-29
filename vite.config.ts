@@ -12,7 +12,8 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'autoUpdate',
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      // Mesin pembaca teks besar: diunduh saat pertama dipakai, lalu disimpan oleh sw.ts.
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['ocr/**'] },
       manifest: {
         name: 'DailyChapter',
         short_name: 'DailyChapter',

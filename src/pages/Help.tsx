@@ -5,6 +5,7 @@ import { toast } from '../components/Toaster';
 const FAQ: [string, string][] = [
   ['Bagaimana membuat rutinitas berlangkah?', 'Buka Kebiasaan, pilih templat atau tekan Tambah, lalu isi bagian Langkah. Di Beranda, ketuk tanda panah untuk mencentang satu per satu.'],
   ['Cara memakai Scan teks?', 'Tempel daftar Anda. Judul diikuti daftar bernomor (atau judul bertitik dua) menjadi satu rutinitas. Kalimat bebas dipecah di kata seperti "lalu" dan "dan". Dikenali: "jam 7 malam", "setengah 6", "senin-jumat", "2x sehari", "3x seminggu", "8 gelas", dan "kurangi".'],
+  ['Cara memakai Scan produk?', 'Foto bagian depan kemasan, satu produk per foto, tegak dan terang. Aplikasi membaca tulisannya, mengenali jenisnya, lalu menyusun urutan pagi dan malam. Periksa jenis, nama, dan waktunya sebelum menyimpan. Di web, pemakaian pertama perlu internet untuk mengunduh pembaca teks.'],
   ['Kenapa pengingat tidak berbunyi?', 'Pakai APK agar berbunyi saat aplikasi ditutup. Izinkan Notifikasi serta "Alarm & pengingat", matikan penghemat baterai untuk DailyChapter, dan cek mode senyap atau Jangan Ganggu.'],
   ['Apa itu Timer fokus?', 'Hitung mundur dari Beranda. Pilih kebiasaan agar tercatat otomatis saat waktunya habis.'],
   ['Siapa yang melihat catatan harian?', 'Catatan disimpan di perangkat ini, dan ikut tersinkron ke cloud bila Anda masuk akun. Ringkasan mingguan yang dibagikan tidak memuat isi catatan.'],

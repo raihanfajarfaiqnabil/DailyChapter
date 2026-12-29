@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "node scripts/copy-ocr.mjs",
+    "prebuild": "node scripts/copy-ocr.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -18,10 +20,12 @@
     "@capacitor/share": "^8.0.4",
     "@capgo/capacitor-social-login": "^8.7.13",
     "@fontsource-variable/figtree": "^6.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "firebase": "^13.5.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",

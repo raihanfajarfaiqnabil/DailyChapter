@@ -411,3 +411,19 @@ input, select, textarea { border-radius: 16px; }
 
 .auth-logo { width: 112px; height: 112px; margin: 0 auto; display: block; animation: rise .6s both; }
 .brand img { box-shadow: none; }
+
+/* Scan produk */
+.pick { cursor: pointer; margin: 0; }
+.pick input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; }
+.pick:focus-within { outline: 2px solid var(--brass-ink); outline-offset: 2px; }
+label.primary.pick, label.secondary.pick { display: inline-flex; flex-direction: row; min-height: 48px; }
+.products { margin-top: 16px; }
+.product { display: flex; gap: 12px; padding: 12px; border-radius: 22px; background: var(--leaf); box-shadow: var(--lift); }
+.product img { width: 84px; height: 112px; flex: none; object-fit: cover; border-radius: 14px; background: var(--soft); }
+.product > div { flex: 1; min-width: 0; display: grid; gap: 8px; align-content: start; }
+.product .detected { font-weight: 750; }
+.product .muted { margin: 0; }
+.when { display: flex; gap: 8px; align-items: center; }
+.when button[aria-pressed] { min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--soft); font-size: .9rem; }
+.when button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 650; }
+.when .icon-btn { margin-left: auto; }

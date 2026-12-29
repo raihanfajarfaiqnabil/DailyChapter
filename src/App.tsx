@@ -8,6 +8,7 @@ import { Help } from './pages/Help';
 import { Focus } from './pages/Focus';
 import { useFocusWatcher } from './lib/focus';
 import { Scan } from './pages/Scan';
+import { Products } from './pages/Products';
 import { HabitForm, newHabit } from './components/HabitForm';
 import { toKey } from './lib/date';
 import { useData, useSaveFailed, useTheme } from './lib/store';
@@ -95,6 +96,7 @@ export function App() {
             : page === 'jadwal' ? <Agenda data={data} today={today} onNew={() => onNew({ reminder: '07:00' })} onEdit={(habit) => setEditing({ habit, isNew: false })} />
             : page === 'progres' ? <Progress data={data} today={today} />
             : page === 'scan' ? <Scan />
+            : page === 'produk' ? <Products />
             : page === 'bantuan' ? <Help />
             : page === 'fokus' ? <Focus data={data} />
             : page === 'profil' ? <Profile data={data} />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScanText } from 'lucide-react';
+import { Camera, ScanText } from 'lucide-react';
 import { newHabit } from '../components/HabitForm';
 import { iconFor } from '../components/icons';
 import { toast } from '../components/Toaster';
@@ -32,6 +32,7 @@ export function Scan() {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>Scan teks</h1></header>
+      <a className="scan-link" href="#/produk"><Camera size={20} /><span><strong>Scan foto produk</strong><small>Kenali cleanser, toner, serum, dan lainnya</small></span></a>
       <label>Tempel atau tulis rutinitas Anda
         <textarea rows={9} value={text} maxLength={8000} onChange={(e) => setText(e.target.value)}
           placeholder={'bangun jam 5 lalu olahraga dan baca buku\n\nPemakaian Pagi\n1. Cleanser – bilas bersih\n2. Sunscreen\n\nMinum 8 gelas air\nOlahraga 3x seminggu jam 17.00'} />

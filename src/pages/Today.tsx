@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { BellRing, Plus, ScanText, Timer } from 'lucide-react';
+import { BellRing, Camera, Plus, ScanText, Timer } from 'lucide-react';
 import { HabitRow } from '../components/HabitRow';
 import { Journal } from '../components/Journal';
 import { OpenBook } from '../components/OpenBook';
@@ -55,6 +55,7 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
           <h2>Bab pertama masih kosong</h2>
           <p>Mulai dari satu kebiasaan kecil. Pilih contoh di bawah atau tulis sendiri.</p>
           <a className="scan-link" href="#/scan"><ScanText size={20} /><span><strong>Scan teks</strong><small>Tempel daftar, jadi kebiasaan otomatis</small></span></a>
+          <a className="scan-link" href="#/produk"><Camera size={20} /><span><strong>Scan foto produk</strong><small>Foto skincare, jadi urutan pagi dan malam</small></span></a>
           <TemplateList onPick={onNew} />
           <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
         </div>
@@ -90,6 +91,7 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
           </section>
 
           <aside>
+            <a className="quick" href="#/produk"><Camera size={20} /><span>Scan produk skincare</span></a>
             <a className="quick" href="#/fokus"><Timer size={20} /><span>Timer fokus</span></a>
             <Journal key={date} data={data} date={date} />
             <section className="level">

@@ -71,6 +71,7 @@ export function Profile({ data }: { data: Data }) {
       <h2>Lainnya</h2>
       <div className="buttons">
         <a className="secondary" href="#/scan">Scan teks</a>
+        <a className="secondary" href="#/produk">Scan produk</a>
         <a className="secondary" href="#/fokus">Timer fokus</a>
         <a className="secondary" href="#/bantuan">Bantuan dan uji pengingat</a>
       </div>
