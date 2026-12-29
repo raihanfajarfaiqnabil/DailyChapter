@@ -1,11 +1,12 @@
+import { SocialLogin } from '@capgo/capacitor-social-login';
 import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider, createUserWithEmailAndPassword, deleteUser, getAuth, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, sendEmailVerification,
-  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile,
+  sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile,
 } from 'firebase/auth';
 import { get, getDatabase, onValue, ref, remove, runTransaction, set } from 'firebase/database';
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
-import { firebaseConfig, vapidKey } from '../firebase-config';
+import { firebaseConfig, googleWebClientId, vapidKey } from '../firebase-config';
 import { isNative } from './native';
 import type { Remote } from './sync';
 
@@ -53,8 +54,23 @@ export const deleteAccount = async () => {
   await deleteUser(user);
 };
 
-export const login = () => signInWithPopup(auth, new GoogleAuthProvider());
-export const logout = () => signOut(auth);
+let googleReady: Promise<void> | undefined;
+const google = () => (googleReady ??= SocialLogin.initialize({ google: { webClientId: googleWebClientId } }));
+
+/** Di APK popup tidak bisa dipakai: akun dipilih lewat lembar Google milik Android. */
+export const login = async () => {
+  if (!isNative) return signInWithPopup(auth, new GoogleAuthProvider());
+  await google();
+  const { result } = await SocialLogin.login({ provider: 'google', options: {} });
+  if (result.responseType !== 'online' || !result.idToken) throw new Error('Token Google tidak diterima');
+  return signInWithCredential(auth, GoogleAuthProvider.credential(result.idToken));
+};
+
+export const logout = async () => {
+  // Agar pemilih akun muncul lagi saat masuk berikutnya.
+  if (isNative) await google().then(() => SocialLogin.logout({ provider: 'google' })).catch(() => {});
+  await signOut(auth);
+};
 
 /** Data disimpan sebagai satu string JSON: RTDB membuang array dan objek kosong. */
 export const userRemote = (uid: string): Remote => {

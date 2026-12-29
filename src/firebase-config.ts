@@ -9,5 +9,8 @@ export const firebaseConfig = {
   appId: '1:906519048038:web:cdfd75b7335a09871a22a7',
 };
 
+/** Client ID web (publik) untuk login Google di APK. */
+export const googleWebClientId = '906519048038-rjmn8tmsoqln4ornogsabvig3bn8l8kc.apps.googleusercontent.com';
+
 /** Kunci publik Web Push (VAPID). */
 export const vapidKey = 'BGVjBhEt4cddSHJFR9pK-9fDkMNmPCDXGdVu90wq9q80DajHEBdDuaDWAIjOHmTYsfyKoFfJzpRdLNeYTefrNDY';
