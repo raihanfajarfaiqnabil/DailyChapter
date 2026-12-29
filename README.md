@@ -21,7 +21,8 @@ isi susulan 7 hari, kalender, progres mingguan/bulanan, XP, level, streak, tema 
 ## APK Android
 
 GitHub Actions (`.github/workflows/android.yml`) membangun APK tiap push ke `main`; unduh dari rilis **apk-terbaru**.
-Di APK, pengingat dijadwalkan 30 hari ke depan oleh sistem (diperbarui tiap aplikasi dibuka), dan masuk memakai email.
+Di APK, pengingat berbunyi seperti alarm (banyak jam per kebiasaan, tombol Selesai dan Tunda), dijadwalkan
+hingga 200 bunyi atau 30 hari ke depan (diperbarui tiap aplikasi dibuka), dan masuk memakai email.
 Bangun lokal: `npm run android`, lalu buka folder `android` di Android Studio.
 
 ## Keputusan produk

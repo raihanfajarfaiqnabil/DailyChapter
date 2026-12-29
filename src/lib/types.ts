@@ -24,6 +24,8 @@ export interface Habit {
   updatedAt?: number;
   /** Jam pengingat "HH:mm" waktu lokal; kosong = tanpa pengingat. */
   reminder?: string;
+  /** Jam tambahan selain `reminder`. */
+  extraTimes?: string[];
 }
 
 export interface Log {

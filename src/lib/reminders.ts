@@ -1,78 +1,129 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { useEffect } from 'react';
+import { toKey } from './date';
 import { isNative } from './native';
 import { plan } from './schedule';
-import { toKey } from './date';
 import { getLog, isDue } from './stats';
-import { getData, subscribe } from './store';
+import { getData, setLog, subscribe } from './store';
+import { timesOf } from './times';
 import type { Data, Habit } from './types';
 
 const SENT = 'dailychapter:notified';
 /** Pengingat yang terlewat lebih lama dari ini tidak dikirim susulan. */
-const WINDOW_MINUTES = 30;
+const WINDOW_MINUTES = 10;
+const SNOOZE_MINUTES = 10;
+const SNOOZE_ID = 100_000; // di atas rentang id jadwal biasa, agar tidak ikut dibatalkan
+const CHANNEL = 'alarm';
+const BODY = 'Waktunya mengisi bab hari ini.';
 
-export const dueReminders = (data: Data, now: Date): Habit[] => {
+export const dueReminders = (data: Data, now: Date): { habit: Habit; time: string }[] => {
   const today = toKey(now);
   const minutes = now.getHours() * 60 + now.getMinutes();
-  return data.habits.filter((h) => {
-    if (!h.reminder || h.status !== 'active') return false;
-    const [hour, minute] = h.reminder.split(':').map(Number);
-    const late = minutes - (hour * 60 + minute);
+  return data.habits.flatMap((h) => {
     const log = getLog(data, h.id, today);
-    return late >= 0 && late < WINDOW_MINUTES && !log?.done && !log?.slip && isDue(data, h, today);
+    if (h.status !== 'active' || log?.done || log?.slip || !isDue(data, h, today)) return [];
+    // Hanya jam terbaru, supaya beberapa jam berdekatan tidak berbunyi bertumpuk.
+    const time = timesOf(h).filter((t) => {
+      const late = minutes - (Number(t.slice(0, 2)) * 60 + Number(t.slice(3)));
+      return late >= 0 && late < WINDOW_MINUTES;
+    }).at(-1);
+    return time ? [{ habit: h, time }] : [];
   });
 };
 
-export const askPermission = async () =>
-  isNative
-    ? (await LocalNotifications.requestPermissions()).display === 'granted'
-    : 'Notification' in window && (await Notification.requestPermission()) === 'granted';
+export const askPermission = async () => {
+  if (!isNative) return 'Notification' in window && (await Notification.requestPermission()) === 'granted';
+  if ((await LocalNotifications.requestPermissions()).display !== 'granted') return false;
+  // Tanpa izin "Alarm & pengingat", Android boleh menunda bunyinya.
+  if ((await LocalNotifications.checkExactNotificationSetting()).exact_alarm !== 'granted')
+    await LocalNotifications.changeExactNotificationSetting();
+  return true;
+};
 
 /** Di Android pengingat dijadwalkan ke sistem, jadi tetap berbunyi saat aplikasi ditutup. */
 const reschedule = async () => {
   if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
+  const exact = (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted';
   const { notifications: old } = await LocalNotifications.getPending();
-  if (old.length) await LocalNotifications.cancel({ notifications: old.map(({ id }) => ({ id })) });
-  const next = plan(getData(), new Date());
+  const stale = old.filter((n) => n.id < SNOOZE_ID);
+  if (stale.length) await LocalNotifications.cancel({ notifications: stale.map(({ id }) => ({ id })) });
+  const data = getData();
+  const next = plan(data, new Date());
   if (next.length)
     await LocalNotifications.schedule({
-      notifications: next.map((n) => ({ id: n.id, title: n.title, body: 'Waktunya mengisi bab hari ini.', schedule: { at: n.at, allowWhileIdle: true } })),
+      notifications: next.map((n) => ({
+        id: n.id,
+        title: n.title,
+        body: BODY,
+        channelId: CHANNEL,
+        actionTypeId: data.habits.find((h) => h.id === n.habitId)?.kind === 'reduce' ? 'reduce' : 'build',
+        extra: { habitId: n.habitId },
+        schedule: { at: n.at, allowWhileIdle: true },
+        isExactNotification: exact, // false: jangan membuka pengaturan setiap kali menjadwal ulang
+      })),
     });
 };
 
 let queue = Promise.resolve();
 const rescheduleSoon = () => void (queue = queue.then(reschedule).catch(() => {}));
 
+const setupNative = async () => {
+  await LocalNotifications.createChannel({ id: CHANNEL, name: 'Alarm kebiasaan', importance: 5, sound: 'alarm.wav', vibration: true, visibility: 1 });
+  const snooze = { id: 'snooze', title: `Tunda ${SNOOZE_MINUTES} menit` };
+  await LocalNotifications.registerActionTypes({
+    types: [
+      { id: 'build', actions: [{ id: 'done', title: 'Selesai' }, snooze] },
+      { id: 'reduce', actions: [{ id: 'done', title: 'Berhasil menahan' }, snooze] },
+    ],
+  });
+  return LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
+    const h = getData().habits.find((x) => x.id === notification.extra?.habitId);
+    if (!h) return;
+    if (actionId === 'done') setLog(h.id, toKey(new Date()), { count: h.target, done: true });
+    if (actionId === 'snooze')
+      void LocalNotifications.schedule({
+        notifications: [{
+          id: SNOOZE_ID + (notification.id % SNOOZE_ID), title: h.name, body: BODY, channelId: CHANNEL,
+          actionTypeId: h.kind === 'reduce' ? 'reduce' : 'build', extra: { habitId: h.id },
+          schedule: { at: new Date(Date.now() + SNOOZE_MINUTES * 60_000), allowWhileIdle: true },
+          isExactNotification: false,
+        }],
+      });
+  });
+};
+
 const check = async () => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const now = new Date();
   const today = toKey(now);
-  for (const h of dueReminders(getData(), now)) {
-    const id = `${today}|${h.id}|${h.reminder}`;
+  for (const { habit, time } of dueReminders(getData(), now)) {
+    const id = `${today}|${habit.id}|${time}`;
     const sent: string[] = JSON.parse(localStorage.getItem(SENT) ?? '[]');
     if (sent.includes(id)) continue;
     localStorage.setItem(SENT, JSON.stringify([...sent.filter((x) => x.startsWith(today)), id]));
-    const options = { body: 'Waktunya mengisi bab hari ini.', icon: './icon-192.png', tag: `dc-${h.id}` };
+    const options = { body: `${time}. ${BODY}`, icon: './icon-192.png', tag: `dc-${habit.id}`, renotify: true, requireInteraction: true, vibrate: [300, 150, 300] };
     const registration = await navigator.serviceWorker?.getRegistration();
-    if (registration) await registration.showNotification(h.name, options);
-    else new Notification(h.name, options);
+    if (registration) await registration.showNotification(habit.name, options);
+    else new Notification(habit.name, options);
   }
 };
 
 export const useReminders = () =>
   useEffect(() => {
     if (isNative) {
-      rescheduleSoon();
+      const listener = setupNative().catch(() => undefined);
+      void listener.then(rescheduleSoon);
       const off = subscribe(rescheduleSoon);
       document.addEventListener('visibilitychange', rescheduleSoon);
       return () => {
         off();
         document.removeEventListener('visibilitychange', rescheduleSoon);
+        void listener.then((l) => l?.remove());
       };
     }
     const run = () => void check().catch(() => {});
     run();
-    const id = setInterval(run, 20_000);
+    const id = setInterval(run, 5_000);
     document.addEventListener('visibilitychange', run);
     return () => {
       clearInterval(id);

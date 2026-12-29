@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { iconFor } from '../components/icons';
 import { addDays, format } from '../lib/date';
 import { getLog, isDue } from '../lib/stats';
+import { countdown, timesOf } from '../lib/times';
 import type { Data, Habit } from '../lib/types';
 
 export function Agenda({ data, today, onNew, onEdit }: { data: Data; today: string; onNew: () => void; onEdit: (h: Habit) => void }) {
@@ -10,22 +11,30 @@ export function Agenda({ data, today, onNew, onEdit }: { data: Data; today: stri
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
   const date = days.includes(picked) ? picked : today;
   const due = data.habits.filter((h) => h.status === 'active' && isDue(data, h, date));
-  const timed = due.filter((h) => h.reminder).sort((a, b) => a.reminder!.localeCompare(b.reminder!));
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+  const timed = due.flatMap((h) => timesOf(h).map((time) => ({ h, time }))).sort((a, b) => a.time.localeCompare(b.time));
   const free = due.filter((h) => !h.reminder);
-  const now = new Date().toTimeString().slice(0, 5);
-  const next = date === today ? timed.find((h) => h.reminder! >= now && !getLog(data, h.id, date)) : undefined;
+  const clock = now.toTimeString().slice(0, 5);
+  const next = date === today ? timed.find((x) => x.time >= clock && !getLog(data, x.h.id, date)) : undefined;
+  const nextAt = next && new Date(now);
+  nextAt?.setHours(Number(next!.time.slice(0, 2)), Number(next!.time.slice(3)), 0, 0);
 
-  const item = (h: Habit) => {
+  const item = (h: Habit, time = '') => {
     const Icon = iconFor(h.icon);
     const done = getLog(data, h.id, date)?.done;
+    const isNext = !!next && next.h === h && next.time === time;
     return (
-      <li key={h.id} className={`${h.kind}${done ? ' done' : ''}${next === h ? ' next' : ''}`}>
-        <time>{h.reminder ?? ''}</time>
-        <button onClick={() => onEdit(h)} aria-label={`Ubah jadwal ${h.name}`}>
+      <li key={h.id + time} className={`${h.kind}${done ? ' done' : ''}${isNext ? ' next' : ''}`}>
+        <time>{time}</time>
+        <button onClick={() => onEdit(h)} aria-label={`Ubah jadwal ${h.name} ${time}`}>
           <span className="habit-icon"><Icon size={20} /></span>
           <span className="habit-text">
             <strong>{h.name}</strong>
-            <small>{done ? 'Selesai' : next === h ? 'Berikutnya' : h.reminder ? 'Diingatkan' : 'Kapan saja'}</small>
+            <small>{done ? 'Selesai' : isNext ? `Berikutnya, ${countdown(now, nextAt!)}` : time ? 'Diingatkan' : 'Kapan saja'}</small>
           </span>
           {done && <Check size={18} />}
         </button>
@@ -48,11 +57,17 @@ export function Agenda({ data, today, onNew, onEdit }: { data: Data; today: stri
         ))}
       </nav>
       {!due.length && <p className="muted">Tidak ada jadwal di hari ini.</p>}
-      {timed.length > 0 && <ol className="timeline">{timed.map(item)}</ol>}
+      {next && (
+        <div className="alarm-clock" role="timer">
+          <b>{next.time}</b>
+          <span><strong>{next.h.name}</strong>{countdown(now, nextAt!)}</span>
+        </div>
+      )}
+      {timed.length > 0 && <ol className="timeline">{timed.map((x) => item(x.h, x.time))}</ol>}
       {free.length > 0 && (
         <>
           <h2>Tanpa jam</h2>
-          <ol className="timeline free">{free.map(item)}</ol>
+          <ol className="timeline free">{free.map((h) => item(h))}</ol>
         </>
       )}
     </div>

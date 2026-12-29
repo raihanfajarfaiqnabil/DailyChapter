@@ -6,6 +6,7 @@ import { askPermission } from '../lib/reminders';
 import { saveHabit } from '../lib/store';
 import type { Habit } from '../lib/types';
 import { ICONS, ICON_LABELS } from './icons';
+import { TimesEditor } from './TimesEditor';
 
 const CATEGORIES = ['Kesehatan', 'Kebugaran', 'Belajar', 'Perawatan diri', 'Tidur', 'Produktivitas', 'Keuangan', 'Ibadah'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -28,7 +29,7 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
   useEffect(() => ref.current?.showModal(), []);
   const [notice, setNotice] = useState('');
   const toggleReminder = async (on: boolean) => {
-    set({ reminder: on ? '07:00' : undefined });
+    set({ reminder: on ? '07:00' : undefined, extraTimes: undefined });
     setNotice('');
     if (on && !(await askPermission())) setNotice('Notifikasi belum diizinkan. Aktifkan di pengaturan peramban agar pengingat muncul.');
   };
@@ -130,10 +131,8 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
           </label>
           {h.reminder && (
             <>
-              <label>Jam
-                <input type="time" value={h.reminder} onChange={(e) => e.target.value && set({ reminder: e.target.value })} />
-              </label>
-              <small>{isNative ? 'Pengingat tetap berbunyi walau aplikasi ditutup.' : 'Di web, pengingat muncul selama aplikasi masih terbuka. Pakai APK Android agar tetap berbunyi saat ditutup.'}</small>
+              <TimesEditor habit={h} onChange={set} />
+              <small>{isNative ? 'Alarm berbunyi walau aplikasi ditutup. Izinkan "Alarm & pengingat" agar tepat waktu.' : 'Di web, pengingat muncul selama aplikasi masih terbuka. Pakai APK Android agar tetap berbunyi saat ditutup.'}</small>
               {notice && <p className="error" role="alert">{notice}</p>}
             </>
           )}

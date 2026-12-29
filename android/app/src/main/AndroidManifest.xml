@@ -38,4 +38,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: izin alarm tepat waktu untuk aplikasi pengingat (dipasang di luar Play Store). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>
