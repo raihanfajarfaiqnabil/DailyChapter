@@ -3,6 +3,7 @@ import { Archive, ArchiveRestore, CircleCheck, Pencil, Plus, Trash2 } from 'luci
 import { DAY_SHORT } from '../lib/date';
 import { timesOf } from '../lib/times';
 import { iconFor } from '../components/icons';
+import { TemplateList } from '../components/TemplateList';
 import { deleteHabit, saveHabit, withStatus } from '../lib/store';
 import type { Data, Habit, Status } from '../lib/types';
 
@@ -16,7 +17,7 @@ const describe = (h: Habit) => {
 
 const TABS: [Status, string][] = [['active', 'Aktif'], ['completed', 'Selesai'], ['archived', 'Arsip']];
 
-export function Habits({ data, today, onNew, onEdit }: { data: Data; today: string; onNew: () => void; onEdit: (h: Habit) => void }) {
+export function Habits({ data, today, onNew, onEdit }: { data: Data; today: string; onNew: (preset?: Partial<Habit>) => void; onEdit: (h: Habit) => void }) {
   const [tab, setTab] = useState<Status>('active');
   const list = data.habits.filter((h) => h.status === tab);
   const move = (h: Habit, status: Status) => saveHabit(withStatus(h, status, today));
@@ -25,7 +26,7 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
     <div className="page narrow">
       <header className="page-head">
         <h1>Kebiasaan</h1>
-        <button className="primary" onClick={onNew}><Plus size={18} /> Tambah</button>
+        <button className="primary" onClick={() => onNew()}><Plus size={18} /> Tambah</button>
       </header>
       <div className="segmented" role="group" aria-label="Status">
         {TABS.map(([key, label]) => <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}
@@ -46,7 +47,7 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
               <span className="habit-text">
                 <strong>{h.name}</strong>
                 <small>{h.kind === 'build' ? 'Dibangun' : 'Dikurangi'}{h.category && `, ${h.category}`}</small>
-                <small>{describe(h)}{h.reminder && `, jam ${timesOf(h).join(', ')}`}</small>
+                <small>{h.steps && `${h.steps.length} langkah, `}{describe(h)}{h.reminder && `, jam ${timesOf(h).join(', ')}`}</small>
                 {h.description && <small>{h.description}</small>}
               </span>
               <span className="habit-actions">
@@ -70,6 +71,12 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
           );
         })}
       </ul>
+      {tab === 'active' && (
+        <>
+          <h2>Templat rutinitas</h2>
+          <TemplateList onPick={onNew} />
+        </>
+      )}
     </div>
   );
 }

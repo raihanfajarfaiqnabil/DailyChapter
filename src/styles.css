@@ -141,10 +141,11 @@ legend { font-size: .9rem; font-weight: 560; margin-bottom: 6px; }
 .open-book .mark { fill: var(--brass); }
 .empty h2 { margin: 16px 0 6px; font-size: 1.6rem; }
 .empty > p { color: var(--muted); max-width: 40ch; margin: 0 auto; }
+.templates { display: grid; gap: 10px; }
+.templates button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--leaf); box-shadow: var(--lift); font-weight: 600; text-align: left; }
+.templates .habit-icon { --tone: var(--pine); }
+.templates .reduce .habit-icon { --tone: var(--plum); }
 .empty ul { display: grid; gap: 10px; margin: 20px 0; text-align: left; }
-.empty li button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--leaf); box-shadow: var(--lift); font-weight: 600; text-align: left; }
-.empty li button .habit-icon { --tone: var(--pine); }
-.empty li button.reduce .habit-icon { --tone: var(--plum); }
 .go { margin-left: auto; color: var(--muted); flex: none; }
 
 .facts li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
@@ -288,3 +289,20 @@ summary { cursor: pointer; min-height: 40px; display: flex; align-items: center;
 .alarm-clock { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; padding: 18px 20px; border-radius: 24px; color: var(--on-cover); background: linear-gradient(155deg, var(--cover-a), var(--cover-b)); box-shadow: var(--lift-lg); }
 .alarm-clock b { font: 500 2.8rem/1 var(--serif); color: var(--brass); }
 .alarm-clock span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+
+/* Langkah rutinitas */
+.habit.routine { flex-wrap: wrap; }
+.chevron svg { transition: transform .25s; }
+.chevron[aria-expanded='true'] svg { transform: rotate(180deg); }
+.steps { flex-basis: 100%; display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.steps li { animation: rise .3s backwards; }
+.steps button { width: 100%; display: flex; gap: 12px; text-align: left; padding: 8px 2px; }
+.steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 .9rem var(--serif); box-shadow: inset 0 0 0 1.5px var(--tone); color: var(--tone); }
+.steps button[aria-pressed='true'] .num { background: var(--tone); color: var(--on-pine); animation: pop .3s; }
+.steps button > span:last-child { display: grid; min-width: 0; }
+.steps strong { font-size: .93rem; }
+.steps em { font-style: normal; font-weight: 400; font-size: .78rem; color: var(--muted); }
+.step-editor { display: grid; gap: 10px; margin-bottom: 10px; }
+.step-editor li { display: grid; gap: 6px; padding: 10px; border-radius: 16px; box-shadow: var(--lift); background: var(--leaf); }
+.step-editor li > div { display: flex; align-items: center; gap: 4px; }
+.step-editor .switch { flex: 1; margin: 0; }

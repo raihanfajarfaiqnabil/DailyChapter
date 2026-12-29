@@ -6,6 +6,14 @@ export type Schedule =
   | { type: 'days'; days: number[] } // 0 = Minggu
   | { type: 'weekly'; times: number };
 
+export interface Step {
+  id: string;
+  title: string;
+  note: string;
+  /** Tidak wajib untuk menuntaskan rutinitas. */
+  optional?: boolean;
+}
+
 export interface Habit {
   id: string;
   name: string;
@@ -26,6 +34,8 @@ export interface Habit {
   reminder?: string;
   /** Jam tambahan selain `reminder`. */
   extraTimes?: string[];
+  /** Rutinitas berlangkah, dikerjakan berurutan. */
+  steps?: Step[];
 }
 
 export interface Log {
@@ -33,6 +43,8 @@ export interface Log {
   done: boolean;
   /** Hanya untuk 'reduce': hari itu terpeleset. */
   slip?: boolean;
+  /** Id langkah yang sudah dikerjakan. */
+  steps?: string[];
   updatedAt?: number;
 }
 

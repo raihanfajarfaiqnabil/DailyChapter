@@ -1,18 +1,11 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { iconFor } from '../components/icons';
+import { TemplateList } from '../components/TemplateList';
 import { OpenBook } from '../components/OpenBook';
 import { Ring } from '../components/Ring';
 import { addDays, daysBetween, format, greeting } from '../lib/date';
 import { HabitRow } from '../components/HabitRow';
 import { daySummary, getLog, isDue, levelInfo, streak, totalXp, XP_PER_DONE } from '../lib/stats';
 import type { Data, Habit, Kind } from '../lib/types';
-
-const STARTERS: Partial<Habit>[] = [
-  { name: 'Minum air putih', icon: 'droplet', target: 8, unit: 'gelas', category: 'Kesehatan' },
-  { name: 'Membaca 20 menit', icon: 'book', category: 'Belajar' },
-  { name: 'Kurangi scrolling media sosial', icon: 'phone', kind: 'reduce', category: 'Produktivitas' },
-];
 
 export function Today({ data, today, onNew }: { data: Data; today: string; onNew: (preset?: Partial<Habit>) => void }) {
   const [picked, setPicked] = useState(today);
@@ -71,18 +64,7 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               <OpenBook />
               <h2>Bab pertama masih kosong</h2>
               <p>Mulai dari satu kebiasaan kecil. Pilih contoh di bawah atau tulis sendiri.</p>
-              <ul>
-                {STARTERS.map((p) => {
-                  const Icon = iconFor(p.icon!);
-                  return (
-                    <li key={p.name}>
-                      <button className={p.kind ?? 'build'} onClick={() => onNew(p)}>
-                        <span className="habit-icon"><Icon size={20} /></span>{p.name}<ArrowRight className="go" size={18} />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+              <TemplateList onPick={onNew} />
               <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
             </div>
           ) : (

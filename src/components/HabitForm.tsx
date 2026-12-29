@@ -7,6 +7,7 @@ import { saveHabit } from '../lib/store';
 import type { Habit } from '../lib/types';
 import { ICONS, ICON_LABELS } from './icons';
 import { TimesEditor } from './TimesEditor';
+import { StepsEditor } from './StepsEditor';
 
 const CATEGORIES = ['Kesehatan', 'Kebugaran', 'Belajar', 'Perawatan diri', 'Tidur', 'Produktivitas', 'Keuangan', 'Ibadah'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -39,11 +40,15 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
     if (!h.name.trim()) return setError('Beri nama kebiasaan ini.');
     if (h.schedule.type === 'days' && !h.schedule.days.length) return setError('Pilih minimal satu hari.');
     const reduce = h.kind === 'reduce';
+    const steps = reduce ? [] : (h.steps ?? []).filter((s) => s.title.trim());
+    // Templat sudah membawa jam, jadi izin diminta saat disimpan.
+    if (h.reminder) void askPermission();
     saveHabit({
       ...h,
       name: h.name.trim(),
-      target: reduce ? 1 : Math.max(1, Math.round(h.target) || 1),
-      unit: reduce ? '' : h.unit.trim(),
+      target: reduce || steps.length ? 1 : Math.max(1, Math.round(h.target) || 1),
+      unit: reduce || steps.length ? '' : h.unit.trim(),
+      steps: steps.length ? steps : undefined,
     });
     onClose();
   };
@@ -108,7 +113,9 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
           )}
         </fieldset>
 
-        {h.kind === 'build' && (
+        {h.kind === 'build' && <StepsEditor steps={h.steps ?? []} onChange={(steps) => set({ steps })} />}
+
+        {h.kind === 'build' && !h.steps?.length && (
           <div className="row2">
             <label>Target per hari
               <input type="number" min={1} max={999} inputMode="numeric" value={h.target || ''} onChange={(e) => set({ target: Number(e.target.value) })} />

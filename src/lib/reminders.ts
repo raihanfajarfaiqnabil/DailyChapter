@@ -4,6 +4,7 @@ import { toKey } from './date';
 import { isNative } from './native';
 import { plan } from './schedule';
 import { getLog, isDue } from './stats';
+import { completeLog } from './steps';
 import { getData, setLog, subscribe } from './store';
 import { timesOf } from './times';
 import type { Data, Habit } from './types';
@@ -79,7 +80,7 @@ const setupNative = async () => {
   return LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
     const h = getData().habits.find((x) => x.id === notification.extra?.habitId);
     if (!h) return;
-    if (actionId === 'done') setLog(h.id, toKey(new Date()), { count: h.target, done: true });
+    if (actionId === 'done') setLog(h.id, toKey(new Date()), completeLog(h));
     if (actionId === 'snooze')
       void LocalNotifications.schedule({
         notifications: [{

@@ -64,7 +64,7 @@ export function App() {
   useReminders();
   useEffect(resumeSession, []);
 
-  const onNew = (preset?: Partial<Habit>) => setEditing({ habit: newHabit(preset), isNew: true });
+  const onNew = (preset?: Partial<Habit>) => setEditing({ habit: newHabit(structuredClone(preset)), isNew: true });
 
   if (page === 'masuk') return (
     <>
@@ -86,7 +86,7 @@ export function App() {
       <main>
         {saveFailed && <p className="error" role="alert">Perubahan tidak tersimpan: penyimpanan perangkat penuh atau diblokir.</p>}
         <div className="view" key={page}>
-          {page === 'kebiasaan' ? <Habits data={data} today={today} onNew={() => onNew()} onEdit={(habit) => setEditing({ habit, isNew: false })} />
+          {page === 'kebiasaan' ? <Habits data={data} today={today} onNew={onNew} onEdit={(habit) => setEditing({ habit, isNew: false })} />
             : page === 'jadwal' ? <Agenda data={data} today={today} onNew={() => onNew({ reminder: '07:00' })} onEdit={(habit) => setEditing({ habit, isNew: false })} />
             : page === 'progres' ? <Progress data={data} today={today} />
             : page === 'profil' ? <Profile data={data} />

@@ -86,7 +86,7 @@ export function Progress({ data, today }: { data: Data; today: string }) {
           <h3>{format(picked, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
           {history.length ? (
             <ul className="facts">
-              {history.map(({ h, log }) => <li key={h.id}><span>{h.name}</span><b>{log.done ? 'Selesai' : log.slip ? 'Terpeleset' : `${log.count} dari ${h.target}`}</b></li>)}
+              {history.map(({ h, log }) => <li key={h.id}><span>{h.name}</span><b>{log.done ? 'Selesai' : log.slip ? 'Terpeleset' : `${log.count} dari ${h.steps?.length ?? h.target}`}</b></li>)}
             </ul>
           ) : <p className="muted">Tidak ada catatan di hari ini.</p>}
         </section>
