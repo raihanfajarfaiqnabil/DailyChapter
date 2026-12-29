@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Badges } from '../components/Badges';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, daysBetween, format, toKey, fromKey, weekStart, weekday } from '../lib/date';
 import { daySummary, getLog, rate, streak, totalXp } from '../lib/stats';
@@ -57,6 +58,8 @@ export function Progress({ data, today }: { data: Data; today: string }) {
         <div><span>Streak terbaik</span><strong>{best?.s.best ?? 0}</strong><small>{best ? `${best.s.unit}, ${best.h.name}` : 'Belum ada'}</small></div>
         <div><span>Total XP</span><strong>{totalXp(data)}</strong><small>10 XP tiap kebiasaan selesai</small></div>
       </div>
+
+      <Badges data={data} today={today} />
 
       <div className="columns even">
         <section className="panel">

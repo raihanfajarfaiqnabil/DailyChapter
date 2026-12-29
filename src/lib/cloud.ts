@@ -1,5 +1,8 @@
 import { initializeApp } from 'firebase/app';
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  GoogleAuthProvider, createUserWithEmailAndPassword, deleteUser, getAuth, onAuthStateChanged, sendEmailVerification,
+  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile,
+} from 'firebase/auth';
 import { getDatabase, onValue, ref, remove, runTransaction, set } from 'firebase/database';
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
 import { firebaseConfig, vapidKey } from '../firebase-config';
@@ -11,8 +14,42 @@ const db = getDatabase(app);
 
 const userPath = (uid: string) => `dailychapter/users/${uid}`;
 
-export const watchUser = (cb: (u: { uid: string; email: string } | null) => void) =>
-  onAuthStateChanged(auth, (u) => cb(u && { uid: u.uid, email: u.email ?? '' }));
+export interface User {
+  uid: string;
+  email: string;
+  photo: string;
+  name: string;
+  password: boolean;
+}
+
+export const watchUser = (cb: (u: User | null) => void) =>
+  onAuthStateChanged(auth, (u) =>
+    cb(u && {
+      uid: u.uid, email: u.email ?? '', photo: u.photoURL ?? '', name: u.displayName ?? '',
+      password: u.providerData.some((p) => p.providerId === 'password'),
+    }));
+
+auth.languageCode = 'id';
+
+export const loginEmail = (email: string, password: string) => signInWithEmailAndPassword(auth, email, password);
+
+export const register = async (name: string, email: string, password: string) => {
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  // Akun sudah jadi; kegagalan langkah tambahan tidak boleh tampak sebagai gagal daftar.
+  await Promise.allSettled([updateProfile(user, { displayName: name }), sendEmailVerification(user)]);
+};
+
+export const resetPassword = (email: string) => sendPasswordResetEmail(auth, email);
+
+/** Firebase hanya mengizinkan hapus akun tak lama setelah masuk. */
+export const recentlySignedIn = () =>
+  Date.now() - Date.parse(auth.currentUser?.metadata.lastSignInTime ?? '') < 4 * 60_000;
+
+export const deleteAccount = async () => {
+  const user = auth.currentUser!;
+  await remove(ref(db, userPath(user.uid)));
+  await deleteUser(user);
+};
 
 export const login = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const logout = () => signOut(auth);

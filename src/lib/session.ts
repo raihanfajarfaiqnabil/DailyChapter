@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { empty, getData, parseData, subscribe, update } from './store';
+import { empty, getData, parseData, setName, subscribe, update } from './store';
 import { startSync, type SyncStatus } from './sync';
 
 const OWNER = 'dailychapter:owner';
@@ -7,7 +7,7 @@ const PUSH = 'dailychapter:push';
 
 interface Session {
   ready: boolean;
-  user: { uid: string; email: string } | null;
+  user: import('./cloud').User | null;
   status: SyncStatus;
   token: string | null;
   message: string;
@@ -48,6 +48,7 @@ export const loadCloud = () =>
             patch({ token: null });
           }
           localStorage.setItem(OWNER, user.uid);
+          if (!getData().name && user.name) setName(user.name.slice(0, 30));
           stop = startSync(c.userRemote(user.uid), { get: getData, set: (d) => update(() => d), subscribe }, parseData, (status) => patch({ status }));
         }
         patch({ ready: true, user });
@@ -62,21 +63,61 @@ export const resumeSession = () => {
   if (localStorage.getItem(OWNER)) void loadCloud();
 };
 
-export const login = async () => {
+const ERRORS: Record<string, string> = {
+  'auth/unauthorized-domain': 'Domain ini belum diizinkan di Firebase Authentication.',
+  'auth/operation-not-allowed': 'Cara masuk ini belum diaktifkan di Firebase Console.',
+  'auth/configuration-not-found': 'Authentication belum diaktifkan di Firebase Console.',
+  'auth/popup-blocked': 'Jendela masuk diblokir peramban. Izinkan pop-up lalu coba lagi.',
+  'auth/invalid-credential': 'Email atau kata sandi salah.',
+  'auth/invalid-email': 'Format email tidak benar.',
+  'auth/email-already-in-use': 'Email ini sudah terdaftar. Pilih Masuk.',
+  'auth/weak-password': 'Kata sandi terlalu lemah. Pakai minimal 8 karakter.',
+  'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+};
+
+export const clearMessage = () => patch({ message: '' });
+
+/** Menjalankan aksi akun; mengembalikan true bila berhasil. */
+const attempt = async (action: (c: Cloud) => Promise<unknown>) => {
   patch({ message: '' });
   try {
-    await cloud!.login();
+    await loadCloud();
+    if (!cloud) return false;
+    await action(cloud);
+    return true;
   } catch (e) {
     const code = (e as { code?: string }).code ?? '';
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-    patch({
-      message:
-        code === 'auth/unauthorized-domain' ? 'Domain ini belum diizinkan di Firebase Authentication.'
-          : code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found' ? 'Login Google belum diaktifkan di Firebase Console.'
-          : code === 'auth/popup-blocked' ? 'Jendela masuk diblokir peramban. Izinkan pop-up lalu coba lagi.'
-          : 'Gagal masuk. Periksa koneksi lalu coba lagi.',
-    });
+    if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request')
+      patch({ message: ERRORS[code] ?? 'Belum berhasil. Periksa koneksi lalu coba lagi.' });
+    return false;
   }
+};
+
+// Google tidak lewat attempt: pop-up harus dibuka langsung dari ketukan.
+export const login = () => (cloud ? attempt((c) => c.login()) : Promise.resolve(false));
+export const loginEmail = (email: string, password: string) => attempt((c) => c.loginEmail(email, password));
+export const register = (name: string, email: string, password: string) =>
+  attempt(async (c) => {
+    setName(name);
+    await c.register(name, email, password);
+  });
+export const resetPassword = (email: string) => attempt((c) => c.resetPassword(email));
+
+export const deleteAccount = async () => {
+  if (!cloud?.recentlySignedIn()) {
+    patch({ message: 'Demi keamanan, keluar lalu masuk lagi sebelum menghapus akun.' });
+    return false;
+  }
+  stop?.(); // jangan sampai sinkronisasi menulis ulang data yang dihapus
+  stop = undefined;
+  const ok = await attempt((c) => c.deleteAccount());
+  if (ok) {
+    localStorage.removeItem(OWNER);
+    localStorage.removeItem(PUSH);
+    update((d) => ({ ...empty(), theme: d.theme }));
+    patch({ token: null });
+  }
+  return ok;
 };
 
 export const enableNotifications = async () => {

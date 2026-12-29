@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, ChartColumn, ListChecks, UserRound } from 'lucide-react';
+import { BookOpen, CalendarClock, ChartColumn, ListChecks, UserRound } from 'lucide-react';
+import { Celebrate } from './components/Celebrate';
+import { Toaster } from './components/Toaster';
+import { Auth } from './pages/Auth';
+import { Agenda } from './pages/Agenda';
 import { HabitForm, newHabit } from './components/HabitForm';
 import { toKey } from './lib/date';
 import { useData, useSaveFailed, useTheme } from './lib/store';
@@ -14,6 +18,7 @@ import { useReminders } from './lib/reminders';
 const PAGES = [
   ['beranda', 'Beranda', BookOpen],
   ['kebiasaan', 'Kebiasaan', ListChecks],
+  ['jadwal', 'Jadwal', CalendarClock],
   ['progres', 'Progres', ChartColumn],
   ['profil', 'Profil', UserRound],
 ] as const;
@@ -49,7 +54,10 @@ const useToday = () => {
 export function App() {
   const data = useData();
   const today = useToday();
-  const page = useHash() || 'beranda';
+  const hash = useHash();
+  // Kunjungan pertama tanpa data: sambut dengan halaman masuk.
+  const firstVisit = !data.habits.length && !localStorage.getItem('dailychapter:owner') && !localStorage.getItem('dailychapter:guest');
+  const page = hash || (firstVisit ? 'masuk' : 'beranda');
   const saveFailed = useSaveFailed();
   const [editing, setEditing] = useState<{ habit: Habit; isNew: boolean } | null>(null);
   useTheme(data.theme);
@@ -57,6 +65,13 @@ export function App() {
   useEffect(resumeSession, []);
 
   const onNew = (preset?: Partial<Habit>) => setEditing({ habit: newHabit(preset), isNew: true });
+
+  if (page === 'masuk') return (
+    <>
+      <Auth />
+      <Toaster />
+    </>
+  );
 
   return (
     <div className="shell">
@@ -70,11 +85,16 @@ export function App() {
       </nav>
       <main>
         {saveFailed && <p className="error" role="alert">Perubahan tidak tersimpan: penyimpanan perangkat penuh atau diblokir.</p>}
-        {page === 'kebiasaan' ? <Habits data={data} today={today} onNew={() => onNew()} onEdit={(habit) => setEditing({ habit, isNew: false })} />
-          : page === 'progres' ? <Progress data={data} today={today} />
-          : page === 'profil' ? <Profile data={data} />
-          : <Today data={data} today={today} onNew={onNew} />}
+        <div className="view" key={page}>
+          {page === 'kebiasaan' ? <Habits data={data} today={today} onNew={() => onNew()} onEdit={(habit) => setEditing({ habit, isNew: false })} />
+            : page === 'jadwal' ? <Agenda data={data} today={today} onNew={() => onNew({ reminder: '07:00' })} onEdit={(habit) => setEditing({ habit, isNew: false })} />
+            : page === 'progres' ? <Progress data={data} today={today} />
+            : page === 'profil' ? <Profile data={data} />
+            : <Today data={data} today={today} onNew={onNew} />}
+        </div>
       </main>
+      <Celebrate data={data} today={today} />
+      <Toaster />
       {editing && <HabitForm initial={editing.habit} isNew={editing.isNew} onClose={() => setEditing(null)} />}
     </div>
   );

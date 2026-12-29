@@ -15,7 +15,7 @@ Stack: React, TypeScript, Vite. Data disimpan di `localStorage`; sinkronisasi op
 
 ## Status: Tahap 1, plus sinkronisasi dan PWA
 
-Sudah ada: Beranda, kebiasaan *dibangun* dan *dikurangi*, target hitungan, frekuensi per hari atau per minggu,
+Sudah ada: masuk/daftar (atau tanpa akun), jadwal harian, lencana pencapaian, Beranda, kebiasaan *dibangun* dan *dikurangi*, target hitungan, frekuensi per hari atau per minggu,
 isi susulan 7 hari, kalender, progres mingguan/bulanan, XP, level, streak, tema terang/gelap, ekspor/pulihkan cadangan.
 
 ## Keputusan produk
@@ -33,7 +33,7 @@ isi susulan 7 hari, kalender, progres mingguan/bulanan, XP, level, streak, tema 
 
 Yang perlu disiapkan di Firebase Console proyek `evermoreproject23`:
 
-1. **Authentication > Sign-in method:** aktifkan Google.
+1. **Authentication > Sign-in method:** aktifkan Email/Password dan Google.
 2. **Authentication > Settings > Authorized domains:** tambahkan domain tempat aplikasi dipasang.
 3. **Realtime Database > Rules:** **gabungkan** blok `dailychapter` dari `database.rules.json` ke aturan yang ada.
    Jangan menimpa aturan milik aplikasi lain. Jika aturan di root mengizinkan baca/tulis bebas,
@@ -50,5 +50,5 @@ Data ada di `dailychapter/users/{uid}`. Yang terbaru menang per kebiasaan dan pe
 
 ## Berikutnya
 
-- Jadwal, pengingat, achievement, statistik lanjutan, foto profil.
+- Pengingat saat aplikasi tertutup, statistik lanjutan, unggah foto profil.
 - Android (Capacitor) dengan notifikasi native.

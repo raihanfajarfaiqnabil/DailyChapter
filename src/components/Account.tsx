@@ -1,37 +1,52 @@
 import { useEffect } from 'react';
-import { disableNotifications, enableNotifications, loadCloud, login, logout, useSession } from '../lib/session';
+import { deleteAccount, disableNotifications, enableNotifications, loadCloud, logout, resetPassword, useSession } from '../lib/session';
+import { toast } from './Toaster';
 
 const STATUS = { syncing: 'Menyinkronkan…', synced: 'Tersinkron.', error: 'Sinkronisasi gagal. Data tetap aman di perangkat ini.' };
 
 export function Account() {
-  const { ready, user, status, token, message } = useSession();
+  const { user, status, token, message } = useSession();
   useEffect(() => void loadCloud(), []);
   const canNotify = 'Notification' in window && 'serviceWorker' in navigator;
 
+  if (!user)
+    return (
+      <section className="panel account">
+        <h2>Akun</h2>
+        <p className="muted">Masuk untuk menyimpan catatan di cloud dan memakainya di perangkat lain.</p>
+        <div className="buttons"><a className="primary" href="#/masuk">Masuk atau daftar</a></div>
+      </section>
+    );
+
   return (
-    <>
-      <h2>Akun dan sinkronisasi</h2>
-      {user ? (
-        <>
-          <p>{user.email}</p>
-          <p className="muted" role="status">{navigator.onLine ? STATUS[status] : 'Offline. Akan disinkronkan saat tersambung.'}</p>
-          <div className="buttons">
-            {canNotify && (
-              <button className="secondary" onClick={token ? disableNotifications : enableNotifications}>
-                {token ? 'Matikan notifikasi' : 'Aktifkan notifikasi'}
-              </button>
-            )}
-            <button className="secondary" onClick={logout}>Keluar</button>
-          </div>
-          <p className="muted">Jam pengingat diatur di tiap kebiasaan. Pengiriman saat aplikasi tertutup belum tersedia. Data tetap ada di perangkat ini setelah keluar.</p>
-        </>
-      ) : (
-        <>
-          <p className="muted">Masuk untuk menyimpan catatan di cloud dan memakainya di perangkat lain.</p>
-          <div className="buttons"><button className="secondary" disabled={!ready} onClick={login}>Masuk dengan Google</button></div>
-        </>
-      )}
+    <section className="panel account">
+      <div className="who">
+        {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{(user.name || user.email).charAt(0).toUpperCase()}</span>}
+        <div>
+          <strong>{user.name || user.email}</strong>
+          <small>{user.email}</small>
+          <small role="status">{navigator.onLine ? STATUS[status] : 'Offline. Akan disinkronkan saat tersambung.'}</small>
+        </div>
+      </div>
+      <div className="buttons">
+        {canNotify && (
+          <button className="secondary" onClick={token ? disableNotifications : enableNotifications}>
+            {token ? 'Matikan notifikasi' : 'Aktifkan notifikasi'}
+          </button>
+        )}
+        {user.password && (
+          <button className="secondary" onClick={async () => (await resetPassword(user.email)) && toast('Tautan ganti kata sandi dikirim ke email Anda.')}>
+            Ganti kata sandi
+          </button>
+        )}
+        <button className="secondary" onClick={logout}>Keluar</button>
+        <button className="secondary danger" onClick={async () =>
+          confirm('Hapus akun beserta semua data di cloud dan perangkat ini? Ini tidak bisa dibatalkan.') && (await deleteAccount()) && toast('Akun dihapus.')}>
+          Hapus akun
+        </button>
+      </div>
+      <p className="muted">Data tetap ada di perangkat ini setelah keluar.</p>
       {message && <p className="error" role="alert">{message}</p>}
-    </>
+    </section>
   );
 }
