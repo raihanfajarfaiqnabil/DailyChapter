@@ -43,8 +43,8 @@ Data ada di `dailychapter/users/{uid}`. Yang terbaru menang per kebiasaan dan pe
 
 ## Batasan saat ini
 
-- Pengingat terjadwal belum ada. Aplikasi baru mendaftarkan perangkat untuk push; pengirimnya butuh server
-  (mis. Cloud Functions terjadwal, paket Blaze).
+- Pengingat diatur per kebiasaan, tetapi hanya muncul selama aplikasi terbuka (termasuk di latar belakang,
+  selama sistem tidak menghentikannya). Saat tertutup butuh server pengirim push.
 - Mengubah frekuensi kebiasaan ikut mengubah perhitungan persentase dan streak masa lalu.
 - Sinkronisasi menulis seluruh data tiap ada perubahan; cukup untuk pemakaian pribadi.
 

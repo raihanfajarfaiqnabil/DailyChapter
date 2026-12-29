@@ -45,7 +45,7 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
               <span className="habit-text">
                 <strong>{h.name}</strong>
                 <small>{h.kind === 'build' ? 'Dibangun' : 'Dikurangi'}{h.category && `, ${h.category}`}</small>
-                <small>{describe(h)}</small>
+                <small>{describe(h)}{h.reminder && `, diingatkan ${h.reminder}`}</small>
                 {h.description && <small>{h.description}</small>}
               </span>
               <span className="habit-actions">

@@ -23,7 +23,7 @@ export function Account() {
             )}
             <button className="secondary" onClick={logout}>Keluar</button>
           </div>
-          <p className="muted">Pengingat terjadwal belum tersedia. Data tetap ada di perangkat ini setelah keluar.</p>
+          <p className="muted">Jam pengingat diatur di tiap kebiasaan. Pengiriman saat aplikasi tertutup belum tersedia. Data tetap ada di perangkat ini setelah keluar.</p>
         </>
       ) : (
         <>

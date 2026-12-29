@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { DAY_SHORT, toKey } from '../lib/date';
+import { askPermission } from '../lib/reminders';
 import { saveHabit } from '../lib/store';
 import type { Habit } from '../lib/types';
 import { ICONS, ICON_LABELS } from './icons';
@@ -24,6 +25,12 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
     setError('');
   };
   useEffect(() => ref.current?.showModal(), []);
+  const [notice, setNotice] = useState('');
+  const toggleReminder = async (on: boolean) => {
+    set({ reminder: on ? '07:00' : undefined });
+    setNotice('');
+    if (on && !(await askPermission())) setNotice('Notifikasi belum diizinkan. Aktifkan di pengaturan peramban agar pengingat muncul.');
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -113,6 +120,23 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
         <label>Mulai tanggal
           <input type="date" value={h.startDate} onChange={(e) => e.target.value && set({ startDate: e.target.value })} />
         </label>
+
+        <fieldset>
+          <legend>Pengingat</legend>
+          <label className="switch">
+            <input type="checkbox" checked={!!h.reminder} onChange={(e) => void toggleReminder(e.target.checked)} />
+            Ingatkan saya di hari terjadwal
+          </label>
+          {h.reminder && (
+            <>
+              <label>Jam
+                <input type="time" value={h.reminder} onChange={(e) => e.target.value && set({ reminder: e.target.value })} />
+              </label>
+              <small>Saat ini pengingat muncul selama aplikasi masih terbuka, termasuk di latar belakang.</small>
+              {notice && <p className="error" role="alert">{notice}</p>}
+            </>
+          )}
+        </fieldset>
 
         {error && <p className="error" role="alert">{error}</p>}
         <button className="primary" type="submit">{isNew ? 'Tambah kebiasaan' : 'Simpan perubahan'}</button>

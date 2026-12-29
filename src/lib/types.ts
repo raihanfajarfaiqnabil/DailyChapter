@@ -22,6 +22,8 @@ export interface Habit {
   /** Rentang saat kebiasaan tidak aktif, agar tidak dihitung terlewat. */
   pauses: { from: string; to?: string }[];
   updatedAt?: number;
+  /** Jam pengingat "HH:mm" waktu lokal; kosong = tanpa pengingat. */
+  reminder?: string;
 }
 
 export interface Log {

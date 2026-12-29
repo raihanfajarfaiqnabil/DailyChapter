@@ -9,6 +9,7 @@ import { Profile } from './pages/Profile';
 import { Progress } from './pages/Progress';
 import { Today } from './pages/Today';
 import { resumeSession } from './lib/session';
+import { useReminders } from './lib/reminders';
 
 const PAGES = [
   ['beranda', 'Beranda', BookOpen],
@@ -52,6 +53,7 @@ export function App() {
   const saveFailed = useSaveFailed();
   const [editing, setEditing] = useState<{ habit: Habit; isNew: boolean } | null>(null);
   useTheme(data.theme);
+  useReminders();
   useEffect(resumeSession, []);
 
   const onNew = (preset?: Partial<Habit>) => setEditing({ habit: newHabit(preset), isNew: true });
