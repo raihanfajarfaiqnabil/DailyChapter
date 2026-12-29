@@ -16,6 +16,12 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        debug {
+            // Di CI memakai kunci yang disimpan, agar APK baru bisa menimpa yang lama.
+            if (System.getenv('DC_KEYSTORE')) storeFile file(System.getenv('DC_KEYSTORE'))
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
