@@ -101,6 +101,12 @@ export const saveHabit = (habit: Habit) =>
     };
   });
 
+export const setNote = (date: string, change: { mood?: number; text?: string }) =>
+  update((d) => {
+    const old = d.notes?.[date];
+    return { ...d, notes: { ...d.notes, [date]: { text: '', ...old, ...change, updatedAt: stamp(old?.updatedAt) } } };
+  });
+
 export const setName = (name: string) => update((d) => ({ ...d, name, nameAt: stamp(d.nameAt) }));
 
 /** Arsip/selesai tidak menghapus riwayat; hanya membuka jeda. */
@@ -133,5 +139,6 @@ export const restore = (next: Data) =>
       deleted: {},
       habits: next.habits.map((h) => ({ ...h, updatedAt: at })),
       logs: Object.fromEntries(Object.entries(next.logs).map(([k, l]) => [k, { ...l, updatedAt: at }])),
+      notes: Object.fromEntries(Object.entries(next.notes ?? {}).map(([k, n]) => [k, { ...n, updatedAt: at }])),
     };
   });

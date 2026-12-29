@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ScanText } from 'lucide-react';
+import { ScanText, Timer } from 'lucide-react';
+import { Journal } from '../components/Journal';
 import { TemplateList } from '../components/TemplateList';
 import { OpenBook } from '../components/OpenBook';
 import { Ring } from '../components/Ring';
@@ -87,6 +88,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
                 ) : null;
               })}
               {!due.length && <p className="muted">Hari ini longgar. Nikmati jedanya.</p>}
+              <a className="scan-link" href="#/fokus"><Timer size={20} /><span><strong>Timer fokus</strong><small>Kerjakan dengan hitung mundur</small></span></a>
+              <Journal key={date} data={data} date={date} />
             </>
           )}
         </section>

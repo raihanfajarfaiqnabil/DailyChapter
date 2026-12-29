@@ -24,6 +24,7 @@ export const fingerprint = (d: Data) =>
     deleted: d.deleted ?? {},
     resetAt: d.resetAt ?? 0,
     nameAt: d.nameAt ?? 0,
+    notes: d.notes ?? {},
   });
 
 /**
@@ -45,6 +46,10 @@ export const mergeData = (local: Data, remote: Data): Data => {
   for (const [key, log] of [...Object.entries(local.logs), ...Object.entries(remote.logs)])
     if (alive(log) && !deleted[key.split('|')[0]]) logs[key] = newer(logs[key], log);
 
+  const notes: NonNullable<Data['notes']> = {};
+  for (const [date, note] of [...Object.entries(local.notes ?? {}), ...Object.entries(remote.notes ?? {})])
+    if (alive(note)) notes[date] = newer(notes[date], note);
+
   const localReset = local.resetAt ?? 0;
   const remoteReset = remote.resetAt ?? 0;
   const createdAt =
@@ -64,5 +69,6 @@ export const mergeData = (local: Data, remote: Data): Data => {
     deleted,
     habits: [...habits.values()],
     logs,
+    notes,
   };
 };

@@ -48,6 +48,12 @@ export interface Log {
   updatedAt?: number;
 }
 
+export interface Note {
+  mood?: number; // 1-5, 0 = kosong
+  text: string;
+  updatedAt?: number;
+}
+
 export interface Data {
   version: 1;
   name: string;
@@ -57,6 +63,8 @@ export interface Data {
   /** Kunci `${habitId}|${date}`: satu catatan per kebiasaan per hari. */
   logs: Record<string, Log>;
   nameAt?: number;
+  /** Catatan harian, satu per tanggal. */
+  notes?: Record<string, Note>;
   /** Penanda untuk sinkronisasi: kapan semua data dikosongkan, dan kebiasaan yang dihapus permanen. */
   resetAt?: number;
   deleted?: Record<string, number>;

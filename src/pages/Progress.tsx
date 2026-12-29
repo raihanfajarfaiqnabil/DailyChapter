@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { WeekCard } from '../components/WeekCard';
+import { MOODS } from '../lib/summary';
 import { Badges } from '../components/Badges';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, daysBetween, format, toKey, fromKey, weekStart, weekday } from '../lib/date';
@@ -59,6 +61,8 @@ export function Progress({ data, today }: { data: Data; today: string }) {
         <div><span>Total XP</span><strong>{totalXp(data)}</strong><small>10 XP tiap kebiasaan selesai</small></div>
       </div>
 
+      <WeekCard data={data} today={today} />
+
       <Badges data={data} today={today} />
 
       <div className="columns even">
@@ -89,6 +93,9 @@ export function Progress({ data, today }: { data: Data; today: string }) {
               {history.map(({ h, log }) => <li key={h.id}><span>{h.name}</span><b>{log.done ? 'Selesai' : log.slip ? 'Terpeleset' : `${log.count} dari ${h.steps?.length ?? h.target}`}</b></li>)}
             </ul>
           ) : <p className="muted">Tidak ada catatan di hari ini.</p>}
+          {(data.notes?.[picked]?.text || !!data.notes?.[picked]?.mood) && (
+            <p className="note">{data.notes[picked].mood ? <b>{MOODS[data.notes[picked].mood! - 1]}. </b> : null}{data.notes[picked].text}</p>
+          )}
         </section>
 
         <section className="panel">

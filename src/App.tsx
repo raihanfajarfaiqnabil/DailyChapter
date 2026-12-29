@@ -5,6 +5,8 @@ import { Toaster } from './components/Toaster';
 import { Auth } from './pages/Auth';
 import { Agenda } from './pages/Agenda';
 import { Help } from './pages/Help';
+import { Focus } from './pages/Focus';
+import { useFocusWatcher } from './lib/focus';
 import { Scan } from './pages/Scan';
 import { HabitForm, newHabit } from './components/HabitForm';
 import { toKey } from './lib/date';
@@ -63,6 +65,7 @@ export function App() {
   const saveFailed = useSaveFailed();
   const [editing, setEditing] = useState<{ habit: Habit; isNew: boolean } | null>(null);
   useTheme(data.theme);
+  useFocusWatcher();
   useReminders();
   useEffect(resumeSession, []);
 
@@ -93,6 +96,7 @@ export function App() {
             : page === 'progres' ? <Progress data={data} today={today} />
             : page === 'scan' ? <Scan />
             : page === 'bantuan' ? <Help />
+            : page === 'fokus' ? <Focus data={data} />
             : page === 'profil' ? <Profile data={data} />
             : <Today data={data} today={today} onNew={onNew} />}
         </div>

@@ -328,3 +328,22 @@ a.secondary { display: inline-flex; align-items: center; gap: 6px; text-decorati
 .found > input { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--pine); }
 .faq { background: var(--leaf); box-shadow: var(--lift); border-radius: 16px; padding: 4px 16px; margin-bottom: 8px; }
 .faq p { padding: 0 0 12px; color: var(--muted); }
+
+/* Catatan, ringkasan, timer */
+.journal { margin-top: 24px; }
+.journal textarea { width: 100%; }
+.moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.moods button { padding: 8px 0; border-radius: 12px; font-size: .82rem; background: var(--leaf); box-shadow: var(--lift); }
+.moods button[aria-pressed='true'] { background: var(--cover-a); color: var(--on-cover); }
+.week-card { margin-bottom: 20px; }
+.week-card ul { margin: 0 0 14px; padding-left: 18px; line-height: 1.8; }
+.note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.focus .dial { display: grid; justify-items: center; gap: 8px; margin: 12px 0 24px; }
+.focus .dial .ring { width: 200px; height: 200px; }
+.focus .dial strong { font-family: Newsreader, serif; font-size: 3.6rem; font-variant-numeric: tabular-nums; }
+.focus .dial { grid-template-areas: 'face' 'name'; }
+.focus .dial .ring, .focus .dial > strong { grid-area: face; place-self: center; }
+.focus .dial > p { grid-area: name; }
+.focus .dial .ring b { display: none; }
+.focus .dial .ring circle { stroke: color-mix(in srgb, var(--pine) 18%, transparent); }
+.focus .dial .ring circle.value { stroke: var(--brass); }
