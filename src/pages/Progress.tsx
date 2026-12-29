@@ -59,7 +59,7 @@ export function Progress({ data, today }: { data: Data; today: string }) {
       </div>
 
       <div className="columns even">
-        <section>
+        <section className="panel">
           <div className="cal-head">
             <button className="icon-btn" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Bulan sebelumnya"><ChevronLeft size={20} /></button>
             <h2>{format(month, { month: 'long', year: 'numeric' })}</h2>
@@ -88,11 +88,11 @@ export function Progress({ data, today }: { data: Data; today: string }) {
           ) : <p className="muted">Tidak ada catatan di hari ini.</p>}
         </section>
 
-        <section>
+        <section className="panel">
           <h2>Konsistensi 8 minggu</h2>
           <ol className="chart">
             {weeks.map((w) => (
-              <li key={w.from} aria-label={`Minggu ${format(w.from, { day: 'numeric', month: 'long' })}: ${w.value === null ? 'tidak ada data' : `${w.value}%`}`}>
+              <li key={w.from} className={w.from === ws ? 'now' : ''} aria-label={`Minggu ${format(w.from, { day: 'numeric', month: 'long' })}: ${w.value === null ? 'tidak ada data' : `${w.value}%`}`}>
                 <b>{w.value === null ? '' : w.value}</b>
                 <span><i style={{ height: `${w.value ?? 0}%` }} /></span>
                 <small>{format(w.from, { day: 'numeric', month: 'numeric' })}</small>

@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { iconFor } from '../components/icons';
+import { OpenBook } from '../components/OpenBook';
+import { Ring } from '../components/Ring';
 import { addDays, daysBetween, format, greeting } from '../lib/date';
 import { HabitRow } from '../components/HabitRow';
 import { daySummary, getLog, isDue, levelInfo, streak, totalXp, XP_PER_DONE } from '../lib/stats';
@@ -34,36 +38,50 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
 
   return (
     <div className="page today">
-      <header className="chapter">
-        <div>
-          <p>{hello}{data.name && `, ${data.name}`}</p>
-          <h1>{format(date, { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+      <header className="cover">
+        <div className="ribbon" aria-hidden="true" />
+        <div className="cover-top">
+          <div>
+            <p className="hello">{hello}{data.name && `, ${data.name}`}</p>
+            <h1>Bab {chapter}</h1>
+            <p className="date">{format(date, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          </div>
+          <Ring value={total ? done / total : 0} label={`Progres: ${done} dari ${total}`} />
         </div>
-        <div className="ribbon" aria-label={`Bab ${chapter}`}><span>Bab</span><strong>{chapter}</strong></div>
-      </header>
 
-      <nav className="week" aria-label="Tujuh hari terakhir">
-        {week.map((d) => {
-          const s = daySummary(data, d);
-          return (
-            <button key={d} aria-pressed={d === date} onClick={() => setPicked(d)}
-              aria-label={`${format(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${s.done} dari ${s.total} selesai`}>
-              <small>{format(d, { weekday: 'short' })}</small>
-              <span>{format(d, { day: 'numeric' })}</span>
-              <i style={{ '--fill': s.total ? s.done / s.total : 0 } as React.CSSProperties} />
-            </button>
-          );
-        })}
-      </nav>
+        <nav className="week" aria-label="Tujuh hari terakhir">
+          {week.map((d) => {
+            const s = daySummary(data, d);
+            return (
+              <button key={d} aria-pressed={d === date} onClick={() => setPicked(d)}
+                aria-label={`${format(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${s.done} dari ${s.total} selesai`}>
+                <small>{format(d, { weekday: 'short' })}</small>
+                <span>{format(d, { day: 'numeric' })}</span>
+                <i style={{ '--fill': s.total ? s.done / s.total : 0 } as React.CSSProperties} />
+              </button>
+            );
+          })}
+        </nav>
+      </header>
 
       <div className="columns">
         <section aria-label="Kebiasaan hari ini">
           {!data.habits.length ? (
             <div className="empty">
+              <OpenBook />
               <h2>Bab pertama masih kosong</h2>
               <p>Mulai dari satu kebiasaan kecil. Pilih contoh di bawah atau tulis sendiri.</p>
               <ul>
-                {STARTERS.map((p) => <li key={p.name}><button onClick={() => onNew(p)}>{p.name}</button></li>)}
+                {STARTERS.map((p) => {
+                  const Icon = iconFor(p.icon!);
+                  return (
+                    <li key={p.name}>
+                      <button className={p.kind ?? 'build'} onClick={() => onNew(p)}>
+                        <span className="habit-icon"><Icon size={20} /></span>{p.name}<ArrowRight className="go" size={18} />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
               <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
             </div>
@@ -74,7 +92,6 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
                   {!total ? (done ? `${done} selesai` : 'Tidak ada jadwal wajib hari ini.')
                     : done === total ? 'Semua selesai. Bab ini lengkap.' : `${done} dari ${total} selesai`}
                 </p>
-                <div className="bar"><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
               </div>
               {groups.map(([kind, title]) => {
                 const list = due.filter((h) => h.kind === kind);
@@ -92,7 +109,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
 
         {data.habits.length > 0 && (
           <aside>
-            <section>
+            <section className="level">
+              <span className="medal" aria-hidden="true">{lv.level}</span>
               <h2>Level {lv.level}</h2>
               <div className="bar"><i style={{ width: `${(lv.into / lv.need) * 100}%` }} /></div>
               <p className="muted">{todayXp} XP hari ini. {lv.need - lv.into} XP lagi ke level {lv.level + 1}.</p>

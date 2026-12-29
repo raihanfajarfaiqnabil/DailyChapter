@@ -1,4 +1,5 @@
-import { Check, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Check, Flame, Minus, Plus, RotateCcw } from 'lucide-react';
+import { addDays } from '../lib/date';
 import { setLog } from '../lib/store';
 import { getLog, streak, weekCount } from '../lib/stats';
 import type { Data, Habit } from '../lib/types';
@@ -14,16 +15,25 @@ export function HabitRow({ data, habit: h, date, today }: { data: Data; habit: H
   const meta = [
     h.target > 1 ? `${count} dari ${h.target} ${h.unit}`.trim() : null,
     h.schedule.type === 'weekly' ? `${weekCount(data, h, date)} dari ${h.schedule.times} minggu ini` : null,
-    s.current > 1 ? `${s.current} ${s.unit} beruntun` : null,
     log?.slip ? 'Terpeleset. Besok halaman baru.' : null,
   ].filter(Boolean);
 
   return (
     <li className={`habit ${h.kind} ${log?.done ? 'done' : ''} ${log?.slip ? 'slip' : ''}`}>
-      <span className="habit-icon"><Icon size={20} /></span>
+      <span className="habit-icon"><Icon size={21} /></span>
       <span className="habit-text">
         <strong>{h.name}</strong>
         {meta.map((m) => <small key={m}>{m}</small>)}
+        <span className="trail">
+          <span className="dots" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => {
+              const l = getLog(data, h.id, addDays(date, i - 6));
+              return <i key={i} className={l?.done ? 'hit' : l?.slip ? 'miss' : ''} />;
+            })}
+          </span>
+          {s.current > 1 && <small className="flame"><Flame size={13} />{s.current} {s.unit} beruntun</small>}
+        </span>
+        {h.target > 1 && <span className="meter"><i style={{ width: `${Math.min(100, (count / h.target) * 100)}%` }} /></span>}
       </span>
       <span className="habit-actions">
         {h.kind === 'reduce' ? (
