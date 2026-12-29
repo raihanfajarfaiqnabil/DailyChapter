@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Archive, ArchiveRestore, CircleCheck, Pencil, Plus, ScanText, Trash2 } from 'lucide-react';
 import { DAY_SHORT } from '../lib/date';
 import { timesOf } from '../lib/times';
-import { iconFor } from '../components/icons';
+import { iconFor, toneFor } from '../components/icons';
 import { TemplateList } from '../components/TemplateList';
 import { deleteHabit, saveHabit, withStatus } from '../lib/store';
 import type { Data, Habit, Status } from '../lib/types';
@@ -44,7 +44,7 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
           const Icon = iconFor(h.icon);
           return (
             <li key={h.id} className={`habit manage ${h.kind}`}>
-              <span className="habit-icon"><Icon size={20} /></span>
+              <span className={`habit-icon ${toneFor(h.icon)}`}><Icon size={20} /></span>
               <span className="habit-text">
                 <strong>{h.name}</strong>
                 <small>{h.kind === 'build' ? 'Dibangun' : 'Dikurangi'}{h.category && `, ${h.category}`}</small>

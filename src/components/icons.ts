@@ -11,3 +11,7 @@ export const ICON_LABELS: Record<keyof typeof ICONS, string> = {
   wallet: 'Keuangan', phone: 'Ponsel', ban: 'Berhenti',
 };
 export const iconFor = (key: string) => ICONS[key as keyof typeof ICONS] ?? Book;
+
+const KEYS = Object.keys(ICONS);
+/** Warna ubin yang tetap untuk tiap ikon. */
+export const toneFor = (key: string) => `t${Math.max(0, KEYS.indexOf(key)) % 5}`;

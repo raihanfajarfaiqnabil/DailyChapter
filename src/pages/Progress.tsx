@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { WeekCard } from '../components/WeekCard';
 import { MOODS } from '../lib/summary';
+import { Capsules } from '../components/Capsules';
 import { Badges } from '../components/Badges';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, daysBetween, format, toKey, fromKey, weekStart, weekday } from '../lib/date';
@@ -48,6 +49,8 @@ export function Progress({ data, today }: { data: Data; today: string }) {
   return (
     <div className="page">
       <header className="page-head"><h1>Progres</h1></header>
+
+      <Capsules data={data} today={today} />
 
       <div className="stats">
         {compare.map((c) => (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
-import { iconFor } from '../components/icons';
+import { iconFor, toneFor } from '../components/icons';
 import { addDays, format } from '../lib/date';
 import { getLog, isDue } from '../lib/stats';
 import { countdown, timesOf } from '../lib/times';
@@ -31,7 +31,7 @@ export function Agenda({ data, today, onNew, onEdit }: { data: Data; today: stri
       <li key={h.id + time} className={`${h.kind}${done ? ' done' : ''}${isNext ? ' next' : ''}`}>
         <time>{time}</time>
         <button onClick={() => onEdit(h)} aria-label={`Ubah jadwal ${h.name} ${time}`}>
-          <span className="habit-icon"><Icon size={20} /></span>
+          <span className={`habit-icon ${toneFor(h.icon)}`}><Icon size={20} /></span>
           <span className="habit-text">
             <strong>{h.name}</strong>
             <small>{done ? 'Selesai' : isNext ? `Berikutnya, ${countdown(now, nextAt!)}` : time ? 'Diingatkan' : 'Kapan saja'}</small>
