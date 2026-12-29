@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { deleteAccount, disableNotifications, enableNotifications, loadCloud, logout, resetPassword, useSession } from '../lib/session';
+import { isNative } from '../lib/native';
 import { toast } from './Toaster';
 
 const STATUS = { syncing: 'Menyinkronkan…', synced: 'Tersinkron.', error: 'Sinkronisasi gagal. Data tetap aman di perangkat ini.' };
@@ -7,7 +8,7 @@ const STATUS = { syncing: 'Menyinkronkan…', synced: 'Tersinkron.', error: 'Sin
 export function Account() {
   const { user, status, token, message } = useSession();
   useEffect(() => void loadCloud(), []);
-  const canNotify = 'Notification' in window && 'serviceWorker' in navigator;
+  const canNotify = !isNative && 'Notification' in window && 'serviceWorker' in navigator;
 
   if (!user)
     return (

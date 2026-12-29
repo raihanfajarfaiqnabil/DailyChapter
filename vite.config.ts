@@ -6,7 +6,8 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
-    VitePWA({
+    // APK memuat berkas dari paketnya sendiri; service worker hanya akan menahan versi lama.
+    !process.env.APK && VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',

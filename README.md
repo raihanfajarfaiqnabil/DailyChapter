@@ -18,6 +18,12 @@ Stack: React, TypeScript, Vite. Data disimpan di `localStorage`; sinkronisasi op
 Sudah ada: masuk/daftar (atau tanpa akun), jadwal harian, lencana pencapaian, Beranda, kebiasaan *dibangun* dan *dikurangi*, target hitungan, frekuensi per hari atau per minggu,
 isi susulan 7 hari, kalender, progres mingguan/bulanan, XP, level, streak, tema terang/gelap, ekspor/pulihkan cadangan.
 
+## APK Android
+
+GitHub Actions (`.github/workflows/android.yml`) membangun APK tiap push ke `main`; unduh dari rilis **apk-terbaru**.
+Di APK, pengingat dijadwalkan 30 hari ke depan oleh sistem (diperbarui tiap aplikasi dibuka), dan masuk memakai email.
+Bangun lokal: `npm run android`, lalu buka folder `android` di Android Studio.
+
 ## Keputusan produk
 
 - **Streak pemaaf.** Satu jadwal terlewat menahan streak; dua berturut-turut memutusnya.

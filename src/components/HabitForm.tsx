@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { DAY_SHORT, toKey } from '../lib/date';
+import { isNative } from '../lib/native';
 import { askPermission } from '../lib/reminders';
 import { saveHabit } from '../lib/store';
 import type { Habit } from '../lib/types';
@@ -132,7 +133,7 @@ export function HabitForm({ initial, isNew, onClose }: { initial: Habit; isNew: 
               <label>Jam
                 <input type="time" value={h.reminder} onChange={(e) => e.target.value && set({ reminder: e.target.value })} />
               </label>
-              <small>Saat ini pengingat muncul selama aplikasi masih terbuka, termasuk di latar belakang.</small>
+              <small>{isNative ? 'Pengingat tetap berbunyi walau aplikasi ditutup.' : 'Di web, pengingat muncul selama aplikasi masih terbuka. Pakai APK Android agar tetap berbunyi saat ditutup.'}</small>
               {notice && <p className="error" role="alert">{notice}</p>}
             </>
           )}

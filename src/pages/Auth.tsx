@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { OpenBook } from '../components/OpenBook';
 import { toast } from '../components/Toaster';
+import { isNative } from '../lib/native';
 import { clearMessage, loadCloud, login, loginEmail, register, resetPassword, useSession } from '../lib/session';
 
 type Mode = 'masuk' | 'daftar' | 'lupa';
@@ -95,8 +96,12 @@ export function Auth() {
         ) : (
           <>
             {mode === 'masuk' && <button className="link" onClick={() => go('lupa')}>Lupa kata sandi?</button>}
-            <p className="or"><span>atau</span></p>
-            <button className="secondary" disabled={!ready} onClick={login}>Lanjut dengan Google</button>
+            {!isNative && (
+              <>
+                <p className="or"><span>atau</span></p>
+                <button className="secondary" disabled={!ready} onClick={login}>Lanjut dengan Google</button>
+              </>
+            )}
           </>
         )}
         <button className="link quiet" onClick={leave}>Pakai tanpa akun</button>

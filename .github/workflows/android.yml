@@ -1,0 +1,31 @@
+name: APK Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      # Kunci debug yang sama antar build, agar APK baru bisa menimpa yang lama tanpa hapus data.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk DailyChapter.apk
+      - name: Terbitkan ke rilis apk-terbaru
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-terbaru >/dev/null 2>&1 || gh release create apk-terbaru --title "APK terbaru" --notes "APK debug untuk uji coba."
+          gh release upload apk-terbaru DailyChapter.apk --clobber

@@ -1,15 +1,17 @@
 import { initializeApp } from 'firebase/app';
 import {
-  GoogleAuthProvider, createUserWithEmailAndPassword, deleteUser, getAuth, onAuthStateChanged, sendEmailVerification,
+  GoogleAuthProvider, createUserWithEmailAndPassword, deleteUser, getAuth, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, sendEmailVerification,
   sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile,
 } from 'firebase/auth';
 import { getDatabase, onValue, ref, remove, runTransaction, set } from 'firebase/database';
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
 import { firebaseConfig, vapidKey } from '../firebase-config';
+import { isNative } from './native';
 import type { Remote } from './sync';
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Di WebView Android, getAuth memuat iframe yang bisa menggantung.
+const auth = isNative ? initializeAuth(app, { persistence: indexedDBLocalPersistence }) : getAuth(app);
 const db = getDatabase(app);
 
 const userPath = (uid: string) => `dailychapter/users/${uid}`;

@@ -1,7 +1,10 @@
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { useEffect } from 'react';
+import { isNative } from './native';
+import { plan } from './schedule';
 import { toKey } from './date';
 import { getLog, isDue } from './stats';
-import { getData } from './store';
+import { getData, subscribe } from './store';
 import type { Data, Habit } from './types';
 
 const SENT = 'dailychapter:notified';
@@ -21,7 +24,24 @@ export const dueReminders = (data: Data, now: Date): Habit[] => {
 };
 
 export const askPermission = async () =>
-  'Notification' in window && (await Notification.requestPermission()) === 'granted';
+  isNative
+    ? (await LocalNotifications.requestPermissions()).display === 'granted'
+    : 'Notification' in window && (await Notification.requestPermission()) === 'granted';
+
+/** Di Android pengingat dijadwalkan ke sistem, jadi tetap berbunyi saat aplikasi ditutup. */
+const reschedule = async () => {
+  if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
+  const { notifications: old } = await LocalNotifications.getPending();
+  if (old.length) await LocalNotifications.cancel({ notifications: old.map(({ id }) => ({ id })) });
+  const next = plan(getData(), new Date());
+  if (next.length)
+    await LocalNotifications.schedule({
+      notifications: next.map((n) => ({ id: n.id, title: n.title, body: 'Waktunya mengisi bab hari ini.', schedule: { at: n.at, allowWhileIdle: true } })),
+    });
+};
+
+let queue = Promise.resolve();
+const rescheduleSoon = () => void (queue = queue.then(reschedule).catch(() => {}));
 
 const check = async () => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
@@ -41,6 +61,15 @@ const check = async () => {
 
 export const useReminders = () =>
   useEffect(() => {
+    if (isNative) {
+      rescheduleSoon();
+      const off = subscribe(rescheduleSoon);
+      document.addEventListener('visibilitychange', rescheduleSoon);
+      return () => {
+        off();
+        document.removeEventListener('visibilitychange', rescheduleSoon);
+      };
+    }
     const run = () => void check().catch(() => {});
     run();
     const id = setInterval(run, 20_000);

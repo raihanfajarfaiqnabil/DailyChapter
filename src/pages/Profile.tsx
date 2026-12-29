@@ -1,6 +1,9 @@
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { toKey } from '../lib/date';
 import { Account } from '../components/Account';
+import { isNative } from '../lib/native';
 import { parseData, resetAll, restore, setName, update } from '../lib/store';
 import type { Data } from '../lib/types';
 
@@ -10,9 +13,20 @@ export function Profile({ data }: { data: Data }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
 
-  const exportData = () => {
+  const exportData = async () => {
+    const name = `dailychapter-${toKey(new Date())}.json`;
+    if (isNative) {
+      // WebView tidak bisa mengunduh: tulis berkas lalu buka menu Bagikan.
+      try {
+        const { uri } = await Filesystem.writeFile({ path: name, data: JSON.stringify(data), directory: Directory.Cache, encoding: Encoding.UTF8 });
+        await Share.share({ title: name, files: [uri] });
+      } catch {
+        setMessage('Cadangan belum dibagikan.');
+      }
+      return;
+    }
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `dailychapter-${toKey(new Date())}.json` });
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
     a.click();
     URL.revokeObjectURL(url);
   };
