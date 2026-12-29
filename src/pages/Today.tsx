@@ -1,12 +1,12 @@
-import { useState, type CSSProperties } from 'react';
-import { BellRing, Camera, Plus, ScanText, Timer } from 'lucide-react';
-import { HabitRow } from '../components/HabitRow';
+import { useState } from 'react';
+import { BellRing, CalendarClock, Camera, Flame, ListChecks, ScanText, Timer } from 'lucide-react';
+import { HabitTile } from '../components/HabitTile';
 import { Journal } from '../components/Journal';
 import { OpenBook } from '../components/OpenBook';
 import { TemplateList } from '../components/TemplateList';
 import { addDays, daysBetween, format, greeting } from '../lib/date';
-import { daySummary, getLog, isDue, levelInfo, totalXp, XP_PER_DONE } from '../lib/stats';
-import type { Data, Habit, Kind } from '../lib/types';
+import { daySummary, dayStreak, getLog, isDue, levelInfo, totalXp, XP_PER_DONE } from '../lib/stats';
+import type { Data, Habit } from '../lib/types';
 
 export function Today({ data, today, onNew }: { data: Data; today: string; onNew: (preset?: Partial<Habit>) => void }) {
   const [picked, setPicked] = useState(today);
@@ -21,33 +21,40 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
   const { done, total } = daySummary(data, date);
   const chapter = Math.max(1, daysBetween(data.createdAt, date) + 1);
   const lv = levelInfo(totalXp(data));
+  const run = dayStreak(data, today);
   const todayXp = Object.entries(data.logs).filter(([k, l]) => k.endsWith(`|${today}`) && l.done).length * XP_PER_DONE;
   const noReminder = data.habits.length > 0 && !data.habits.some((h) => h.reminder);
-
-  const groups: [Kind, string][] = [['build', 'Rutinitas'], ['reduce', 'Yang dikurangi']];
 
   return (
     <div className="page today">
       <header className="hello">
         <div>
-          <h1>{greeting(new Date().getHours())}{data.name && `, ${data.name}`}</h1>
-          <p>{format(date, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1>Halo{data.name && `, ${data.name}`}!</h1>
+          <p>{data.habits.length ? 'Ketuk kotak kalau sudah selesai' : greeting(new Date().getHours())}</p>
         </div>
-        {data.habits.length > 0 && <button className="add-new" onClick={() => onNew()} aria-label="Kebiasaan baru"><Plus size={26} /></button>}
+        <img src="./logo.png" alt="" />
       </header>
 
-      <nav className="week" aria-label="Tujuh hari terakhir">
-        {week.map((d) => {
-          const s = daySummary(data, d);
-          return (
-            <button key={d} aria-pressed={d === date} onClick={() => setPicked(d)}
-              aria-label={`${format(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${s.done} dari ${s.total} selesai`}>
-              <small>{format(d, { weekday: 'short' })}</small>
-              <span style={{ '--fill': s.total ? s.done / s.total : 0 } as CSSProperties}>{format(d, { day: 'numeric' })}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {data.habits.length > 0 && (
+        <section className="streak">
+          <header>
+            <strong>{run ? `${run} hari beruntun` : 'Mulai hari pertama'}</strong>
+            <span>Bab {chapter}</span>
+          </header>
+          <nav className="week" aria-label="Tujuh hari terakhir">
+            {week.map((d) => {
+              const s = daySummary(data, d);
+              return (
+                <button key={d} aria-pressed={d === date} onClick={() => setPicked(d)} className={s.done ? 'lit' : ''}
+                  aria-label={`${format(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${s.done} dari ${s.total} selesai`}>
+                  <span>{s.done ? <Flame size={20} /> : format(d, { day: 'numeric' })}</span>
+                  <small>{format(d, { weekday: 'short' })}</small>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+      )}
 
       {!data.habits.length ? (
         <div className="empty">
@@ -62,13 +69,21 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
       ) : (
         <div className="columns">
           <section aria-label="Kebiasaan hari ini">
-            <div className="hero">
-              <small>Bab {chapter}</small>
+            <div className="day-line">
+              <h2>{date === today ? 'Hari ini' : format(date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
               <p aria-live="polite">
-                {!total ? (done ? `${done} selesai` : 'Hari ini longgar')
-                  : done === total ? 'Semua selesai. Bab ini lengkap.' : `${done} dari ${total} selesai`}
+                {!total ? (done ? `${done} selesai` : 'Longgar')
+                  : done === total ? 'Semua selesai!' : `${done} dari ${total} selesai`}
               </p>
-              {total > 0 && <div className="segments" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i < done ? 'on' : ''} />)}</div>}
+            </div>
+
+            {due.length > 0 && <ul className="tiles">{due.map((h) => <HabitTile key={h.id} data={data} habit={h} date={date} today={today} />)}</ul>}
+
+            <div className="shortcuts">
+              <a href="#/kebiasaan"><ListChecks size={20} /> Kebiasaan</a>
+              <a href="#/jadwal"><CalendarClock size={20} /> Jadwal</a>
+              <a href="#/fokus"><Timer size={20} /> Timer fokus</a>
+              <a href="#/produk"><Camera size={20} /> Scan produk</a>
             </div>
 
             {noReminder && (
@@ -79,20 +94,9 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               </a>
             )}
 
-            {groups.map(([kind, title]) => {
-              const list = due.filter((h) => h.kind === kind);
-              return list.length ? (
-                <div key={kind}>
-                  <div className="section-head"><h2>{title}</h2><a href="#/kebiasaan">Lihat semua</a></div>
-                  <ul className="list flow">{list.map((h) => <HabitRow key={h.id} data={data} habit={h} date={date} today={today} />)}</ul>
-                </div>
-              ) : null;
-            })}
           </section>
 
           <aside>
-            <a className="quick" href="#/produk"><Camera size={20} /><span>Scan produk skincare</span></a>
-            <a className="quick" href="#/fokus"><Timer size={20} /><span>Timer fokus</span></a>
             <Journal key={date} data={data} date={date} />
             <section className="level">
               <span className="medal" aria-hidden="true">{lv.level}</span>

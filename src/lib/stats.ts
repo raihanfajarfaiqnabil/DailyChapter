@@ -122,3 +122,20 @@ export const rate = (data: Data, from: string, to: string): number | null => {
   }
   return total ? Math.round((done / total) * 100) : null;
 };
+
+/**
+ * Hari beruntun untuk seluruh aplikasi: hari dengan minimal satu yang selesai.
+ * Sama pemaafnya dengan streak kebiasaan: satu hari kosong hanya menahan.
+ */
+export const dayStreak = (data: Data, today: string) => {
+  const days = new Set(Object.entries(data.logs).filter(([, l]) => l.done).map(([k]) => k.split('|')[1]));
+  let run = 0;
+  let misses = 0;
+  for (let d = today; misses < 2 && days.size; d = addDays(d, -1)) {
+    if (days.has(d)) {
+      run++;
+      misses = 0;
+    } else if (d !== today) misses++;
+  }
+  return run;
+};

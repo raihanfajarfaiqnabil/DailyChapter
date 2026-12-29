@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, CalendarClock, ChartColumn, ListChecks, UserRound } from 'lucide-react';
+import { CalendarClock, Camera, ChartColumn, House, ListChecks, Plus, UserRound } from 'lucide-react';
 import { Celebrate } from './components/Celebrate';
 import { Toaster } from './components/Toaster';
 import { Auth } from './pages/Auth';
@@ -20,12 +20,14 @@ import { Today } from './pages/Today';
 import { resumeSession } from './lib/session';
 import { useReminders } from './lib/reminders';
 
+// `side`: hanya tampil di menu samping desktop; di ponsel dibuka dari Beranda.
 const PAGES = [
-  ['beranda', 'Beranda', BookOpen],
-  ['kebiasaan', 'Kebiasaan', ListChecks],
-  ['jadwal', 'Jadwal', CalendarClock],
-  ['progres', 'Progres', ChartColumn],
-  ['profil', 'Profil', UserRound],
+  ['beranda', 'Beranda', House, ''],
+  ['kebiasaan', 'Kebiasaan', ListChecks, 'side'],
+  ['jadwal', 'Jadwal', CalendarClock, 'side'],
+  ['progres', 'Progres', ChartColumn, ''],
+  ['produk', 'Scan', Camera, ''],
+  ['profil', 'Profil', UserRound, ''],
 ] as const;
 
 const useHash = () => {
@@ -83,11 +85,12 @@ export function App() {
     <div className="shell">
       <nav className="nav" aria-label="Utama">
         <span className="brand"><img src="./logo.png" alt="" />DailyChapter<small>Make Every Day Count.</small></span>
-        {PAGES.map(([key, label, Icon]) => (
-          <a key={key} href={`#/${key}`} aria-current={page === key ? 'page' : undefined}>
-            <Icon size={21} /><span>{label}</span>
+        {PAGES.map(([key, label, Icon, cls]) => (
+          <a key={key} className={`to-${key} ${cls}`} href={`#/${key}`} aria-current={page === key ? 'page' : undefined}>
+            <Icon size={23} /><span>{label}</span>
           </a>
         ))}
+        <button className="nav-add" onClick={() => onNew()} aria-label="Kebiasaan baru"><Plus size={28} /><span>Tambah baru</span></button>
       </nav>
       <main>
         {saveFailed && <p className="error" role="alert">Perubahan tidak tersimpan: penyimpanan perangkat penuh atau diblokir.</p>}
