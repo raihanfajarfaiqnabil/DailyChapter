@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
+import { CalendarPanel } from '../components/CalendarPanel';
 import { iconFor, toneFor } from '../components/icons';
 import { addDays, format } from '../lib/date';
 import { getLog, isDue } from '../lib/stats';
@@ -64,6 +65,7 @@ export function Agenda({ data, today, onNew, onEdit }: { data: Data; today: stri
         </div>
       )}
       {timed.length > 0 && <ol className="timeline">{timed.map((x) => item(x.h, x.time))}</ol>}
+      <CalendarPanel data={data} today={today} />
       {free.length > 0 && (
         <>
           <h2>Tanpa jam</h2>

@@ -7,8 +7,9 @@ android {
         applicationId "app.dailychapter"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Nomor build CI, agar APK baru selalu dianggap lebih baru.
+        versionCode((System.getenv('DC_BUILD') ?: '1').toInteger())
+        versionName "1.${System.getenv('DC_BUILD') ?: '0'}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

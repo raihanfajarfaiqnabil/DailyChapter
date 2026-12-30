@@ -25,6 +25,9 @@ export const fingerprint = (d: Data) =>
     resetAt: d.resetAt ?? 0,
     nameAt: d.nameAt ?? 0,
     notes: d.notes ?? {},
+    claims: d.claims ?? {},
+    buys: d.buys ?? {},
+    rewards: d.rewards ?? {},
   });
 
 /**
@@ -50,6 +53,17 @@ export const mergeData = (local: Data, remote: Data): Data => {
   for (const [date, note] of [...Object.entries(local.notes ?? {}), ...Object.entries(remote.notes ?? {})])
     if (alive(note)) notes[date] = newer(notes[date], note);
 
+  // Gabungan per kunci; yang lebih baru menang, yang lebih tua dari pengosongan dibuang.
+  const union = <T extends { at: number }>(a: Record<string, T> = {}, b: Record<string, T> = {}) => {
+    const out: Record<string, T> = {};
+    for (const [key, x] of [...Object.entries(a), ...Object.entries(b)]) {
+      const old = out[key];
+      if (x.at >= resetAt && (!old || x.at > old.at || (x.at === old.at && stable(x) > stable(old)))) out[key] = x;
+    }
+    return out;
+  };
+  const title = [local.title, remote.title].filter((t) => t && t.at >= resetAt).sort((a, b) => b!.at - a!.at || (a!.id < b!.id ? -1 : 1))[0];
+
   const localReset = local.resetAt ?? 0;
   const remoteReset = remote.resetAt ?? 0;
   const createdAt =
@@ -70,5 +84,9 @@ export const mergeData = (local: Data, remote: Data): Data => {
     habits: [...habits.values()],
     logs,
     notes,
+    claims: union(local.claims, remote.claims),
+    buys: union(local.buys, remote.buys),
+    rewards: union(local.rewards, remote.rewards),
+    title,
   };
 };

@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CalendarClock, Camera, ChartColumn, House, ListChecks, Plus, UserRound } from 'lucide-react';
+import { CalendarClock, Camera, ChartColumn, Gift, House, ListChecks, Plus, UserRound } from 'lucide-react';
+import { UpdatePrompt } from './components/UpdatePrompt';
+import { startCalendarSync } from './lib/calendar';
+import { Rewards } from './pages/Rewards';
+import { Leaderboard } from './pages/Leaderboard';
+import { ShareCard } from './pages/ShareCard';
 import { Celebrate } from './components/Celebrate';
 import { Toaster } from './components/Toaster';
 import { Auth } from './pages/Auth';
@@ -26,7 +31,8 @@ const PAGES = [
   ['kebiasaan', 'Kebiasaan', ListChecks, 'side'],
   ['jadwal', 'Jadwal', CalendarClock, 'side'],
   ['progres', 'Progres', ChartColumn, ''],
-  ['produk', 'Scan', Camera, ''],
+  ['reward', 'Reward', Gift, ''],
+  ['produk', 'Scan', Camera, 'side'],
   ['profil', 'Profil', UserRound, ''],
 ] as const;
 
@@ -71,6 +77,7 @@ export function App() {
   useFocusWatcher();
   useReminders();
   useEffect(resumeSession, []);
+  useEffect(startCalendarSync, []);
 
   const onNew = (preset?: Partial<Habit>) => setEditing({ habit: newHabit(structuredClone(preset)), isNew: true });
 
@@ -100,6 +107,9 @@ export function App() {
             : page === 'progres' ? <Progress data={data} today={today} />
             : page === 'scan' ? <Scan />
             : page === 'produk' ? <Products />
+            : page === 'reward' ? <Rewards data={data} today={today} />
+            : page === 'peringkat' ? <Leaderboard />
+            : page === 'bagikan' ? <ShareCard data={data} today={today} />
             : page === 'bantuan' ? <Help />
             : page === 'fokus' ? <Focus data={data} />
             : page === 'profil' ? <Profile data={data} />
@@ -108,6 +118,7 @@ export function App() {
       </main>
       <Celebrate data={data} today={today} />
       <Toaster />
+      <UpdatePrompt />
       {editing && <HabitForm initial={editing.habit} isNew={editing.isNew} onClose={() => setEditing(null)} />}
     </div>
   );

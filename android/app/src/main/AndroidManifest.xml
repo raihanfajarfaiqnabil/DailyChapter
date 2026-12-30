@@ -38,6 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Android 13+: izin alarm tepat waktu untuk aplikasi pengingat (dipasang di luar Play Store). -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>

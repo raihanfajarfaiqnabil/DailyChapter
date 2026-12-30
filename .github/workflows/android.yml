@@ -26,8 +26,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run android
+        env:
+          VITE_BUILD: ${{ github.run_number }}
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: android
+        env:
+          DC_BUILD: ${{ github.run_number }}
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk DailyChapter.apk
       - name: Terbitkan ke rilis apk-terbaru
         env:
@@ -35,3 +39,5 @@ jobs:
         run: |
           gh release view apk-terbaru >/dev/null 2>&1 || gh release create apk-terbaru --title "APK terbaru" --notes "APK debug untuk uji coba."
           gh release upload apk-terbaru DailyChapter.apk --clobber
+          # Aplikasi membaca nomor ini untuk menawarkan pembaruan.
+          gh release edit apk-terbaru --notes "APK debug untuk uji coba. build=${{ github.run_number }}"

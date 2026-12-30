@@ -65,6 +65,11 @@ export interface Data {
   nameAt?: number;
   /** Catatan harian, satu per tanggal. */
   notes?: Record<string, Note>;
+  /** Misi yang sudah diklaim, penukaran hadiah, dan hadiah buatan sendiri. */
+  claims?: Record<string, { points: number; at: number }>;
+  buys?: Record<string, { item: string; name: string; cost: number; at: number }>;
+  rewards?: Record<string, { name: string; cost: number; at: number; gone?: boolean }>;
+  title?: { id: string; at: number };
   /** Penanda untuk sinkronisasi: kapan semua data dikosongkan, dan kebiasaan yang dihapus permanen. */
   resetAt?: number;
   deleted?: Record<string, number>;

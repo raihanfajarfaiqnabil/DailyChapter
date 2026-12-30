@@ -128,6 +128,9 @@ export const deleteHabit = (id: string) =>
 
 export const resetAll = () => update((d) => ({ ...empty(), theme: d.theme, resetAt: stamp(d.resetAt) }));
 
+const restamp = <T extends { at: number }>(map: Record<string, T> = {}, at: number) =>
+  Object.fromEntries(Object.entries(map).map(([k, x]) => [k, { ...x, at }]));
+
 /** Pemulihan cadangan menggantikan data di semua perangkat, bukan digabung. */
 export const restore = (next: Data) =>
   update((d) => {
@@ -140,5 +143,25 @@ export const restore = (next: Data) =>
       habits: next.habits.map((h) => ({ ...h, updatedAt: at })),
       logs: Object.fromEntries(Object.entries(next.logs).map(([k, l]) => [k, { ...l, updatedAt: at }])),
       notes: Object.fromEntries(Object.entries(next.notes ?? {}).map(([k, n]) => [k, { ...n, updatedAt: at }])),
+      claims: restamp(next.claims, at),
+      buys: restamp(next.buys, at),
+      rewards: restamp(next.rewards, at),
+      title: next.title && { ...next.title, at },
     };
   });
+
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+export const claimMission = (key: string, points: number) =>
+  update((d) => (d.claims?.[key] ? d : { ...d, claims: { ...d.claims, [key]: { points, at: stamp() } } }));
+
+export const buy = (item: string, name: string, cost: number) =>
+  update((d) => ({ ...d, buys: { ...d.buys, [newId()]: { item, name, cost, at: stamp() } } }));
+
+export const addReward = (name: string, cost: number) =>
+  update((d) => ({ ...d, rewards: { ...d.rewards, [newId()]: { name, cost, at: stamp() } } }));
+
+export const removeReward = (id: string) =>
+  update((d) => ({ ...d, rewards: { ...d.rewards, [id]: { ...d.rewards![id], gone: true, at: stamp(d.rewards![id].at) } } }));
+
+export const setTitle = (id: string) => update((d) => ({ ...d, title: { id, at: stamp(d.title?.at) } }));

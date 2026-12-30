@@ -50,6 +50,7 @@ export const recentlySignedIn = () =>
 
 export const deleteAccount = async () => {
   const user = auth.currentUser!;
+  await remove(ref(db, `dailychapter/leaderboard/${user.uid}`));
   await remove(ref(db, userPath(user.uid)));
   await deleteUser(user);
 };
@@ -122,3 +123,17 @@ export const listBackups = async (uid: string) =>
 export const readBackup = async (uid: string, date: string): Promise<string> =>
   (await get(ref(db, `${userPath(uid)}/backups/${date}`))).val();
 
+
+const BOARD = 'dailychapter/leaderboard';
+
+export interface Score {
+  name: string;
+  title: string;
+  points: number;
+  week: string;
+  weekPoints: number;
+}
+
+export const publishScore = (uid: string, score: Score) => set(ref(db, `${BOARD}/${uid}`), score);
+export const removeScore = (uid: string) => remove(ref(db, `${BOARD}/${uid}`));
+export const readScores = async (): Promise<Record<string, Score>> => (await get(ref(db, BOARD))).val() ?? {};

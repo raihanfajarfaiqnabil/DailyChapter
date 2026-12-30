@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { toKey } from './date';
+import { toKey, weekStart } from './date';
+import { activeTitle, earnedPoints, weekPoints } from './rewards';
 import { empty, getData, parseData, restore, setName, subscribe, update } from './store';
 import { startSync, type SyncStatus } from './sync';
 
@@ -65,7 +66,10 @@ export const loadCloud = () =>
           if (!getData().name && user.name) setName(user.name.slice(0, 30));
           stop = startSync(c.userRemote(user.uid), { get: getData, set: (d) => update(() => d), subscribe }, parseData, (status) => {
             patch({ status });
-            if (status === 'synced') void dailyBackup(user.uid);
+            if (status === 'synced') {
+              void dailyBackup(user.uid);
+              void publishScore().catch(() => {});
+            }
           });
         }
         patch({ ready: true, user });
@@ -131,6 +135,7 @@ export const deleteAccount = async () => {
   if (ok) {
     localStorage.removeItem(OWNER);
     localStorage.removeItem(PUSH);
+    localStorage.removeItem('dailychapter:board');
     update((d) => ({ ...empty(), theme: d.theme }));
     patch({ token: null });
   }
@@ -165,6 +170,7 @@ export const disableNotifications = async () => {
 export const logout = async () => {
   await disableNotifications();
   await cloud!.logout();
+  localStorage.removeItem('dailychapter:board');
 };
 
 export const listBackups = async () => (session.user && cloud ? cloud.listBackups(session.user.uid) : []);
@@ -175,3 +181,30 @@ export const restoreBackup = (date: string) =>
     restore({ ...next, theme: getData().theme });
   });
 
+
+const BOARD = 'dailychapter:board';
+export const joinedBoard = () => localStorage.getItem(BOARD) === '1';
+
+/** Kirim skor bila pengguna memilih ikut peringkat. Hanya nama, gelar, dan poin. */
+export const publishScore = async () => {
+  if (!joinedBoard() || !session.user || !cloud) return;
+  const data = getData();
+  const today = toKey(new Date());
+  await cloud.publishScore(session.user.uid, {
+    name: (data.name || 'Tanpa nama').slice(0, 30), title: activeTitle(data, today),
+    points: earnedPoints(data), week: weekStart(today), weekPoints: weekPoints(data, today),
+  });
+};
+
+export const setBoard = (join: boolean) =>
+  attempt(async (c) => {
+    if (join) localStorage.setItem(BOARD, '1');
+    else localStorage.removeItem(BOARD);
+    if (join) await publishScore();
+    else await c.removeScore(session.user!.uid);
+  });
+
+export const readScores = async () => {
+  await loadCloud();
+  return cloud ? cloud.readScores() : {};
+};

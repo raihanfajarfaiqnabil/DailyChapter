@@ -7,7 +7,8 @@ declare const self: Window & { __WB_MANIFEST: (string | { url: string; revision:
 
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
-self.skipWaiting();
+// Versi baru menunggu sampai pengguna memilih "Update sekarang".
+self.addEventListener('message', (e) => (e as Event & { data?: { type?: string } }).data?.type === 'SKIP_WAITING' && self.skipWaiting());
 self.addEventListener('activate', () => self.clients.claim());
 
 // Pembaca teks untuk scan produk: simpan sesudah unduhan pertama agar bisa dipakai tanpa internet.

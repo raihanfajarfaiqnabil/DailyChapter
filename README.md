@@ -25,6 +25,13 @@ Di APK, pengingat berbunyi seperti alarm (banyak jam per kebiasaan, tombol Seles
 hingga 200 bunyi atau 30 hari ke depan (diperbarui tiap aplikasi dibuka), dan masuk memakai email.
 Bangun lokal: `npm run android`, lalu buka folder `android` di Android Studio.
 
+## Poin, peringkat, kalender, pembaruan
+
+- Poin, misi, hadiah, gelar: `src/lib/rewards.ts`.
+- Peringkat: `dailychapter/leaderboard` (opt-in). Skor dihitung di perangkat, jadi tidak anti-curang.
+- Kalender: APK menulis ke kalender HP (`src/lib/calendar.ts`); web memakai tautan Google Calendar.
+- Pembaruan: popup dari service worker (web) atau nomor build di rilis `apk-terbaru` (APK). Halaman unduh: `/unduh`.
+
 ## Scan produk
 
 Foto kemasan dibaca di perangkat dengan Tesseract (`src/lib/ocr.ts`), lalu jenis produk ditentukan dari kata pada kemasan (`src/lib/products.ts`). Berkas mesin pembaca disalin ke `public/ocr` oleh `scripts/copy-ocr.mjs`.

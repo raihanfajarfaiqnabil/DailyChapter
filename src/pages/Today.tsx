@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { BellRing, CalendarClock, Camera, Flame, ListChecks, ScanText, Timer } from 'lucide-react';
+import { BellRing, CalendarClock, Camera, Coins, Flame, Gift, ListChecks, Share2, Trophy, ScanText, Timer } from 'lucide-react';
 import { HabitTile } from '../components/HabitTile';
+import { CountUp } from '../components/CountUp';
+import { balance, missions } from '../lib/rewards';
 import { Journal } from '../components/Journal';
 import { OpenBook } from '../components/OpenBook';
 import { TemplateList } from '../components/TemplateList';
-import { addDays, daysBetween, format, greeting } from '../lib/date';
+import { addDays, format, greeting } from '../lib/date';
 import { daySummary, dayStreak, getLog, isDue, levelInfo, totalXp, XP_PER_DONE } from '../lib/stats';
 import type { Data, Habit } from '../lib/types';
 
@@ -19,9 +21,9 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
     .filter((h) => isDue(data, h, date) || getLog(data, h.id, date))
     .sort((a, b) => (a.reminder || '99').localeCompare(b.reminder || '99'));
   const { done, total } = daySummary(data, date);
-  const chapter = Math.max(1, daysBetween(data.createdAt, date) + 1);
   const lv = levelInfo(totalXp(data));
   const run = dayStreak(data, today);
+  const claimable = missions(data, today).filter((m) => !m.claimed && m.value >= m.goal).length;
   const todayXp = Object.entries(data.logs).filter(([k, l]) => k.endsWith(`|${today}`) && l.done).length * XP_PER_DONE;
   const noReminder = data.habits.length > 0 && !data.habits.some((h) => h.reminder);
 
@@ -39,7 +41,7 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
         <section className="streak">
           <header>
             <strong>{run ? `${run} hari beruntun` : 'Mulai hari pertama'}</strong>
-            <span>Bab {chapter}</span>
+            <a href="#/reward"><Coins size={16} /> <CountUp value={balance(data)} /></a>
           </header>
           <nav className="week" aria-label="Tujuh hari terakhir">
             {week.map((d) => {
@@ -77,6 +79,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               </p>
             </div>
 
+            {claimable > 0 && <a className="claim-banner" href="#/reward"><Gift size={22} /> <strong>{claimable} misi siap diklaim</strong></a>}
+
             {due.length > 0 && <ul className="tiles">{due.map((h) => <HabitTile key={h.id} data={data} habit={h} date={date} today={today} />)}</ul>}
 
             <div className="shortcuts">
@@ -84,6 +88,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               <a href="#/jadwal"><CalendarClock size={20} /> Jadwal</a>
               <a href="#/fokus"><Timer size={20} /> Timer fokus</a>
               <a href="#/produk"><Camera size={20} /> Scan produk</a>
+              <a href="#/peringkat"><Trophy size={20} /> Peringkat</a>
+              <a href="#/bagikan"><Share2 size={20} /> Bagikan</a>
             </div>
 
             {noReminder && (
