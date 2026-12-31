@@ -24,6 +24,8 @@ const FAQ: [string, string][] = [
   ['Bagaimana jam tidur terdeteksi?', 'Di APK Android, beri izin Akses penggunaan. Aplikasi memperkirakan tidur dari jeda layar mati terpanjang di malam hari. Buka menu Jam tidur untuk melihat dan mengoreksinya. Datanya hanya ada di HP ini.'],
   ['Bagaimana waktu layar dan blokir otomatis bekerja?', 'Di APK Android, buka Waktu layar. Waktu layar butuh izin Akses penggunaan, hitungan video dan blokir butuh izin aksesibilitas. Pilih batas harian; aplikasi dan situs pilihanmu diblokir saat batasnya habis.'],
   ['Apa isi Stop Judol?', 'Hitungan hari tanpa judi, perkiraan uang yang tidak hilang, daftar tindakan, ayat dan doa. Datanya hanya ada di perangkat ini. Di APK, menu Waktu layar juga bisa memblokir situs judi.'],
+  ['Bagaimana pengingat kuliah atau sekolah?', 'Buka Kuliah, isi nama, hari, dan jam berangkat. Pengingat berbunyi 3, 2, dan 1 jam sebelumnya. Tugas dan ujian diingatkan sehari dan 3 jam sebelum tenggat.'],
+  ['Apa yang terjadi saat jam belajar?', 'Di APK dengan izin blokir, aplikasi lain ditutup sampai jam belajar selesai. Telepon, jam, keyboard, dan Setelan tetap bisa dibuka, dan kamu bisa memilih aplikasi yang boleh.'],
   ['Apakah poin bisa jadi uang?', 'Celengan hadiah mengubah poin menjadi jatah uang yang boleh kamu pakai dari uangmu sendiri. Aplikasi tidak membayar atau mengirim uang.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];

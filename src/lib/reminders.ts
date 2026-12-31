@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { toKey } from './date';
 import { isNative } from './native';
 import { plan } from './schedule';
+import { schoolAlerts } from './school';
+import { syncStudy } from './study';
 import { getLog, isDue } from './stats';
 import { completeLog } from './steps';
 import { getData, setLog, subscribe } from './store';
@@ -13,6 +15,7 @@ const SENT = 'dailychapter:notified';
 /** Pengingat yang terlewat lebih lama dari ini tidak dikirim susulan. */
 const WINDOW_MINUTES = 10;
 const SNOOZE_MINUTES = 10;
+const SCHOOL_ID = 50_000;
 const SNOOZE_ID = 100_000; // di atas rentang id jadwal biasa, agar tidak ikut dibatalkan
 const CHANNEL = 'alarm';
 const BODY = 'Waktunya mengisi bab hari ini.';
@@ -50,6 +53,14 @@ const reschedule = async () => {
   if (stale.length) await LocalNotifications.cancel({ notifications: stale.map(({ id }) => ({ id })) });
   const data = getData();
   const next = plan(data, new Date());
+  const school = schoolAlerts(data, new Date(Date.now() + 1000), 14).slice(0, 100);
+  if (school.length)
+    await LocalNotifications.schedule({
+      notifications: school.map((n, i) => ({
+        id: SCHOOL_ID + i, title: n.title, body: n.body, channelId: CHANNEL,
+        schedule: { at: n.at, allowWhileIdle: true }, isExactNotification: exact,
+      })),
+    });
   if (next.length)
     await LocalNotifications.schedule({
       notifications: next.map((n) => ({
@@ -97,6 +108,16 @@ const check = async () => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const now = new Date();
   const today = toKey(now);
+  for (const n of schoolAlerts(getData(), new Date(now.getTime() - WINDOW_MINUTES * 60_000), 1).filter((x) => x.at <= now)) {
+    const sent: string[] = JSON.parse(localStorage.getItem(SENT) ?? '[]');
+    const id = `${today}|${n.key}`;
+    if (sent.includes(id)) continue;
+    localStorage.setItem(SENT, JSON.stringify([...sent.filter((x) => x.startsWith(today)), id]));
+    const registration = await navigator.serviceWorker?.getRegistration();
+    const options = { body: n.body, icon: './icon-192.png', tag: `dc-${n.key}` };
+    if (registration) await registration.showNotification(n.title, options);
+    else new Notification(n.title, options);
+  }
   for (const { habit, time } of dueReminders(getData(), now)) {
     const id = `${today}|${habit.id}|${time}`;
     const sent: string[] = JSON.parse(localStorage.getItem(SENT) ?? '[]');
@@ -115,9 +136,12 @@ export const useReminders = () =>
       const listener = setupNative().catch(() => undefined);
       void listener.then(rescheduleSoon);
       const off = subscribe(rescheduleSoon);
+      syncStudy(getData());
+      const offStudy = subscribe(() => syncStudy(getData()));
       document.addEventListener('visibilitychange', rescheduleSoon);
       return () => {
         off();
+        offStudy();
         document.removeEventListener('visibilitychange', rescheduleSoon);
         void listener.then((l) => l?.remove());
       };

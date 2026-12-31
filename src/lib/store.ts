@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { toKey } from './date';
 import { clearPmo } from './pmo';
 import { logKey } from './stats';
-import type { Data, Habit, Log, Status, Task } from './types';
+import type { Data, Habit, Log, Status, Task, SchoolItem } from './types';
 
 const KEY = 'dailychapter:v1';
 
@@ -151,6 +151,7 @@ export const restore = (next: Data) =>
       tasks: restamp(next.tasks, at),
       water: restamp(next.water, at),
       money: restamp(next.money, at),
+      school: restamp(next.school, at),
       budget: next.budget && { ...next.budget, at },
       ibadah: restamp(next.ibadah, at),
       rate: next.rate && { ...next.rate, at },
@@ -202,3 +203,9 @@ export const setRate = (amount: number) => update((d) => ({ ...d, rate: { amount
 /** Celengan hadiah: poin jadi jatah uang (rp positif), atau jatah dipakai (rp negatif). */
 export const moveJar = (cost: number, rp: number, name: string) =>
   update((d) => ({ ...d, buys: { ...d.buys, [newId()]: { item: 'uang', name, cost, rp, at: stamp() } } }));
+
+export const saveSchool = (item: Omit<SchoolItem, 'at'>) =>
+  update((d) => ({ ...d, school: { ...d.school, [newId()]: { ...item, at: stamp() } } }));
+
+export const changeSchool = (id: string, patch: Partial<SchoolItem>) =>
+  update((d) => (d.school?.[id] ? { ...d, school: { ...d.school, [id]: { ...d.school[id], ...patch, at: stamp(d.school[id].at) } } } : d));

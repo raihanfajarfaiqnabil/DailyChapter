@@ -20,6 +20,7 @@ export interface UsageToday { granted: boolean; total: number; videos: number; a
 export const Blocker = registerPlugin<{
   status(): Promise<{ granted: boolean; config: string }>;
   save(o: { config: string }): Promise<void>;
+  saveStudy(o: { study: string }): Promise<void>;
   openSettings(): Promise<void>;
   openAppInfo(): Promise<void>;
   usage(): Promise<UsageToday>;

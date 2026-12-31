@@ -19,6 +19,7 @@ import { Ibadah } from './pages/Ibadah';
 import { Pmo } from './pages/Pmo';
 import { Smoke } from './pages/Smoke';
 import { Block } from './pages/Block';
+import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
 import { Tidur } from './pages/Tidur';
 import { HabitForm, newHabit } from './components/HabitForm';
@@ -117,6 +118,7 @@ export function App() {
             : page === 'ibadah' ? <Ibadah data={data} today={today} />
             : page === 'tidur' ? <Tidur today={today} />
             : page === 'judol' ? <Judol today={today} />
+            : page === 'sekolah' ? <Sekolah data={data} />
             : page === 'blokir' ? <Block />
             : page === 'rokok' ? <Smoke today={today} />
             : page === 'pmo' ? <Pmo today={today} />

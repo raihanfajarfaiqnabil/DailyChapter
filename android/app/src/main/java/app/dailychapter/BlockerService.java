@@ -46,6 +46,15 @@ public class BlockerService extends AccessibilityService {
             if (countVideo(pkg, event) && config.limitVideos > 0 && Usage.videos(this) > config.limitVideos) block(pkg, null, true);
             return;
         }
+        Study study = Study.parse(BlockConfig.prefs(this).getString("study", ""));
+        if (study.active()) {
+            AccessibilityNodeInfo front = getRootInActiveWindow();
+            boolean isFront = front == null || front.getPackageName() == null || pkg.equals(front.getPackageName().toString());
+            if (isFront && study.blocks(this, pkg)) {
+                block(pkg, null, false, true);
+                return;
+            }
+        }
         boolean over = overTimeLimit();
         if (!over && !config.active()) return;
 
@@ -103,6 +112,10 @@ public class BlockerService extends AccessibilityService {
     }
 
     private void block(String pkg, String site, boolean limit) {
+        block(pkg, site, limit, false);
+    }
+
+    private void block(String pkg, String site, boolean limit, boolean studying) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastBlock < 1200) return;
         lastBlock = now;
@@ -111,7 +124,8 @@ public class BlockerService extends AccessibilityService {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .putExtra("pkg", pkg)
             .putExtra("site", site)
-            .putExtra("limit", limit));
+            .putExtra("limit", limit)
+            .putExtra("study", studying));
     }
 
     @Override

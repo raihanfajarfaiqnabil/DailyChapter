@@ -62,6 +62,18 @@ export interface Task {
   gone?: boolean;
 }
 
+export interface SchoolItem {
+  kind: 'class' | 'study' | 'due';
+  title: string;
+  days?: number[]; // 0 = Minggu
+  time?: string; // jam berangkat atau mulai belajar
+  end?: string;
+  due?: string; // YYYY-MM-DDTHH:mm
+  done?: boolean;
+  gone?: boolean;
+  at: number;
+}
+
 export interface Expense {
   amount: number;
   label: string;
@@ -93,6 +105,7 @@ export interface Data {
   tasks?: Record<string, Task>;
   water?: Record<string, { n: number; at: number }>;
   money?: Record<string, Expense>;
+  school?: Record<string, SchoolItem>;
   budget?: { amount: number; at: number };
   /** Kunci `${tanggal}|${amalan}`. */
   ibadah?: Record<string, { n: number; at: number }>;

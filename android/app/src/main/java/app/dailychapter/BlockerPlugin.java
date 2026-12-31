@@ -39,6 +39,12 @@ public class BlockerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void saveStudy(PluginCall call) {
+        BlockConfig.prefs(getContext()).edit().putString("study", call.getString("study", "")).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void openSettings(PluginCall call) {
         getContext().startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         call.resolve();

@@ -25,7 +25,7 @@ public class BlockedActivity extends Activity {
         int pad = (int) (28 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad, pad, pad);
 
-        box.addView(text(getIntent().getBooleanExtra("limit", false) ? "Batas hari ini habis" : "Waktunya fokus", 28, Color.WHITE, pad / 2));
+        box.addView(text(getIntent().getBooleanExtra("study", false) ? "Waktunya belajar" : getIntent().getBooleanExtra("limit", false) ? "Batas hari ini habis" : "Waktunya fokus", 28, Color.WHITE, pad / 2));
         box.addView(text((site != null ? site : "Aplikasi ini") + " sedang kamu blokir di DailyChapter.", 16, Color.rgb(200, 190, 215), pad));
 
         Button home = new Button(this);

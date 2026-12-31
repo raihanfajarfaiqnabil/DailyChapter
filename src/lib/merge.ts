@@ -31,6 +31,7 @@ export const fingerprint = (d: Data) =>
     tasks: d.tasks ?? {},
     water: d.water ?? {},
     money: d.money ?? {},
+    school: d.school ?? {},
     ibadah: d.ibadah ?? {},
   });
 
@@ -99,6 +100,7 @@ export const mergeData = (local: Data, remote: Data): Data => {
     tasks: union(local.tasks, remote.tasks),
     water: union(local.water, remote.water),
     money: union(local.money, remote.money),
+    school: union(local.school, remote.school),
     budget,
     ibadah: union(local.ibadah, remote.ibadah),
     rate,

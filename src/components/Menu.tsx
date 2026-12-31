@@ -1,10 +1,10 @@
-import { Ban, BedDouble, CalendarClock, Camera, CigaretteOff, CircleHelp, Dices, Gift, ListChecks, MoonStar, Share2, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
+import { Ban, BedDouble, CalendarClock, Camera, CigaretteOff, CircleHelp, Dices, Gift, GraduationCap, ListChecks, MoonStar, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
 
 const STOP = [['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['judol', 'Stop Judol', Dices]] as const;
 const ITEMS = [
-  ['ibadah', 'Ibadah', MoonStar], ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['kebiasaan', 'Kebiasaan', ListChecks],
+  ['sekolah', 'Kuliah', GraduationCap], ['ibadah', 'Ibadah', MoonStar], ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['kebiasaan', 'Kebiasaan', ListChecks],
   ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet], ['produk', 'Scan produk', Camera],
-  ['reward', 'Reward', Gift], ['peringkat', 'Peringkat', Trophy], ['bagikan', 'Bagikan', Share2], ['bantuan', 'Bantuan', CircleHelp],
+  ['reward', 'Reward', Gift], ['peringkat', 'Peringkat', Trophy], ['bantuan', 'Bantuan', CircleHelp],
 ] as const;
 
 const Grid = ({ items, label, cls }: { items: typeof ITEMS | typeof STOP; label: string; cls: string }) => (

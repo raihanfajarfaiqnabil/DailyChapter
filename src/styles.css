@@ -760,3 +760,13 @@ dialog.sheet .icon-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 
 .card a.secondary { display: flex; margin-top: 12px; text-decoration: none; border: 1px solid var(--line); box-shadow: none; }
 .tasks .switch { align-items: flex-start; margin: 0; padding: 8px 0; font-weight: 400; }
 .tasks .switch input { flex: none; margin-top: 2px; }
+
+/* Kuliah dan sekolah */
+.school-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.school-item > span { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.school-item small { color: var(--muted); }
+.school-item .done { opacity: .5; text-decoration: line-through; }
+.study-now { display: flex; align-items: center; gap: 14px; background: #221a2e; color: #fff; }
+.study-now div { display: grid; }
+.money-form .days button { width: 100%; }
+.study-now small { color: #cfc6dd; }

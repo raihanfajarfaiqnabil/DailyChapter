@@ -45,7 +45,7 @@ final class BlockConfig {
         return c;
     }
 
-    private static int minutes(String hhmm) {
+    static int minutes(String hhmm) {
         String[] p = hhmm.split(":");
         if (p.length != 2) return -1;
         try {
