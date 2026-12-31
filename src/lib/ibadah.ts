@@ -1,17 +1,18 @@
 import type { Data } from './types';
 
+// Nama baku KBBI. `id` lama dipertahankan agar catatan yang sudah ada tetap terbaca.
 export const PRAYERS = [
-  { id: 'subuh', name: 'Subuh' }, { id: 'dzuhur', name: 'Dzuhur' }, { id: 'ashar', name: 'Ashar' },
-  { id: 'maghrib', name: 'Maghrib' }, { id: 'isya', name: 'Isya' },
+  { id: 'subuh', name: 'Subuh', rakaat: 2 }, { id: 'dzuhur', name: 'Zuhur', rakaat: 4 }, { id: 'ashar', name: 'Asar', rakaat: 4 },
+  { id: 'maghrib', name: 'Magrib', rakaat: 3 }, { id: 'isya', name: 'Isya', rakaat: 4 },
 ];
 export const COUNTERS = [
   { id: 'istighfar', name: 'Istighfar', say: 'Astaghfirullah', goal: 100, points: 5 },
-  { id: 'sholawat', name: 'Sholawat', say: 'Allahumma sholli ‘ala Muhammad', goal: 100, points: 5 },
-  { id: 'dzikir', name: 'Dzikir', say: 'Subhanallah, Alhamdulillah, Allahu Akbar', goal: 99, points: 5 },
+  { id: 'sholawat', name: 'Selawat', say: 'Allahumma sholli ‘ala Muhammad', goal: 100, points: 5 },
+  { id: 'dzikir', name: 'Zikir', say: 'Subhanallah, Alhamdulillah, Allahu Akbar', goal: 99, points: 5 },
 ];
 export const EXTRAS = [
-  { id: 'tilawah', name: 'Tilawah Al-Qur’an', points: 5 }, { id: 'dhuha', name: 'Sholat Dhuha', points: 3 },
-  { id: 'tahajud', name: 'Sholat Tahajud', points: 5 }, { id: 'puasa', name: 'Puasa sunnah', points: 5 },
+  { id: 'tilawah', name: 'Tilawah Al-Qur’an', points: 5 }, { id: 'dhuha', name: 'Salat Duha', points: 3 },
+  { id: 'tahajud', name: 'Salat Tahajud', points: 5 }, { id: 'puasa', name: 'Puasa sunnah', points: 5 },
   { id: 'sedekah', name: 'Sedekah', points: 3 },
 ];
 
@@ -29,7 +30,7 @@ export const ibadahPoints = (data: Data, from = '', to = '9999') =>
     return total + (rule && date >= from && date <= to && x.n >= rule.goal ? rule.points : 0);
   }, 0);
 
-/** Tanggal dengan sholat 5 waktu lengkap. */
+/** Tanggal dengan salat lima waktu lengkap. */
 export const fullDays = (data: Data) => {
   const count: Record<string, number> = {};
   for (const [key, x] of Object.entries(data.ibadah ?? {})) {

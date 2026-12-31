@@ -1,29 +1,31 @@
 import { useEffect, useState } from 'react';
+import { StartDate, StopTools } from '../components/Stop';
+import { saveStop, useData } from '../lib/store';
+import type { Stop } from '../lib/types';
 import { Doa } from '../components/Doa';
 import { DOA_PMO } from '../lib/doa';
-import { cleanDays, loadPmo, MILESTONES, savePmo, slip, type Pmo as State } from '../lib/pmo';
+import { cleanDays, MILESTONES, slip } from '../lib/pmo';
 
 const URGE = ['Baca istighfar: Astaghfirullah.', 'Baca QS. Ar-Ra’d ayat 28 di bawah.', 'Ambil wudhu.', 'Jauhkan HP dari jangkauan.', 'Berjalan atau bergerak 10 sampai 15 menit.'];
 
 export function Pmo({ today }: { today: string }) {
-  const [state, setState] = useState<State | null>(loadPmo);
+  const state = useData().stops?.pmo;
+  const [since, setSince] = useState(today);
   const [left, setLeft] = useState(0);
   useEffect(() => {
     if (!left) return;
     const id = setTimeout(() => setLeft(left - 1), 1000);
     return () => clearTimeout(id);
   }, [left]);
-  const save = (s: State) => {
-    savePmo(s);
-    setState(s);
-  };
+  const save = (s: Omit<Stop, 'at'>) => saveStop('pmo', s);
 
   if (!state) return (
     <div className="page narrow">
       <header className="page-head"><h1>Stop PMO</h1></header>
       <section className="card">
-        <p>Hitung hari bersihmu. Catatan ini pribadi: tidak masuk peringkat, dan hanya dicadangkan (terenkripsi) bila kamu menyalakannya di Profil.</p>
-        <button className="primary" onClick={() => save({ start: today, best: 0, slips: 0, reason: '' })}>Mulai hari ini</button>
+        <p>Hitung hari bersihmu. Sudah mulai dari kemarin atau lebih lama? Mundurkan tanggalnya. Tersimpan di akunmu tanpa enkripsi.</p>
+        <StartDate value={since} today={today} onChange={setSince} />
+        <button className="primary" onClick={() => save({ start: since, best: 0, slips: 0, reason: '' })}>Mulai hitung</button>
       </section>
     </div>
   );
@@ -40,6 +42,8 @@ export function Pmo({ today }: { today: string }) {
         <p className="muted">{next - days} hari lagi ke {next}. Terbaik: {Math.max(state.best, days)} hari.</p>
         <ul>{MILESTONES.map((m) => <li key={m} className={Math.max(state.best, days) >= m ? 'on' : ''}>{m}</li>)}</ul>
       </section>
+
+      <StopTools start={state.start} today={today} days={days} text="bersih dari PMO" onStart={(start) => save({ ...state, start })} />
 
       <section className="card">
         <h2>Lagi ada dorongan?</h2>

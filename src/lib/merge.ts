@@ -1,4 +1,4 @@
-import type { Data, Habit, Log } from './types';
+import type { Data, Habit, Log, Stop } from './types';
 
 type Stamped = { updatedAt?: number };
 
@@ -33,6 +33,8 @@ export const fingerprint = (d: Data) =>
     money: d.money ?? {},
     school: d.school ?? {},
     ibadah: d.ibadah ?? {},
+    stops: d.stops ?? {},
+    sleep: d.sleep ?? {},
   });
 
 /**
@@ -103,6 +105,8 @@ export const mergeData = (local: Data, remote: Data): Data => {
     school: union(local.school, remote.school),
     budget,
     ibadah: union(local.ibadah, remote.ibadah),
+    stops: union(local.stops as Record<string, Stop>, remote.stops as Record<string, Stop>),
+    sleep: union(local.sleep, remote.sleep),
     rate,
   };
 };

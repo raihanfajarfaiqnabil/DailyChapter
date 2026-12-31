@@ -85,6 +85,18 @@ export interface Expense {
   cat?: string;
 }
 
+/** Stop PMO, Stop Merokok, Stop Judol. */
+export interface Stop {
+  start: string; // tanggal mulai berhenti
+  best: number;
+  slips: number;
+  reason: string;
+  sticks?: number;
+  cost?: number;
+  done?: number[];
+  at: number;
+}
+
 export interface Data {
   version: 1;
   name: string;
@@ -106,6 +118,9 @@ export interface Data {
   water?: Record<string, { n: number; at: number }>;
   money?: Record<string, Expense>;
   school?: Record<string, SchoolItem>;
+  stops?: Partial<Record<'pmo' | 'rokok' | 'judol', Stop>>;
+  /** Kunci = tanggal bangun. */
+  sleep?: Record<string, { start: number; end: number; manual?: boolean; at: number }>;
   budget?: { amount: number; at: number };
   /** Kunci `${tanggal}|${amalan}`. */
   ibadah?: Record<string, { n: number; at: number }>;

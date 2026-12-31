@@ -2,7 +2,7 @@ import { SocialLogin } from '@capgo/capacitor-social-login';
 import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider, createUserWithEmailAndPassword, deleteUser, getAuth, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, sendEmailVerification,
-  sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile,
+  sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, browserPopupRedirectResolver, inMemoryPersistence,
 } from 'firebase/auth';
 import { get, getDatabase, onValue, ref, remove, runTransaction, set } from 'firebase/database';
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
@@ -23,6 +23,7 @@ export interface User {
   photo: string;
   name: string;
   password: boolean;
+  google: boolean;
 }
 
 export const watchUser = (cb: (u: User | null) => void) =>
@@ -30,6 +31,7 @@ export const watchUser = (cb: (u: User | null) => void) =>
     cb(u && {
       uid: u.uid, email: u.email ?? '', photo: u.photoURL ?? '', name: u.displayName ?? '',
       password: u.providerData.some((p) => p.providerId === 'password'),
+      google: u.providerData.some((p) => p.providerId === 'google.com'),
     }));
 
 auth.languageCode = 'id';
@@ -60,7 +62,11 @@ const google = () => (googleReady ??= SocialLogin.initialize({ google: { webClie
 
 /** Di APK popup tidak bisa dipakai: akun dipilih lewat lembar Google milik Android. */
 export const login = async () => {
-  if (!isNative) return signInWithPopup(auth, new GoogleAuthProvider());
+  if (!isNative) {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    return signInWithPopup(auth, provider);
+  }
   await google();
   const { result } = await SocialLogin.login({ provider: 'google', options: {} });
   if (result.responseType !== 'online' || !result.idToken) throw new Error('Token Google tidak diterima');
@@ -140,8 +146,43 @@ export const publishScore = (uid: string, score: Score) => set(ref(db, `${BOARD}
 export const removeScore = (uid: string) => remove(ref(db, `${BOARD}/${uid}`));
 export const readScores = async (): Promise<Record<string, Score>> => (await get(ref(db, BOARD))).val() ?? {};
 
-export const readPrivate = async (uid: string): Promise<string | null> => (await get(ref(db, `${userPath(uid)}/private`))).val();
-export const writePrivate = (uid: string, sealed: string) => set(ref(db, `${userPath(uid)}/private`), sealed);
-export const removePrivate = (uid: string) => remove(ref(db, `${userPath(uid)}/private`));
 /** Hapus salinan catatan di cloud tanpa menghapus akun. */
 export const wipeCloud = (uid: string) => Promise.all(['data', 'backups', 'private'].map((p) => remove(ref(db, `${userPath(uid)}/${p}`))));
+
+/** Keluar dan minta Google melupakan akun yang dipilih. */
+export const forgetGoogle = async () => {
+  if (isNative) await google().then(() => SocialLogin.logout({ provider: 'google' })).catch(() => {});
+  await signOut(auth);
+};
+
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+let driveAuth: ReturnType<typeof initializeAuth> | undefined;
+
+/**
+ * Token akses Drive. Di web memakai sesi Firebase terpisah di memori, supaya menghubungkan Drive
+ * tidak mengganti akun aplikasi. Harus dipanggil langsung dari ketukan (pop-up).
+ */
+export const driveToken = async (): Promise<string> => {
+  if (!isNative) {
+    driveAuth ??= initializeAuth(initializeApp(firebaseConfig, 'drive'), { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+    const provider = new GoogleAuthProvider();
+    provider.addScope(DRIVE_SCOPE);
+    const token = GoogleAuthProvider.credentialFromResult(await signInWithPopup(driveAuth, provider))?.accessToken;
+    await signOut(driveAuth);
+    if (!token) throw new Error('Token Drive tidak diterima');
+    return token;
+  }
+  await google();
+  const { result } = await SocialLogin.login({ provider: 'google', options: { scopes: [DRIVE_SCOPE] } });
+  const token = result.responseType === 'online' ? result.accessToken?.token : undefined;
+  if (!token) throw new Error('Token Drive tidak diterima');
+  return token;
+};
+
+/** Di Android token bisa diperbarui tanpa memilih akun lagi. */
+export const renewDriveToken = async (): Promise<string | null> => {
+  if (!isNative) return null;
+  await google();
+  await SocialLogin.refresh({ provider: 'google', options: { scopes: [DRIVE_SCOPE] } } as never);
+  return (await SocialLogin.getAuthorizationCode({ provider: 'google' })).accessToken ?? null;
+};

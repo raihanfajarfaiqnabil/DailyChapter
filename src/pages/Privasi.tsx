@@ -1,6 +1,7 @@
 const PRIVACY: [string, string][] = [
   ['Yang disimpan di perangkat', 'Semua catatanmu: kebiasaan, ibadah, tugas, keuangan, jadwal kuliah, poin, Stop PMO, Stop Merokok, Stop Judol, jam tidur, dan setelan blokir.'],
-  ['Yang disimpan di cloud', 'Bila kamu masuk dan cadangan cloud menyala, catatan disimpan di Google Firebase (server Singapura) di bawah akunmu, termasuk email dan nama dari akun masukmu. Stop PMO, Stop Merokok, Stop Judol, dan jam tidur hanya ikut bila kamu membuat sandi catatan pribadi, dan dienkripsi di HP sebelum dikirim. Catatan lain tidak dienkripsi oleh aplikasi.'],
+  ['Yang disimpan di cloud', 'Bila kamu masuk dan cadangan cloud menyala, catatan disimpan di Google Firebase (server Singapura) di bawah akunmu, termasuk email dan nama dari akun masukmu. Termasuk Stop PMO, Stop Merokok, Stop Judol, dan jam tidur. Catatan ini tidak dienkripsi oleh aplikasi, jadi jangan tulis hal yang tidak boleh diketahui orang lain.'],
+  ['Cadangan Google Drive', 'Hanya bila kamu menghubungkannya. Salinan semua catatan disimpan di folder khusus aplikasi pada Drive milikmu; DailyChapter tidak bisa membaca berkas Drive lainnya.'],
   ['Peringkat', 'Hanya bila kamu ikut: nama panggilan, gelar, dan poin terlihat oleh pengguna lain.'],
   ['Izin di Android', 'Aksesibilitas: melihat nama aplikasi yang dibuka, alamat situs di browser, dan geseran video pendek, untuk memblokir dan menghitung. Akses penggunaan: waktu layar dan jam tidur. Kalender dan notifikasi: pengingat. Nama aplikasi, alamat situs, dan waktu layar tidak dikirim ke cloud.'],
   ['Iklan dan penjualan data', 'DailyChapter tidak menampilkan iklan dan tidak menjual datamu.'],

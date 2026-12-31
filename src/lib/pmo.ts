@@ -1,62 +1,30 @@
 import { daysBetween } from './date';
-import { SLEEP_KEY } from './sleep';
+import { getData, saveStop, update } from './store';
+import type { Stop } from './types';
 
-/** Sengaja di luar data yang disinkronkan: hanya ada di perangkat ini. */
-const KEY = 'dailychapter:pmo';
-const SMOKE = 'dailychapter:rokok';
-const GAMBLE = 'dailychapter:judol';
-export interface Gamble extends Pmo { cost: number; done: number[] }
-export const loadGamble = (): Gamble | null => {
-  try {
-    return JSON.parse(localStorage.getItem(GAMBLE) ?? 'null');
-  } catch {
-    return null;
-  }
-};
-export const saveGamble = (g: Gamble) => {
-  try {
-    localStorage.setItem(GAMBLE, JSON.stringify(g));
-  } catch { /* penyimpanan tidak tersedia */ }
-};
-/** Kebiasaan lama per hari, untuk menghitung yang berhasil dihindari. */
-export interface Smoke extends Pmo { sticks: number; cost: number }
-export const loadSmoke = (): Smoke | null => {
-  try {
-    return JSON.parse(localStorage.getItem(SMOKE) ?? 'null');
-  } catch {
-    return null;
-  }
-};
-export const saveSmoke = (s: Smoke) => {
-  try {
-    localStorage.setItem(SMOKE, JSON.stringify(s));
-  } catch { /* penyimpanan tidak tersedia */ }
-};
-export interface Pmo { start: string; best: number; slips: number; reason: string }
 export const MILESTONES = [1, 3, 7, 14, 30, 60, 90, 180, 365];
 
-export const cleanDays = (p: Pmo, today: string) => Math.max(0, daysBetween(p.start, today));
-export const slip = <T extends Pmo>(p: T, today: string): T => ({ ...p, start: today, slips: p.slips + 1, best: Math.max(p.best, cleanDays(p, today)) });
+export const cleanDays = (p: { start: string }, today: string) => Math.max(0, daysBetween(p.start, today));
+export const slip = <T extends { start: string; best: number; slips: number }>(p: T, today: string): T =>
+  ({ ...p, start: today, slips: p.slips + 1, best: Math.max(p.best, cleanDays(p, today)) });
 
-export const loadPmo = (): Pmo | null => {
+/** Versi lama menyimpan catatan ini terpisah di perangkat; pindahkan sekali ke data utama. */
+export const migratePrivate = () => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? 'null');
-  } catch {
-    return null;
-  }
-};
-export const savePmo = (p: Pmo) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p));
-  } catch { /* penyimpanan tidak tersedia */ }
-};
-export const clearPmo = () => {
-  try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(SMOKE);
-    localStorage.removeItem(GAMBLE);
-    localStorage.removeItem(SLEEP_KEY);
-    // Tanpa kunci, cadangan lama tidak dipulihkan diam-diam.
+    for (const [old, key] of [['dailychapter:pmo', 'pmo'], ['dailychapter:rokok', 'rokok'], ['dailychapter:judol', 'judol']] as const) {
+      const raw = localStorage.getItem(old);
+      if (!raw) continue;
+      const value = JSON.parse(raw) as Stop;
+      if (value?.start && !getData().stops?.[key]) saveStop(key, value);
+      localStorage.removeItem(old);
+    }
+    const nights = localStorage.getItem('dailychapter:tidur');
+    if (nights) {
+      const at = Date.now();
+      const old = Object.fromEntries(Object.entries(JSON.parse(nights) as NonNullable<ReturnType<typeof getData>['sleep']>).map(([k, n]) => [k, { ...n, at }]));
+      update((d) => ({ ...d, sleep: { ...old, ...d.sleep } }));
+      localStorage.removeItem('dailychapter:tidur');
+    }
     localStorage.removeItem('dailychapter:kunci');
-  } catch { /* penyimpanan tidak tersedia */ }
+  } catch { /* data lama rusak: biarkan */ }
 };

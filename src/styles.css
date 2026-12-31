@@ -776,3 +776,39 @@ dialog.sheet .icon-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 
 .legal h3 { font-size: .95rem; margin-bottom: 4px; }
 .agree { margin-top: 10px; font-size: .85rem; text-align: center; }
 .profile .card form .primary { width: 100%; }
+
+/* Tombol Google, akun, dan cadangan */
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border-radius: 999px; border: 2px solid #dadce0; background: #fff; color: #1f1f1f; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; box-shadow: 0 6px 18px rgb(34 27 51 / .12); transition: transform .15s ease, box-shadow .15s ease; animation: pop-in .5s cubic-bezier(.2,1.4,.4,1) both; }
+.google-btn:hover { box-shadow: 0 10px 24px rgb(34 27 51 / .18); }
+.google-btn:active { transform: scale(.97); }
+.google-btn:disabled { opacity: .6; }
+.g-mark { width: 22px; height: 22px; flex: none; }
+.account .link { display: block; text-align: center; margin-top: 10px; }
+.provider { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 600; }
+.sync.synced { color: #1f8a4c; }
+.card h2 svg { vertical-align: -3px; margin-right: 8px; }
+.drive .buttons, .stop-tools { display: grid; gap: 10px; }
+.stop-tools button svg, .drive button svg, .card .buttons button svg { vertical-align: -4px; margin-right: 6px; }
+.auth-logo { animation: float 3.5s ease-in-out infinite; }
+.profile > .card, .profile > .rows, .profile > .stat-grid { animation: rise .35s ease both; }
+.pmo-count > strong { display: inline-block; animation: pop-in .6s cubic-bezier(.2,1.4,.4,1) both; }
+.pmo-count .bar i { animation: grow 1s ease both; transform-origin: left; }
+
+/* Pengingat layar penuh */
+.alarm { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 32px; text-align: center; color: #fff; background: linear-gradient(#221b33, #5c3448); overflow-y: auto; animation: rise .3s ease both; }
+.alarm img { width: 104px; height: 104px; border-radius: 24px; animation: pulse 1.4s ease-in-out infinite; }
+.alarm time { font-size: 52px; font-weight: 800; }
+.alarm h2 { font-size: 30px; margin: 0; color: #fff; }
+.alarm p { margin: 0; color: #ffd9b8; }
+.alarm button { width: 100%; max-width: 320px; min-height: 52px; }
+.alarm .link { color: #fff; }
+
+@keyframes pop-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .google-btn, .auth-logo, .profile > *, .pmo-count > strong, .pmo-count .bar i, .alarm, .alarm img { animation: none; } }
+.prayers button small { display: block; font-size: 11px; opacity: .7; }
+.rakaat-total { margin: 10px 0 0; font-size: 13px; text-align: center; }
+.alarm .secondary { background: rgb(255 255 255 / .2); color: #fff; }
+.account > .google-btn { margin-top: 14px; }

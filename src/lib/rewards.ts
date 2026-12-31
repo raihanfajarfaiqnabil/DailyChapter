@@ -44,8 +44,8 @@ export const missions = (data: Data, today: string): Mission[] => {
     make(`d:${today}:three`, 'Hari ini', 'Selesaikan 3 kebiasaan', day.done, 3, 15),
     // Butuh minimal 2 jadwal, agar tidak bisa dipancing dengan satu kebiasaan.
     make(`d:${today}:all`, 'Hari ini', 'Tuntaskan semua jadwal hari ini', day.done, Math.max(2, day.total), 20),
-    make(`d:${today}:sholat`, 'Hari ini', 'Sholat 5 waktu lengkap', PRAYERS.filter((p) => data.ibadah?.[`${today}|${p.id}`]?.n).length, 5, 20),
-    make(`w:${ws}:sholat`, 'Minggu ini', 'Sholat lengkap 5 hari', fullDays(data).filter((d) => d >= ws && d <= today).length, 5, 75),
+    make(`d:${today}:sholat`, 'Hari ini', 'Salat lima waktu lengkap', PRAYERS.filter((p) => data.ibadah?.[`${today}|${p.id}`]?.n).length, 5, 20),
+    make(`w:${ws}:sholat`, 'Minggu ini', 'Salat lengkap 5 hari', fullDays(data).filter((d) => d >= ws && d <= today).length, 5, 75),
     make(`w:${ws}:days`, 'Minggu ini', 'Aktif 5 hari', new Set(inWeek).size, 5, 50),
     make(`w:${ws}:twenty`, 'Minggu ini', '20 kali selesai', inWeek.length, 20, 60),
     make('o:first', 'Sekali seumur', 'Penyelesaian pertama', dates.length, 1, 20),
@@ -77,7 +77,7 @@ export const titles = (data: Data, today: string): Title[] => {
     make('kolektor', 'Kolektor Poin', 'Kumpulkan 1.000 poin', p, 1000),
     make('baja', 'Tekad Baja', '30 hari beruntun', s, 30),
     make('master', 'Master Kebiasaan', 'Selesaikan 500 tugas', n, 500),
-    make('istiqamah', 'Istiqamah', '30 hari sholat 5 waktu lengkap', fullDays(data).length, 30),
+    make('istiqamah', 'Istiqamah', '30 hari salat lima waktu lengkap', fullDays(data).length, 30),
     make('legenda', 'Legenda Bab', 'Kumpulkan 10.000 poin', p, 10000),
   ];
 };

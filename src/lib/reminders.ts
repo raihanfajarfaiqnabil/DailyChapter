@@ -1,6 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { useEffect } from 'react';
 import { toKey } from './date';
+import { alarms, applyDone, FullScreen, fullScreenOn } from './fullscreen';
 import { isNative } from './native';
 import { plan } from './schedule';
 import { schoolAlerts } from './school';
@@ -52,6 +53,9 @@ const reschedule = async () => {
   const stale = old.filter((n) => n.id < SNOOZE_ID);
   if (stale.length) await LocalNotifications.cancel({ notifications: stale.map(({ id }) => ({ id })) });
   const data = getData();
+  // Layar penuh menggantikan notifikasi biasa agar tidak berbunyi dua kali.
+  if (fullScreenOn()) return FullScreen.sync({ alarms: alarms(data, new Date()) });
+  await FullScreen.sync({ alarms: [] });
   const next = plan(data, new Date());
   const school = schoolAlerts(data, new Date(Date.now() + 1000), 14).slice(0, 100);
   if (school.length)
@@ -76,8 +80,8 @@ const reschedule = async () => {
     });
 };
 
-let queue = Promise.resolve();
-const rescheduleSoon = () => void (queue = queue.then(reschedule).catch(() => {}));
+let queue: Promise<unknown> = Promise.resolve();
+export const rescheduleSoon = () => void (queue = queue.then(reschedule).catch(() => {}));
 
 const setupNative = async () => {
   await LocalNotifications.createChannel({ id: CHANNEL, name: 'Alarm kebiasaan', importance: 5, sound: 'alarm.wav', vibration: true, visibility: 1 });
@@ -139,9 +143,13 @@ export const useReminders = () =>
       syncStudy(getData());
       const offStudy = subscribe(() => syncStudy(getData()));
       document.addEventListener('visibilitychange', rescheduleSoon);
+      const done = () => void (document.visibilityState === 'visible' && applyDone().catch(() => {}));
+      document.addEventListener('visibilitychange', done);
+      done();
       return () => {
         off();
         offStudy();
+        document.removeEventListener('visibilitychange', done);
         document.removeEventListener('visibilitychange', rescheduleSoon);
         void listener.then((l) => l?.remove());
       };

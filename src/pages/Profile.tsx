@@ -1,10 +1,10 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { ChevronRight, CircleHelp, Download, ShieldCheck, Lock, RefreshCw, ScanText, Send, Trash2, Trophy, Upload } from 'lucide-react';
+import { BellRing, ChevronRight, CircleHelp, Download, ShieldCheck, Lock, RefreshCw, ScanText, Send, Trash2, Trophy, Upload } from 'lucide-react';
 import { Account } from '../components/Account';
+import { AlarmSettings } from '../components/AlarmSettings';
 import { CloudSettings } from '../components/CloudSettings';
-import { removePrivateBackup } from '../lib/session';
 import { toast } from '../components/Toaster';
 import { ACCENTS, setAccent, useAccent } from '../lib/accent';
 import { toKey } from '../lib/date';
@@ -52,7 +52,7 @@ export function Profile({ data }: { data: Data }) {
   const open = all.filter((t) => t.value >= t.goal).length;
   const stats: [string, number][] = [
     ['Poin', balance(data)], ['Hari beruntun', dayStreak(data, today)],
-    ['Tugas selesai', Object.values(data.logs).filter((l) => l.done).length], ['Hari sholat lengkap', fullDays(data).length],
+    ['Tugas selesai', Object.values(data.logs).filter((l) => l.done).length], ['Hari salat lengkap', fullDays(data).length],
   ];
 
   const exportData = async () => {
@@ -113,6 +113,7 @@ export function Profile({ data }: { data: Data }) {
             <div>{all.map((t) => <span key={t.id} className={t.value >= t.goal ? 'on' : ''}>{t.value >= t.goal ? <Trophy size={18} /> : <Lock size={16} />}</span>)}</div>
           </a>
           <ul className="rows">
+            <Row icon={<BellRing size={20} />} label="Pengingat layar penuh" hint="Atur dan coba" onClick={() => setTab('Tampilan')} />
             <Row icon={<Send size={20} />} label="Ajak teman" hint="Bagikan tautan unduh" onClick={shareApp} />
             <Row icon={<ScanText size={20} />} label="Scan teks" hint="Daftar jadi kebiasaan" href="#/scan" />
             <Row icon={<CircleHelp size={20} />} label="Bantuan dan uji pengingat" href="#/bantuan" />
@@ -123,6 +124,8 @@ export function Profile({ data }: { data: Data }) {
       )}
 
       {tab === 'Tampilan' && (
+        <>
+        <AlarmSettings />
         <section className="card">
           <h2>Tema</h2>
           <div className="segmented" role="group" aria-label="Tema">
@@ -135,6 +138,7 @@ export function Profile({ data }: { data: Data }) {
             ))}
           </div>
         </section>
+        </>
       )}
 
       {tab === 'Akun & data' && (
@@ -144,9 +148,9 @@ export function Profile({ data }: { data: Data }) {
           <ul className="rows">
             <Row icon={<Download size={20} />} label="Ekspor cadangan" hint="Simpan berkas .json" onClick={exportData} />
             <Row icon={<Upload size={20} />} label="Pulihkan dari cadangan" onClick={() => file.current?.click()} />
-            <Row icon={<Trash2 size={20} />} label="Hapus semua data" danger onClick={() => confirm('Hapus semua kebiasaan dan riwayat? Jika sudah masuk, data di cloud dan perangkat lain ikut terhapus. Ini tidak bisa dibatalkan.') && void removePrivateBackup().finally(resetAll)} />
+            <Row icon={<Trash2 size={20} />} label="Hapus semua data" danger onClick={() => confirm('Hapus semua kebiasaan dan riwayat? Jika sudah masuk, data di cloud dan perangkat lain ikut terhapus. Ini tidak bisa dibatalkan.') && resetAll()} />
           </ul>
-          <p className="muted">Berkas ekspor tidak berisi catatan pribadi (PMO, merokok, judol, tidur).</p>
+          <p className="muted">Cadangan memuat semua catatan, termasuk catatan Stop dan jam tidur.</p>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={importData} />
         </>
       )}

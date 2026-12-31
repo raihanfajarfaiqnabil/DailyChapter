@@ -1,8 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { toKey } from './date';
-import { clearPmo } from './pmo';
 import { logKey } from './stats';
-import type { Data, Habit, Log, Status, Task, SchoolItem } from './types';
+import type { Data, Habit, Log, Status, Task, SchoolItem, Stop } from './types';
 
 const KEY = 'dailychapter:v1';
 
@@ -51,7 +50,7 @@ export const update = (fn: (d: Data) => Data) => {
   emit();
 };
 
-window.addEventListener('storage', (e) => {
+globalThis.window?.addEventListener('storage', (e) => {
   if (e.key === KEY) {
     state = load();
     emit();
@@ -127,7 +126,10 @@ export const deleteHabit = (id: string) =>
     deleted: { ...d.deleted, [id]: stamp() },
   }));
 
-export const resetAll = () => (clearPmo(), update((d) => ({ ...empty(), theme: d.theme, resetAt: stamp(d.resetAt) })));
+export const resetAll = () => update((d) => ({ ...empty(), theme: d.theme, resetAt: stamp(d.resetAt) }));
+
+export const saveStop = (key: 'pmo' | 'rokok' | 'judol', value: Omit<Stop, 'at'>) =>
+  update((d) => ({ ...d, stops: { ...d.stops, [key]: { ...value, at: stamp(d.stops?.[key]?.at) } } }));
 
 const restamp = <T extends { at: number }>(map: Record<string, T> = {}, at: number) =>
   Object.fromEntries(Object.entries(map).map(([k, x]) => [k, { ...x, at }]));
@@ -154,6 +156,8 @@ export const restore = (next: Data) =>
       school: restamp(next.school, at),
       budget: next.budget && { ...next.budget, at },
       ibadah: restamp(next.ibadah, at),
+      stops: restamp(next.stops as Record<string, Stop>, at),
+      sleep: restamp(next.sleep, at),
       rate: next.rate && { ...next.rate, at },
     };
   });

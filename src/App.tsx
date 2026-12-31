@@ -7,6 +7,7 @@ import { Leaderboard } from './pages/Leaderboard';
 import { ShareCard } from './pages/ShareCard';
 import { Celebrate } from './components/Celebrate';
 import { Toaster } from './components/Toaster';
+import { AlarmScreen } from './components/AlarmScreen';
 import { Auth } from './pages/Auth';
 import { Agenda } from './pages/Agenda';
 import { Help } from './pages/Help';
@@ -31,7 +32,8 @@ import { Habits } from './pages/Habits';
 import { Profile } from './pages/Profile';
 import { Progress } from './pages/Progress';
 import { Today } from './pages/Today';
-import { resumeSession } from './lib/session';
+import { resumeSession, SIGNED_OUT } from './lib/session';
+import { startDriveBackup } from './lib/drive';
 import { useReminders } from './lib/reminders';
 
 // `side`: hanya tampil di menu samping desktop; di ponsel dibuka dari Beranda.
@@ -79,7 +81,8 @@ export function App() {
   const hash = useHash();
   // Kunjungan pertama tanpa data: sambut dengan halaman masuk.
   const firstVisit = !data.habits.length && !localStorage.getItem('dailychapter:owner') && !localStorage.getItem('dailychapter:guest');
-  const page = hash || (firstVisit ? 'masuk' : 'beranda');
+  const signedOut = !!localStorage.getItem(SIGNED_OUT);
+  const page = signedOut && hash !== 'privasi' ? 'masuk' : hash || (firstVisit ? 'masuk' : 'beranda');
   const saveFailed = useSaveFailed();
   const [editing, setEditing] = useState<{ habit: Habit; isNew: boolean } | null>(null);
   useTheme(data.theme);
@@ -87,6 +90,7 @@ export function App() {
   useReminders();
   useEffect(resumeSession, []);
   useEffect(startCalendarSync, []);
+  useEffect(startDriveBackup, []);
 
   const onNew = (preset?: Partial<Habit>) => setEditing({ habit: newHabit(structuredClone(preset)), isNew: true });
 
@@ -137,6 +141,7 @@ export function App() {
       <Celebrate data={data} today={today} />
       <Toaster />
       <UpdatePrompt />
+      <AlarmScreen />
       {editing && <HabitForm initial={editing.habit} isNew={editing.isNew} onClose={() => setEditing(null)} />}
     </div>
   );

@@ -1,5 +1,4 @@
-import { deriveKey, open as openSealed, PRIVATE_KEY, readLocal, seal, writeLocal } from './private';
-import { clearPmo } from './pmo';
+import { disconnectDrive } from './drive';
 import { useSyncExternalStore } from 'react';
 import { toKey, weekStart } from './date';
 import { activeTitle, earnedPoints, weekPoints, monthPoints } from './rewards';
@@ -49,54 +48,6 @@ const dailyBackup = async (uid: string) => {
   }
 };
 
-let sealedFor = '';
-/** Unggah catatan pribadi bila ada perubahan. */
-const syncPrivate = async () => {
-  const key = localStorage.getItem(PRIVATE_KEY);
-  if (!key || !cloud || !session.user || !cloudEnabled()) return;
-  const uid = session.user.uid;
-  const bundle = readLocal();
-  const mark = `${uid}|${JSON.stringify(bundle)}`;
-  if (mark === sealedFor) return;
-  try {
-    await cloud.writePrivate(uid, await seal(bundle, key));
-    sealedFor = mark;
-  } catch { /* dicoba lagi nanti */ }
-};
-setInterval(() => void syncPrivate(), 60_000);
-document.addEventListener('visibilitychange', () => void syncPrivate());
-
-/** Sandi pertama membuat cadangan; di perangkat lain sandi yang sama memulihkannya. */
-export const unlockPrivate = async (password: string): Promise<'baru' | 'pulih' | 'salah' | 'gagal'> => {
-  if (!cloud || !session.user) return 'gagal';
-  try {
-    const uid = session.user.uid;
-    const key = await deriveKey(password, uid);
-    const sealed = await cloud.readPrivate(uid);
-    if (sealed) {
-      let bundle;
-      try {
-        bundle = await openSealed(sealed, key);
-      } catch {
-        return 'salah';
-      }
-      writeLocal(bundle);
-    }
-    localStorage.setItem(PRIVATE_KEY, key);
-    sealedFor = '';
-    await syncPrivate();
-    return sealed ? 'pulih' : 'baru';
-  } catch {
-    return 'gagal';
-  }
-};
-
-export const removePrivateBackup = () =>
-  attempt(async (c) => {
-    if (session.user) await c.removePrivate(session.user.uid);
-    localStorage.removeItem(PRIVATE_KEY);
-  });
-
 export const setCloud = async (on: boolean, wipe = false) => {
   localStorage.setItem(CLOUD, on ? '1' : '0');
   if (!on) {
@@ -120,8 +71,8 @@ export const loadCloud = () =>
           if (owner && owner !== user.uid) {
             // Jangan pernah mencampur data dua akun.
             if (!confirm('Perangkat ini berisi data akun lain. Ganti dengan data akun yang baru masuk?')) return void c.logout();
+            void disconnectDrive();
             update((d) => ({ ...empty(), theme: d.theme }));
-            clearPmo();
             localStorage.removeItem(PUSH);
             patch({ token: null });
           }
@@ -132,7 +83,6 @@ export const loadCloud = () =>
             patch({ status });
             if (status === 'synced') {
               void dailyBackup(user.uid);
-              void syncPrivate();
               void publishScore().catch(() => {});
             }
           });
@@ -201,9 +151,10 @@ export const deleteAccount = async () => {
     localStorage.removeItem(OWNER);
     localStorage.removeItem(PUSH);
     localStorage.removeItem('dailychapter:board');
+    void disconnectDrive();
     update((d) => ({ ...empty(), theme: d.theme }));
-            clearPmo();
     patch({ token: null });
+    toLogin();
   }
   return ok;
 };
@@ -233,11 +184,31 @@ export const disableNotifications = async () => {
   }
 };
 
+export const SIGNED_OUT = 'dailychapter:keluar';
+/** Setelah keluar, aplikasi selalu membuka halaman masuk sampai pengguna memilih lagi. */
+const toLogin = () => {
+  localStorage.setItem(SIGNED_OUT, '1');
+  localStorage.removeItem('dailychapter:guest');
+  location.hash = '#/masuk';
+};
+
 export const logout = async () => {
   await disableNotifications();
+  await disconnectDrive();
   await cloud!.logout();
   localStorage.removeItem('dailychapter:board');
+  toLogin();
 };
+
+/** Seperti keluar, ditambah mencabut izin Google agar tidak masuk otomatis lagi. */
+export const disconnectGoogle = () =>
+  attempt(async (c) => {
+    await disableNotifications();
+    await disconnectDrive(true);
+    await c.forgetGoogle();
+    localStorage.removeItem('dailychapter:board');
+    toLogin();
+  });
 
 export const listBackups = async () => (session.user && cloud ? cloud.listBackups(session.user.uid) : []);
 

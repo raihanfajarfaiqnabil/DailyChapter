@@ -1,5 +1,6 @@
 import { registerPlugin } from '@capacitor/core';
 import { addDays } from './date';
+import { getData, update } from './store';
 
 export interface Screen { t: number; on: boolean }
 export interface Night { start: number; end: number; manual?: boolean }
@@ -54,17 +55,17 @@ export const mergeNights = (saved: Nights, found: Nights): Nights => {
 
 export const duration = (ms: number) => `${Math.floor(ms / HOUR)} j ${Math.round((ms % HOUR) / 60_000)} m`;
 
-/** Hanya di perangkat ini, seperti catatan pribadi lainnya. */
-export const SLEEP_KEY = 'dailychapter:tidur';
-export const loadNights = (): Nights => {
-  try {
-    return JSON.parse(localStorage.getItem(SLEEP_KEY) ?? '{}');
-  } catch {
-    return {};
-  }
-};
-export const saveNights = (n: Nights) => {
-  try {
-    localStorage.setItem(SLEEP_KEY, JSON.stringify(n));
-  } catch { /* penyimpanan tidak tersedia */ }
-};
+export const loadNights = (): Nights => getData().sleep ?? {};
+export const saveNights = (nights: Nights) =>
+  update((d) => {
+    // Cap waktu hanya diperbarui pada malam yang berubah, agar koreksi di HP lain tidak tertimpa.
+    const sleep = { ...d.sleep };
+    let changed = false;
+    for (const [date, n] of Object.entries(nights)) {
+      const old = sleep[date];
+      if (old && old.start === n.start && old.end === n.end && !!old.manual === !!n.manual) continue;
+      sleep[date] = { start: n.start, end: n.end, ...(n.manual && { manual: true }), at: Math.max(Date.now(), (old?.at ?? 0) + 1) };
+      changed = true;
+    }
+    return changed ? { ...d, sleep } : d;
+  });

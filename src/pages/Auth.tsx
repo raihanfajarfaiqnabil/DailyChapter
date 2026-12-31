@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { toast } from '../components/Toaster';
-import { clearMessage, loadCloud, login, loginEmail, register, resetPassword, useSession } from '../lib/session';
+import { GoogleMark } from '../components/GoogleMark';
+import { clearMessage, loadCloud, login, loginEmail, register, resetPassword, SIGNED_OUT, useSession } from '../lib/session';
 
 type Mode = 'masuk' | 'daftar' | 'lupa';
 
 const leave = () => {
   localStorage.setItem('dailychapter:guest', '1');
+  localStorage.removeItem(SIGNED_OUT);
   location.hash = '#/beranda';
 };
 
@@ -57,6 +59,12 @@ export function Auth() {
         <p>Make Every Day Count.</p>
       </div>
       <div className="auth-card">
+        {mode !== 'lupa' && (
+          <>
+            <button className="google-btn" disabled={!ready} onClick={login}><GoogleMark /> {mode === 'daftar' ? 'Daftar dengan Google' : 'Masuk dengan Google'}</button>
+            <p className="or"><span>atau pakai email</span></p>
+          </>
+        )}
         {mode !== 'lupa' ? (
           <div className="segmented tabs" role="group" aria-label="Masuk atau daftar" data-second={mode === 'daftar'}>
             <button aria-pressed={mode === 'masuk'} onClick={() => go('masuk')}>Masuk</button>
@@ -92,13 +100,7 @@ export function Auth() {
 
         {mode === 'lupa' ? (
           <button className="link" onClick={() => go('masuk')}>Kembali ke halaman masuk</button>
-        ) : (
-          <>
-            {mode === 'masuk' && <button className="link" onClick={() => go('lupa')}>Lupa kata sandi?</button>}
-            <p className="or"><span>atau</span></p>
-            <button className="secondary" disabled={!ready} onClick={login}>{mode === 'daftar' ? 'Daftar dengan Google' : 'Masuk dengan Google'}</button>
-          </>
-        )}
+        ) : mode === 'masuk' && <button className="link" onClick={() => go('lupa')}>Lupa kata sandi?</button>}
         <button className="link quiet" onClick={leave}>Pakai tanpa akun</button>
       </div>
     </main>

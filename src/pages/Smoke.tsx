@@ -1,18 +1,19 @@
 import { useState } from 'react';
+import { StartDate, StopTools } from '../components/Stop';
+import { saveStop, useData } from '../lib/store';
+import type { Stop } from '../lib/types';
 import { Doa } from '../components/Doa';
 import { toast } from '../components/Toaster';
 import { DOA_ROKOK } from '../lib/doa';
 import { parseAmount, rupiah } from '../lib/daily';
-import { cleanDays, loadSmoke, MILESTONES, saveSmoke, slip, type Smoke as State } from '../lib/pmo';
+import { cleanDays, MILESTONES, slip } from '../lib/pmo';
 
 export function Smoke({ today }: { today: string }) {
-  const [state, setState] = useState<State | null>(loadSmoke);
+  const state = useData().stops?.rokok;
+  const [since, setSince] = useState(today);
   const [sticks, setSticks] = useState('');
   const [cost, setCost] = useState('');
-  const save = (s: State) => {
-    saveSmoke(s);
-    setState(s);
-  };
+  const save = (s: Omit<Stop, 'at'>) => saveStop('rokok', s);
 
   if (!state) return (
     <div className="page narrow">
@@ -22,12 +23,13 @@ export function Smoke({ today }: { today: string }) {
         const n = Math.round(Number(sticks));
         const value = parseAmount(cost);
         if (!(n > 0 && n <= 200) || !value) return toast('Isi jumlah batang dan uangnya, mis. 12 dan 30rb.');
-        save({ start: today, best: 0, slips: 0, reason: '', sticks: n, cost: value });
+        save({ start: since, best: 0, slips: 0, reason: '', sticks: n, cost: value });
       }}>
-        <p>Catatan ini pribadi. Cadangan terenkripsinya bisa dinyalakan di Profil.</p>
+        <p>Tersimpan di akunmu tanpa enkripsi.</p>
+        <StartDate value={since} today={today} onChange={setSince} />
         <label>Biasanya berapa batang sehari?<input value={sticks} onChange={(e) => setSticks(e.target.value)} inputMode="numeric" placeholder="12" /></label>
         <label>Berapa uang rokok sehari?<input value={cost} onChange={(e) => setCost(e.target.value)} placeholder="30rb" /></label>
-        <button className="primary">Berhenti mulai hari ini</button>
+        <button className="primary">Mulai hitung</button>
       </form>
     </div>
   );
@@ -43,10 +45,12 @@ export function Smoke({ today }: { today: string }) {
         <div className="bar"><i style={{ width: `${(days / next) * 100}%` }} /></div>
         <p className="muted">{next - days} hari lagi ke {next}. Terbaik: {Math.max(state.best, days)} hari.</p>
         <div className="flows">
-          <div className="in"><small>Uang tidak dibakar</small><b>{rupiah(days * state.cost)}</b></div>
-          <div className="out"><small>Batang dihindari</small><b>{(days * state.sticks).toLocaleString('id-ID')}</b></div>
+          <div className="in"><small>Uang tidak dibakar</small><b>{rupiah(days * (state.cost ?? 0))}</b></div>
+          <div className="out"><small>Batang dihindari</small><b>{(days * (state.sticks ?? 0)).toLocaleString('id-ID')}</b></div>
         </div>
       </section>
+
+      <StopTools start={state.start} today={today} days={days} text="tanpa rokok" onStart={(start) => save({ ...state, start })} />
 
       <section className="card">
         <h2>Lagi pengen merokok?</h2>

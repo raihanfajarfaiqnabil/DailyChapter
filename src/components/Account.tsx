@@ -1,69 +1,75 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronRight, History, KeyRound, LogOut, Trash2, Unplug, Bell } from 'lucide-react';
 import { format } from '../lib/date';
-import { listBackups, restoreBackup } from '../lib/session';
-import { deleteAccount, disableNotifications, enableNotifications, loadCloud, logout, resetPassword, useSession } from '../lib/session';
+import { deleteAccount, disableNotifications, disconnectGoogle, enableNotifications, listBackups, loadCloud, logout, resetPassword, restoreBackup, useSession } from '../lib/session';
 import { isNative } from '../lib/native';
+import { GoogleMark } from './GoogleMark';
 import { toast } from './Toaster';
 
-const STATUS = { syncing: 'Menyinkronkan…', synced: 'Tersinkron.', error: 'Sinkronisasi gagal. Data tetap aman di perangkat ini.' };
+const STATUS = { syncing: 'Menyinkronkan…', synced: 'Tersinkron', error: 'Sinkronisasi gagal, data aman di HP ini' };
+
+const Item = ({ icon, label, onClick, danger }: { icon: ReactNode; label: string; onClick: () => void; danger?: boolean }) => (
+  <li><button className={`row ${danger ? 'danger' : ''}`} onClick={onClick}>
+    <span className="row-icon">{icon}</span><span className="row-text"><strong>{label}</strong></span><ChevronRight size={18} />
+  </button></li>
+);
 
 export function Account() {
   const { user, status, token, message } = useSession();
   useEffect(() => void loadCloud(), []);
   const [backups, setBackups] = useState<string[] | null>(null);
-  const showBackups = async () => setBackups(await listBackups().catch(() => []));
   const canNotify = !isNative && 'Notification' in window && 'serviceWorker' in navigator;
 
   if (!user)
     return (
-      <section className="panel account">
+      <section className="card account">
         <h2>Akun</h2>
-        <p className="muted">Masuk untuk menyimpan catatan di cloud dan memakainya di perangkat lain.</p>
-        <div className="buttons"><a className="primary" href="#/masuk">Masuk atau daftar</a></div>
+        <p className="muted">Masuk agar catatanmu tersimpan di cloud dan bisa dibuka di HP lain.</p>
+        <a className="google-btn" href="#/masuk"><GoogleMark /> Masuk dengan Google</a>
+        <a className="link" href="#/masuk">Masuk atau daftar dengan email</a>
       </section>
     );
 
   return (
-    <section className="panel account">
-      <div className="who">
-        {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{(user.name || user.email).charAt(0).toUpperCase()}</span>}
-        <div>
-          <strong>{user.name || user.email}</strong>
-          <small>{user.email}</small>
-          <small role="status">{navigator.onLine ? STATUS[status] : 'Offline. Akan disinkronkan saat tersambung.'}</small>
+    <>
+      <section className="card account">
+        <div className="who">
+          {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{(user.name || user.email).charAt(0).toUpperCase()}</span>}
+          <div>
+            <strong>{user.name || user.email}</strong>
+            <small>{user.email}</small>
+            <small role="status" className={`sync ${status}`}>{navigator.onLine ? STATUS[status] : 'Offline, disinkronkan saat tersambung'}</small>
+          </div>
         </div>
-      </div>
-      <div className="buttons">
-        {canNotify && (
-          <button className="secondary" onClick={token ? disableNotifications : enableNotifications}>
-            {token ? 'Matikan notifikasi' : 'Aktifkan notifikasi'}
-          </button>
-        )}
-        {user.password && (
-          <button className="secondary" onClick={async () => (await resetPassword(user.email)) && toast('Tautan ganti kata sandi dikirim ke email Anda.')}>
-            Ganti kata sandi
-          </button>
-        )}
-        <button className="secondary" onClick={logout}>Keluar</button>
-        <button className="secondary danger" onClick={async () =>
-          confirm('Hapus akun beserta semua data di cloud dan perangkat ini? Ini tidak bisa dibatalkan.') && (await deleteAccount()) && toast('Akun dihapus.')}>
-          Hapus akun
-        </button>
-      </div>
-      <h3>Cadangan otomatis</h3>
-      <p className="muted">Disalin sekali sehari saat online, 7 hari terakhir.</p>
-      <div className="buttons">
-        {backups === null ? <button className="secondary" onClick={showBackups}>Lihat cadangan</button>
-          : !backups.length ? <p className="muted">Belum ada cadangan.</p>
-          : backups.map((d) => (
-            <button key={d} className="secondary" onClick={async () =>
-              confirm('Ganti data sekarang dengan cadangan tanggal ini?') && (await restoreBackup(d)) && toast('Cadangan dipulihkan.')}>
-              {format(d, { day: 'numeric', month: 'short' })}
-            </button>
-          ))}
-      </div>
-      <p className="muted">Data tetap ada di perangkat ini setelah keluar.</p>
-      {message && <p className="error" role="alert">{message}</p>}
-    </section>
+        {user.google && <p className="provider"><GoogleMark /> Terhubung dengan Google</p>}
+        {message && <p className="error" role="alert">{message}</p>}
+      </section>
+
+      <ul className="rows">
+        {canNotify && <Item icon={<Bell size={20} />} label={token ? 'Matikan notifikasi web' : 'Aktifkan notifikasi web'} onClick={token ? disableNotifications : enableNotifications} />}
+        {user.password && <Item icon={<KeyRound size={20} />} label="Ganti kata sandi" onClick={async () => (await resetPassword(user.email)) && toast('Tautan ganti kata sandi dikirim ke email Anda.')} />}
+        <Item icon={<History size={20} />} label="Cadangan harian" onClick={async () => setBackups(await listBackups().catch(() => []))} />
+        {user.google && <Item icon={<Unplug size={20} />} label="Putuskan akun Google" onClick={() => confirm('Putuskan akun Google dari DailyChapter di perangkat ini? Catatan di HP tetap ada.') && void disconnectGoogle()} />}
+        <Item icon={<LogOut size={20} />} label="Keluar" onClick={() => confirm('Keluar dari akun ini?') && void logout()} />
+        <Item icon={<Trash2 size={20} />} label="Hapus akun" danger onClick={async () =>
+          confirm('Hapus akun beserta semua data di cloud dan perangkat ini? Ini tidak bisa dibatalkan.') && (await deleteAccount()) && toast('Akun dihapus.')} />
+      </ul>
+
+      {backups && (
+        <section className="card">
+          <h2>Cadangan harian</h2>
+          {!backups.length ? <p className="muted">Belum ada cadangan.</p> : (
+            <div className="buttons">
+              {backups.map((d) => (
+                <button key={d} className="secondary" onClick={async () =>
+                  confirm('Ganti data sekarang dengan cadangan tanggal ini?') && (await restoreBackup(d)) && toast('Cadangan dipulihkan.')}>
+                  {format(d, { day: 'numeric', month: 'short' })}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </>
   );
 }

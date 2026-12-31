@@ -16,7 +16,7 @@ export function Ibadah({ data, today }: { data: Data; today: string }) {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>Ibadah</h1></header>
-      <p className="muted">{ibadahPoints(data, date, date)} poin di hari ini, {full.size} hari sholat lengkap</p>
+      <p className="muted">{ibadahPoints(data, date, date)} poin di hari ini, {full.size} hari salat lengkap</p>
       <nav className="ibadah-week" aria-label="Tujuh hari terakhir">
         {week.map((d) => (
           <button key={d} aria-pressed={d === date} className={full.has(d) ? 'full' : ''} onClick={() => setPicked(d)}
@@ -28,8 +28,8 @@ export function Ibadah({ data, today }: { data: Data; today: string }) {
 
       <Prayers data={data} date={date} />
 
-      <section className="card counters" aria-label="Dzikir">
-        <h2>Dzikir harian</h2>
+      <section className="card counters" aria-label="Zikir">
+        <h2>Zikir harian</h2>
         <ul>
           {COUNTERS.map((c) => (
             <li key={c.id}>

@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { StartDate, StopTools } from '../components/Stop';
+import { saveStop, useData } from '../lib/store';
+import type { Stop } from '../lib/types';
 import { Doa } from '../components/Doa';
 import { toast } from '../components/Toaster';
 import { parseAmount, rupiah } from '../lib/daily';
 import { DOA_JUDOL } from '../lib/doa';
-import { cleanDays, loadGamble, MILESTONES, saveGamble, slip, type Gamble } from '../lib/pmo';
+import { cleanDays, MILESTONES, slip } from '../lib/pmo';
 
 const ACTIONS = [
   'Hapus semua aplikasi dan bookmark situs slot.',
@@ -15,12 +18,10 @@ const ACTIONS = [
 ];
 
 export function Judol({ today }: { today: string }) {
-  const [state, setState] = useState<Gamble | null>(loadGamble);
+  const state = useData().stops?.judol;
+  const [since, setSince] = useState(today);
   const [cost, setCost] = useState('');
-  const save = (s: Gamble) => {
-    saveGamble(s);
-    setState(s);
-  };
+  const save = (s: Omit<Stop, 'at'>) => saveStop('judol', s);
   const header = <header className="page-head"><h1>Stop Judol</h1></header>;
 
   if (!state) return (
@@ -30,11 +31,12 @@ export function Judol({ today }: { today: string }) {
         e.preventDefault();
         const value = cost.trim() ? parseAmount(cost) : 0;
         if (value === null) return toast('Jumlahnya belum terbaca. Contoh: 50rb.');
-        save({ start: today, best: 0, slips: 0, reason: '', cost: value, done: [] });
+        save({ start: since, best: 0, slips: 0, reason: '', cost: value, done: [] });
       }}>
-        <p>Catatan ini pribadi. Cadangan terenkripsinya bisa dinyalakan di Profil.</p>
+        <p>Tersimpan di akunmu tanpa enkripsi.</p>
+        <StartDate value={since} today={today} onChange={setSince} />
         <label>Rata-rata deposit per hari (boleh kosong)<input value={cost} onChange={(e) => setCost(e.target.value)} placeholder="50rb" /></label>
-        <button className="primary">Berhenti mulai hari ini, 0 deposit</button>
+        <button className="primary">Mulai hitung, 0 deposit</button>
       </form>
       <Doa list={DOA_JUDOL} />
     </div>
@@ -50,10 +52,12 @@ export function Judol({ today }: { today: string }) {
         <p>hari tanpa judi, 0 deposit</p>
         <div className="bar"><i style={{ width: `${(days / next) * 100}%` }} /></div>
         <p className="muted">{next - days} hari lagi ke {next}. Terbaik: {Math.max(state.best, days)} hari.</p>
-        {state.cost > 0 && (
-          <div className="flows single"><div className="in"><small>Uang yang tidak hilang (perkiraan)</small><b>{rupiah(days * state.cost)}</b></div></div>
+        {(state.cost ?? 0) > 0 && (
+          <div className="flows single"><div className="in"><small>Uang yang tidak hilang (perkiraan)</small><b>{rupiah(days * (state.cost ?? 0))}</b></div></div>
         )}
       </section>
+
+      <StopTools start={state.start} today={today} days={days} text="tanpa judi, 0 deposit" onStart={(start) => save({ ...state, start })} />
 
       <section className="card">
         <h2>Lagi ingin main?</h2>
@@ -65,8 +69,8 @@ export function Judol({ today }: { today: string }) {
         <h2>Tindakan nyata</h2>
         <ul>
           {ACTIONS.map((a, i) => (
-            <li key={a}><label className="switch"><input type="checkbox" checked={state.done.includes(i)}
-              onChange={() => save({ ...state, done: state.done.includes(i) ? state.done.filter((x) => x !== i) : [...state.done, i] })} /> {a}</label></li>
+            <li key={a}><label className="switch"><input type="checkbox" checked={(state.done ?? []).includes(i)}
+              onChange={() => save({ ...state, done: (state.done ?? []).includes(i) ? (state.done ?? []).filter((x) => x !== i) : [...(state.done ?? []), i] })} /> {a}</label></li>
           ))}
         </ul>
       </section>
