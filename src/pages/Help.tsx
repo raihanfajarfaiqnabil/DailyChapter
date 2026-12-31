@@ -21,6 +21,7 @@ const FAQ: [string, string][] = [
   ['Apakah data Stop PMO ikut tersinkron?', 'Tidak. Hanya tersimpan di perangkat ini, tidak masuk cadangan cloud, peringkat, atau kartu bagikan. Data hilang bila aplikasi dihapus, ganti atau hapus akun, atau semua data dikosongkan.'],
   ['Bagaimana Stop Merokok menghitung?', 'Isi berapa batang dan rupiah yang biasa habis per hari. Aplikasi mengalikannya dengan hari tanpa rokok, jadi angkanya perkiraan. Datanya hanya ada di perangkat ini.'],
   ['Bagaimana memblokir aplikasi dan situs?', 'Hanya di APK Android. Buka Blokir, beri izin aksesibilitas, lalu pilih aplikasi atau tulis alamat situs. Bila izinnya abu-abu, buka Info aplikasi, ketuk menu titik tiga, lalu Izinkan setelan terbatas. Blokir situs bekerja di browser umum seperti Chrome, tidak di browser dalam aplikasi lain.'],
+  ['Bagaimana jam tidur terdeteksi?', 'Di APK Android, beri izin Akses penggunaan. Aplikasi memperkirakan tidur dari jeda layar mati terpanjang di malam hari. Buka menu Jam tidur untuk melihat dan mengoreksinya. Datanya hanya ada di HP ini.'],
   ['Apakah poin bisa jadi uang?', 'Celengan hadiah mengubah poin menjadi jatah uang yang boleh kamu pakai dari uangmu sendiri. Aplikasi tidak membayar atau mengirim uang.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];

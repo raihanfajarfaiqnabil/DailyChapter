@@ -1,4 +1,5 @@
 import { daysBetween } from './date';
+import { SLEEP_KEY } from './sleep';
 
 /** Sengaja di luar data yang disinkronkan: hanya ada di perangkat ini. */
 const KEY = 'dailychapter:pmo';
@@ -39,5 +40,6 @@ export const clearPmo = () => {
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem(SMOKE);
+    localStorage.removeItem(SLEEP_KEY);
   } catch { /* penyimpanan tidak tersedia */ }
 };

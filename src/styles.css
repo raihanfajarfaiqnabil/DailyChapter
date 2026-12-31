@@ -723,3 +723,11 @@ main {
 .task-form input { flex: 1; min-width: 0; }
 .stack .secondary { padding: 8px 14px; line-height: 1.25; text-align: center; box-shadow: none; border: 1px solid var(--line); }
 .locked + .muted, .times + .muted { margin-bottom: 10px; }
+
+/* Tidur */
+.pmo-count strong.sleep-big { font-size: 2.8rem; line-height: 1.2; }
+.sleep-week { list-style: none; display: grid; gap: 10px; }
+.sleep-week li { display: grid; grid-template-columns: 34px 1fr 72px; align-items: center; gap: 10px; font-size: .85rem; }
+.sleep-week .bar { display: block; margin: 0; }
+.sleep-week b { text-align: right; }
+.times ~ .secondary { width: 100%; box-shadow: none; border: 1px solid var(--line); }

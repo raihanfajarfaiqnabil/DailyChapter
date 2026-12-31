@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BlockerPlugin.class);
+        registerPlugin(SleepPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
