@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Doa } from '../components/Doa';
+import { DOA_PMO } from '../lib/doa';
 import { cleanDays, loadPmo, MILESTONES, savePmo, slip, type Pmo as State } from '../lib/pmo';
 
 const URGE = ['Baca istighfar: Astaghfirullah.', 'Baca QS. Ar-Ra’d ayat 28 di bawah.', 'Ambil wudhu.', 'Jauhkan HP dari jangkauan.', 'Berjalan atau bergerak 10 sampai 15 menit.'];
@@ -52,7 +53,7 @@ export function Pmo({ today }: { today: string }) {
         ) : <button className="primary" onClick={() => setLeft(600)}>Tahan 10 menit</button>}
       </section>
 
-      <Doa />
+      <Doa list={DOA_PMO} own="Ya Allah, kuatkanlah diriku dalam mengendalikan hawa nafsu. Jauhkan aku dari pornografi dan perbuatan yang Engkau larang. Bersihkan pikiranku, jaga pandanganku, dan teguhkan hatiku agar tidak kembali pada kebiasaan buruk." />
 
       <section className="card">
         <h2>Alasanku berhenti</h2>

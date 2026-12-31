@@ -4,6 +4,20 @@ import { SLEEP_KEY } from './sleep';
 /** Sengaja di luar data yang disinkronkan: hanya ada di perangkat ini. */
 const KEY = 'dailychapter:pmo';
 const SMOKE = 'dailychapter:rokok';
+const GAMBLE = 'dailychapter:judol';
+export interface Gamble extends Pmo { cost: number; done: number[] }
+export const loadGamble = (): Gamble | null => {
+  try {
+    return JSON.parse(localStorage.getItem(GAMBLE) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+export const saveGamble = (g: Gamble) => {
+  try {
+    localStorage.setItem(GAMBLE, JSON.stringify(g));
+  } catch { /* penyimpanan tidak tersedia */ }
+};
 /** Kebiasaan lama per hari, untuk menghitung yang berhasil dihindari. */
 export interface Smoke extends Pmo { sticks: number; cost: number }
 export const loadSmoke = (): Smoke | null => {
@@ -40,6 +54,7 @@ export const clearPmo = () => {
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem(SMOKE);
+    localStorage.removeItem(GAMBLE);
     localStorage.removeItem(SLEEP_KEY);
   } catch { /* penyimpanan tidak tersedia */ }
 };

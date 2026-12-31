@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Doa } from '../components/Doa';
 import { toast } from '../components/Toaster';
+import { DOA_ROKOK } from '../lib/doa';
 import { parseAmount, rupiah } from '../lib/daily';
 import { cleanDays, loadSmoke, MILESTONES, saveSmoke, slip, type Smoke as State } from '../lib/pmo';
 
@@ -50,11 +52,16 @@ export function Smoke({ today }: { today: string }) {
         <h2>Lagi pengen merokok?</h2>
         <ol className="urge">
           <li>Tunda 10 menit, keinginannya biasanya mereda.</li>
-          <li>Minum air putih pelan-pelan.</li>
-          <li>Tarik napas dalam beberapa kali.</li>
-          <li>Jalan sebentar, jauhi asbak, korek, dan teman yang sedang merokok.</li>
+          <li>Minum air putih.</li>
+          <li>Tarik napas perlahan dan alihkan perhatian.</li>
+          <li>Hindari kopi atau tempat yang biasanya memicu.</li>
+          <li>Buang persediaan rokok dan korek.</li>
+          <li>Tanyakan dokter atau apoteker soal terapi pengganti nikotin, seperti permen karet atau patch.</li>
         </ol>
+        <p className="muted">Doa memperkuat niat, tetapi nikotin juga membuat ketergantungan fisik. Bantuan medis meningkatkan peluang berhasil.</p>
       </section>
+
+      <Doa list={DOA_ROKOK} own="Aku tidak membutuhkan rokok untuk menjalani hari ini. Aku sedang belajar mengendalikan keinginanku, bukan dikendalikan olehnya. Semoga Allah menguatkan langkahku untuk hidup lebih sehat." />
 
       <section className="card">
         <h2>Alasanku berhenti</h2>

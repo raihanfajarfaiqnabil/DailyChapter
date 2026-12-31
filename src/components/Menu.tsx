@@ -1,18 +1,25 @@
-import { Ban, BedDouble, CalendarClock, Camera, CigaretteOff, Share2, ListChecks, MoonStar, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
+import { Ban, BedDouble, CalendarClock, Camera, CigaretteOff, CircleHelp, Dices, Gift, ListChecks, MoonStar, Share2, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
 
+const STOP = [['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['judol', 'Stop Judol', Dices]] as const;
 const ITEMS = [
-  ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['ibadah', 'Ibadah', MoonStar], ['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['kebiasaan', 'Kebiasaan', ListChecks],
-  ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet],
-  ['produk', 'Scan produk', Camera], ['peringkat', 'Peringkat', Trophy],
-  ['bagikan', 'Bagikan', Share2],
+  ['ibadah', 'Ibadah', MoonStar], ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['kebiasaan', 'Kebiasaan', ListChecks],
+  ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet], ['produk', 'Scan produk', Camera],
+  ['reward', 'Reward', Gift], ['peringkat', 'Peringkat', Trophy], ['bagikan', 'Bagikan', Share2], ['bantuan', 'Bantuan', CircleHelp],
 ] as const;
+
+const Grid = ({ items, label, cls }: { items: typeof ITEMS | typeof STOP; label: string; cls: string }) => (
+  <nav className={`menu ${cls}`} aria-label={label}>
+    {items.map(([page, name, Icon], i) => (
+      <a key={page} href={`#/${page}`}><span className={`m${i % 5}`}><Icon size={22} /></span>{name}</a>
+    ))}
+  </nav>
+);
 
 export function Menu() {
   return (
-    <nav className="menu" aria-label="Menu fitur">
-      {ITEMS.map(([page, label, Icon], i) => (
-        <a key={page} href={`#/${page}`}><span className={`m${i % 5}`}><Icon size={22} /></span>{label}</a>
-      ))}
-    </nav>
+    <>
+      <Grid items={STOP} label="Menu berhenti" cls="stop" />
+      <Grid items={ITEMS} label="Menu fitur" cls="" />
+    </>
   );
 }

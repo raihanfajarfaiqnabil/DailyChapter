@@ -3,6 +3,7 @@ import { registerPlugin } from '@capacitor/core';
 export interface BlockConfig {
   on: boolean;
   adult: boolean;
+  gambling: boolean;
   apps: string[];
   sites: string[];
   from: string;
@@ -13,7 +14,7 @@ export interface BlockConfig {
 }
 export interface App { id: string; name: string }
 
-export const EMPTY: BlockConfig = { on: false, adult: false, apps: [], sites: [], from: '', to: '', lockUntil: 0, limitMinutes: 0, limitVideos: 0 };
+export const EMPTY: BlockConfig = { on: false, adult: false, gambling: false, apps: [], sites: [], from: '', to: '', lockUntil: 0, limitMinutes: 0, limitVideos: 0 };
 export interface UsageToday { granted: boolean; total: number; videos: number; apps: { id: string; name: string; ms: number }[] }
 
 export const Blocker = registerPlugin<{

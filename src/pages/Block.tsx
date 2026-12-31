@@ -61,7 +61,7 @@ export function Block() {
   };
   const addSites = (list: string[]) => save({ sites: [...new Set([...config.sites, ...list])] });
   const lock = (minutes: number) => {
-    if (!config.apps.length && !config.sites.length && !config.adult) return toast('Pilih dulu yang mau diblokir.');
+    if (!config.apps.length && !config.sites.length && !config.adult && !config.gambling) return toast('Pilih dulu yang mau diblokir.');
     if (confirm(`Kunci blokir selama ${minutes} menit? Di dalam aplikasi ini tidak bisa dimatikan sebelum waktunya habis.`)) {
       save({ on: true, lockUntil: Date.now() + minutes * 60_000 });
     }
@@ -157,7 +157,8 @@ export function Block() {
         </ul>
         <div className="chips"><button onClick={() => addSites(SOCIAL)}>+ Semua media sosial</button></div>
         <label className="switch"><input type="checkbox" checked={config.adult} disabled={locked && config.adult} onChange={(e) => save({ adult: e.target.checked })} /> Blokir situs dewasa</label>
-        <p className="muted">Situs dewasa dikenali dari kata di alamatnya, jadi tidak semuanya pasti tertangkap.</p>
+        <label className="switch"><input type="checkbox" checked={!!config.gambling} disabled={locked && config.gambling} onChange={(e) => save({ gambling: e.target.checked })} /> Blokir situs judi online</label>
+        <p className="muted">Situs dewasa dan judi dikenali dari kata di alamatnya, jadi tidak semuanya pasti tertangkap.</p>
       </section>
 
       <section className="card">

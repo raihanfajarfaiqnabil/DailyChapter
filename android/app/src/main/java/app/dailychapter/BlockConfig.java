@@ -14,7 +14,7 @@ import org.json.JSONObject;
 final class BlockConfig {
     final Set<String> apps = new HashSet<>();
     final List<String> sites = new ArrayList<>();
-    boolean on, adult;
+    boolean on, adult, gambling;
     int from = -1, to = -1;
     long lockUntil;
     int limitMinutes, limitVideos;
@@ -29,6 +29,7 @@ final class BlockConfig {
             JSONObject o = new JSONObject(raw);
             c.on = o.optBoolean("on");
             c.adult = o.optBoolean("adult");
+            c.gambling = o.optBoolean("gambling");
             c.from = minutes(o.optString("from"));
             c.to = minutes(o.optString("to"));
             c.lockUntil = o.optLong("lockUntil");
@@ -62,6 +63,7 @@ final class BlockConfig {
 
     boolean blocksSite(String host) {
         if (adult && BlockRules.adult(host)) return true;
+        if (gambling && BlockRules.gambling(host)) return true;
         for (String s : sites) if (BlockRules.siteMatches(host, s)) return true;
         return false;
     }

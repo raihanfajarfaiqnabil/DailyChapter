@@ -745,3 +745,18 @@ main {
 .doa h3 { font-size: .95rem; }
 .doa small { color: var(--muted); }
 .doa .arab { font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-size: 1.6rem; line-height: 2.2; text-align: right; }
+
+/* Form tambah kebiasaan: beri jarak tepi dan kepala yang tetap terlihat */
+dialog.sheet { overflow-x: hidden; }
+dialog.sheet > form { padding: 0 20px calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+dialog.sheet .sheet-head { position: sticky; top: 0; z-index: 3; margin: 0 -20px 14px; padding: 16px 20px 10px; background: var(--paper); }
+dialog.sheet fieldset { min-width: 0; }
+dialog.sheet textarea { resize: none; }
+dialog.sheet .icon-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 8px; }
+.menu.stop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flows.single { grid-template-columns: 1fr; }
+.secondary.wide { width: 100%; margin-top: 14px; }
+.card textarea { margin-top: 10px; }
+.card a.secondary { display: flex; margin-top: 12px; text-decoration: none; border: 1px solid var(--line); box-shadow: none; }
+.tasks .switch { align-items: flex-start; margin: 0; padding: 8px 0; font-weight: 400; }
+.tasks .switch input { flex: none; margin-top: 2px; }

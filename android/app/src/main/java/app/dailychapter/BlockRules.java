@@ -6,7 +6,14 @@ import java.util.Locale;
 final class BlockRules {
     private static final String[] ADULT = { "porn", "xxx", "bokep", "xvideos", "xnxx", "xhamster", "hentai", "redtube" };
 
+    private static final String[] GAMBLING = { "slot", "judi", "togel", "gacor", "casino", "maxwin", "sbobet" };
+
     private BlockRules() {}
+
+    static boolean gambling(String host) {
+        for (String word : GAMBLING) if (host.contains(word)) return true;
+        return false;
+    }
 
     /** Nama host dari isi bilah alamat; null bila itu kata pencarian. */
     static String host(String text) {

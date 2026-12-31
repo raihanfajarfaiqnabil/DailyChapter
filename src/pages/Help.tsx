@@ -23,6 +23,7 @@ const FAQ: [string, string][] = [
   ['Bagaimana memblokir aplikasi dan situs?', 'Hanya di APK Android. Buka Waktu layar, beri izin aksesibilitas, lalu pilih aplikasi atau tulis alamat situs. Bila izinnya abu-abu, buka Info aplikasi, ketuk menu titik tiga, lalu Izinkan setelan terbatas. Blokir situs bekerja di browser umum seperti Chrome, tidak di browser dalam aplikasi lain.'],
   ['Bagaimana jam tidur terdeteksi?', 'Di APK Android, beri izin Akses penggunaan. Aplikasi memperkirakan tidur dari jeda layar mati terpanjang di malam hari. Buka menu Jam tidur untuk melihat dan mengoreksinya. Datanya hanya ada di HP ini.'],
   ['Bagaimana waktu layar dan blokir otomatis bekerja?', 'Di APK Android, buka Waktu layar. Waktu layar butuh izin Akses penggunaan, hitungan video dan blokir butuh izin aksesibilitas. Pilih batas harian; aplikasi dan situs pilihanmu diblokir saat batasnya habis.'],
+  ['Apa isi Stop Judol?', 'Hitungan hari tanpa judi, perkiraan uang yang tidak hilang, daftar tindakan, ayat dan doa. Datanya hanya ada di perangkat ini. Di APK, menu Waktu layar juga bisa memblokir situs judi.'],
   ['Apakah poin bisa jadi uang?', 'Celengan hadiah mengubah poin menjadi jatah uang yang boleh kamu pakai dari uangmu sendiri. Aplikasi tidak membayar atau mengirim uang.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];
