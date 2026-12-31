@@ -73,6 +73,8 @@ export const mergeData = (local: Data, remote: Data): Data => {
 
   const budget = [local.budget, remote.budget].filter((b) => b && b.at >= resetAt).sort((a, b) => b!.at - a!.at || b!.amount - a!.amount)[0];
 
+  const profile = [local.profile, remote.profile].filter((x) => x && x.at >= resetAt).sort((a, b) => b!.at - a!.at || (stable(a) < stable(b) ? 1 : -1))[0];
+
   const rate = [local.rate, remote.rate].filter((r) => r && r.at >= resetAt).sort((a, b) => b!.at - a!.at || b!.amount - a!.amount)[0];
 
   const localReset = local.resetAt ?? 0;
@@ -104,6 +106,7 @@ export const mergeData = (local: Data, remote: Data): Data => {
     money: union(local.money, remote.money),
     school: union(local.school, remote.school),
     budget,
+    profile,
     ibadah: union(local.ibadah, remote.ibadah),
     stops: union(local.stops as Record<string, Stop>, remote.stops as Record<string, Stop>),
     sleep: union(local.sleep, remote.sleep),

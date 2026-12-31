@@ -13,7 +13,9 @@ import type { Remote } from './sync';
 const app = initializeApp(firebaseConfig);
 // Di WebView Android, getAuth memuat iframe yang bisa menggantung.
 const auth = isNative ? initializeAuth(app, { persistence: indexedDBLocalPersistence }) : getAuth(app);
-const db = getDatabase(app);
+export const db = getDatabase(app);
+export const idToken = async () => (await auth.currentUser?.getIdToken()) ?? null;
+export const uidNow = () => auth.currentUser?.uid ?? null;
 
 const userPath = (uid: string) => `dailychapter/users/${uid}`;
 

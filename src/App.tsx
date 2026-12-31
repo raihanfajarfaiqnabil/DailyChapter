@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarClock, Camera, ChartColumn, Gift, House, ListChecks, Plus, UserRound } from 'lucide-react';
+import { CalendarClock, Camera, ChartColumn, Gift, House, ListChecks, Plus, Sparkles, UserRound, Users } from 'lucide-react';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { startCalendarSync } from './lib/calendar';
 import { Rewards } from './pages/Rewards';
@@ -20,6 +20,8 @@ import { Ibadah } from './pages/Ibadah';
 import { Pmo } from './pages/Pmo';
 import { Smoke } from './pages/Smoke';
 import { Block } from './pages/Block';
+import { Ai } from './pages/Ai';
+import { Sosmed } from './pages/Sosmed';
 import { Privasi } from './pages/Privasi';
 import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
@@ -41,8 +43,10 @@ const PAGES = [
   ['beranda', 'Beranda', House, ''],
   ['kebiasaan', 'Kebiasaan', ListChecks, 'side'],
   ['jadwal', 'Jadwal', CalendarClock, 'side'],
-  ['progres', 'Progres', ChartColumn, ''],
-  ['reward', 'Reward', Gift, ''],
+  ['sosmed', 'Sosmed', Users, ''],
+  ['ai', 'AI', Sparkles, ''],
+  ['progres', 'Progres', ChartColumn, 'side'],
+  ['reward', 'Reward', Gift, 'side'],
   ['produk', 'Scan', Camera, 'side'],
   ['profil', 'Profil', UserRound, ''],
 ] as const;
@@ -125,6 +129,9 @@ export function App() {
             : page === 'judol' ? <Judol today={today} />
             : page === 'sekolah' ? <Sekolah data={data} />
             : page === 'privasi' ? <Privasi />
+            : page === 'ai' ? <Ai data={data} />
+            : page === 'sosmed' ? <Sosmed />
+            : page.startsWith('orang/') ? <Sosmed author={page.slice(6)} />
             : page === 'blokir' ? <Block />
             : page === 'rokok' ? <Smoke today={today} />
             : page === 'pmo' ? <Pmo today={today} />

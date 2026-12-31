@@ -146,7 +146,10 @@ export const deleteAccount = async () => {
   }
   stop?.(); // jangan sampai sinkronisasi menulis ulang data yang dihapus
   stop = undefined;
-  const ok = await attempt((c) => c.deleteAccount());
+  const ok = await attempt(async (c) => {
+    await (await import('./social')).removeMine();
+    await c.deleteAccount();
+  });
   if (ok) {
     localStorage.removeItem(OWNER);
     localStorage.removeItem(PUSH);

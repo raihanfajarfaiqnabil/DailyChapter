@@ -3,6 +3,7 @@ import { Share } from '@capacitor/share';
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { BellRing, ChevronRight, CircleHelp, Download, ShieldCheck, Lock, RefreshCw, ScanText, Send, Trash2, Trophy, Upload } from 'lucide-react';
 import { Account } from '../components/Account';
+import { ProfileHero } from '../components/ProfileHero';
 import { AlarmSettings } from '../components/AlarmSettings';
 import { CloudSettings } from '../components/CloudSettings';
 import { toast } from '../components/Toaster';
@@ -12,7 +13,7 @@ import { fullDays } from '../lib/ibadah';
 import { isNative } from '../lib/native';
 import { activeTitle, balance, titles } from '../lib/rewards';
 import { dayStreak, levelInfo, totalXp } from '../lib/stats';
-import { parseData, resetAll, restore, setName, update } from '../lib/store';
+import { parseData, resetAll, restore, update } from '../lib/store';
 import type { Data } from '../lib/types';
 import { checkNow, DOWNLOAD_PAGE } from '../lib/update';
 
@@ -91,13 +92,7 @@ export function Profile({ data }: { data: Data }) {
     <div className="page narrow profile">
       <header className="page-head"><h1>Profil</h1></header>
 
-      <section className="me-card">
-        <span className="avatar" aria-hidden="true">{(data.name.trim()[0] ?? '?').toUpperCase()}</span>
-        <div>
-          <input value={data.name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="Tulis namamu" aria-label="Nama panggilan" />
-          <small>{activeTitle(data, today)}, level {levelInfo(totalXp(data)).level}</small>
-        </div>
-      </section>
+      <ProfileHero data={data} subtitle={`${activeTitle(data, today)}, level ${levelInfo(totalXp(data)).level}`} />
 
       <div className="segmented" role="group" aria-label="Bagian profil">
         {TABS.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}

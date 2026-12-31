@@ -159,6 +159,7 @@ export const restore = (next: Data) =>
       stops: restamp(next.stops as Record<string, Stop>, at),
       sleep: restamp(next.sleep, at),
       rate: next.rate && { ...next.rate, at },
+      profile: next.profile && { ...next.profile, at },
     };
   });
 
@@ -169,6 +170,9 @@ export const claimMission = (key: string, points: number) =>
 
 export const buy = (item: string, name: string, cost: number) =>
   update((d) => ({ ...d, buys: { ...d.buys, [newId()]: { item, name, cost, at: stamp() } } }));
+
+export const saveProfile = (change: Partial<{ bio: string; photo: string; cover: string }>) =>
+  update((d) => ({ ...d, profile: { bio: '', photo: '', cover: '', ...d.profile, ...change, at: stamp(d.profile?.at) } }));
 
 export const addReward = (name: string, cost: number) =>
   update((d) => ({ ...d, rewards: { ...d.rewards, [newId()]: { name, cost, at: stamp() } } }));

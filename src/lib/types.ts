@@ -118,6 +118,7 @@ export interface Data {
   water?: Record<string, { n: number; at: number }>;
   money?: Record<string, Expense>;
   school?: Record<string, SchoolItem>;
+  profile?: { bio: string; photo: string; cover: string; at: number };
   stops?: Partial<Record<'pmo' | 'rokok' | 'judol', Stop>>;
   /** Kunci = tanggal bangun. */
   sleep?: Record<string, { start: number; end: number; manual?: boolean; at: number }>;
