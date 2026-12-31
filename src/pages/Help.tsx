@@ -14,6 +14,9 @@ const FAQ: [string, string][] = [
   ['Siapa yang melihat catatan harian?', 'Catatan disimpan di perangkat ini, dan ikut tersinkron ke cloud bila Anda masuk akun. Ringkasan mingguan yang dibagikan tidak memuat isi catatan.'],
   ['Apakah perlu internet?', 'Tidak untuk mencatat. Internet hanya untuk masuk, sinkronisasi, dan cadangan cloud.'],
   ['Bagaimana cadangan bekerja?', 'Setelah masuk dan online, data tersinkron otomatis dan disalin sekali sehari ke cloud (7 hari terakhir). Pulihkan dari halaman Profil. Anda juga bisa ekspor berkas.'],
+  ['Bagaimana Tugas hari ini bekerja?', 'Untuk hal sekali jalan, bukan kebiasaan. Tugas yang belum selesai otomatis terbawa ke hari berikutnya.'],
+  ['Bagaimana mencatat air minum?', 'Di Beranda, tekan tombol tambah setiap habis satu gelas. Sasarannya 8 gelas sehari. Sesuaikan dengan anjuran dokter bila kamu punya kondisi khusus.'],
+  ['Bagaimana mencatat pengeluaran?', 'Buka Pengeluaran dari Beranda. Ketik jumlah seperti 25000, 25rb, atau 1,5jt, lalu keterangannya. Atur batas bulanan agar sisanya terlihat.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];
 
@@ -29,7 +32,7 @@ export function Help() {
       <button className="primary" onClick={() => void test().catch(() => toast('Notifikasi uji gagal.'))}>Uji pengingat</button>
       <h2>Pertanyaan umum</h2>
       {FAQ.map(([q, a]) => <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
-      <p className="muted">DailyChapter 0.2. Make Every Day Count.</p>
+      <p className="muted">DailyChapter 0.3. Make Every Day Count.</p>
     </div>
   );
 }

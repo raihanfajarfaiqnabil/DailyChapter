@@ -54,6 +54,22 @@ export interface Note {
   updatedAt?: number;
 }
 
+export interface Task {
+  text: string;
+  date: string;
+  done: boolean;
+  at: number;
+  gone?: boolean;
+}
+
+export interface Expense {
+  amount: number;
+  label: string;
+  date: string;
+  at: number;
+  gone?: boolean;
+}
+
 export interface Data {
   version: 1;
   name: string;
@@ -70,6 +86,11 @@ export interface Data {
   buys?: Record<string, { item: string; name: string; cost: number; at: number }>;
   rewards?: Record<string, { name: string; cost: number; at: number; gone?: boolean }>;
   title?: { id: string; at: number };
+  /** Tugas sekali jalan, air minum per tanggal, dan catatan pengeluaran. */
+  tasks?: Record<string, Task>;
+  water?: Record<string, { n: number; at: number }>;
+  money?: Record<string, Expense>;
+  budget?: { amount: number; at: number };
   /** Penanda untuk sinkronisasi: kapan semua data dikosongkan, dan kebiasaan yang dihapus permanen. */
   resetAt?: number;
   deleted?: Record<string, number>;

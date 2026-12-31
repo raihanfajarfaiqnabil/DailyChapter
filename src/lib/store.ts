@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { toKey } from './date';
 import { logKey } from './stats';
-import type { Data, Habit, Log, Status } from './types';
+import type { Data, Habit, Log, Status, Task } from './types';
 
 const KEY = 'dailychapter:v1';
 
@@ -147,6 +147,10 @@ export const restore = (next: Data) =>
       buys: restamp(next.buys, at),
       rewards: restamp(next.rewards, at),
       title: next.title && { ...next.title, at },
+      tasks: restamp(next.tasks, at),
+      water: restamp(next.water, at),
+      money: restamp(next.money, at),
+      budget: next.budget && { ...next.budget, at },
     };
   });
 
@@ -165,3 +169,21 @@ export const removeReward = (id: string) =>
   update((d) => ({ ...d, rewards: { ...d.rewards, [id]: { ...d.rewards![id], gone: true, at: stamp(d.rewards![id].at) } } }));
 
 export const setTitle = (id: string) => update((d) => ({ ...d, title: { id, at: stamp(d.title?.at) } }));
+
+export const addTask = (text: string, date: string) =>
+  update((d) => ({ ...d, tasks: { ...d.tasks, [newId()]: { text, date, done: false, at: stamp() } } }));
+
+/** Ubah tugas; hapus cukup menandai `gone` agar ikut terhapus di perangkat lain. */
+export const changeTask = (id: string, change: Partial<Task>) =>
+  update((d) => ({ ...d, tasks: { ...d.tasks, [id]: { ...d.tasks![id], ...change, at: stamp(d.tasks![id].at) } } }));
+
+export const setWater = (date: string, n: number) =>
+  update((d) => ({ ...d, water: { ...d.water, [date]: { n: Math.max(0, Math.min(30, n)), at: stamp(d.water?.[date]?.at) } } }));
+
+export const addExpense = (amount: number, label: string, date: string) =>
+  update((d) => ({ ...d, money: { ...d.money, [newId()]: { amount, label, date, at: stamp() } } }));
+
+export const removeExpense = (id: string) =>
+  update((d) => ({ ...d, money: { ...d.money, [id]: { ...d.money![id], gone: true, at: stamp(d.money![id].at) } } }));
+
+export const setBudget = (amount: number) => update((d) => ({ ...d, budget: { amount, at: stamp(d.budget?.at) } }));

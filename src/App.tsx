@@ -14,6 +14,7 @@ import { Focus } from './pages/Focus';
 import { useFocusWatcher } from './lib/focus';
 import { Scan } from './pages/Scan';
 import { Products } from './pages/Products';
+import { Money } from './pages/Money';
 import { HabitForm, newHabit } from './components/HabitForm';
 import { toKey } from './lib/date';
 import { useData, useSaveFailed, useTheme } from './lib/store';
@@ -107,6 +108,7 @@ export function App() {
             : page === 'progres' ? <Progress data={data} today={today} />
             : page === 'scan' ? <Scan />
             : page === 'produk' ? <Products />
+            : page === 'uang' ? <Money data={data} today={today} />
             : page === 'reward' ? <Rewards data={data} today={today} />
             : page === 'peringkat' ? <Leaderboard />
             : page === 'bagikan' ? <ShareCard data={data} today={today} />

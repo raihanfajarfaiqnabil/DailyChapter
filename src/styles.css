@@ -567,3 +567,25 @@ dialog.sheet::backdrop { background: rgb(20 12 30 / .5); }
 .update-actions { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
 .update-actions .primary { flex: 1; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .coin, .moment, .moment-medal, .claim-banner, .mission, .board li { animation: none; } }
+
+/* Tugas, air minum, pengeluaran */
+.card { background: var(--leaf); border-radius: 22px; box-shadow: var(--lift); padding: 16px; margin-top: 12px; text-align: left; }
+.card h2, .today aside .card h2 { margin: 0 0 8px; }
+.round { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+.drop { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); }
+.tasks li, .expenses li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.tasks li { animation: rise .3s both; }
+.tasks li span, .expenses li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tasks li small, .expenses li small { display: block; }
+.tasks li.done span { text-decoration: line-through; color: var(--muted); }
+.tick { flex: none; width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--pine); display: grid; place-items: center; }
+.tick[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
+.tasks form { display: flex; gap: 8px; margin-top: 8px; }
+.glasses { display: flex; justify-content: space-between; margin: 12px 0; color: var(--line); }
+.glasses svg { transition: color .3s ease, transform .3s ease; }
+.glasses svg.full { color: #2f8fd6; transform: translateY(-3px); }
+.water-buttons { display: flex; gap: 10px; }
+.water-buttons .primary { flex: 1; }
+.money-total strong { display: block; font-size: 2.1rem; letter-spacing: -.02em; }
+.bar.over i { background: var(--danger); }
+.money-form, .budget-form { display: grid; gap: 8px; }

@@ -28,6 +28,9 @@ export const fingerprint = (d: Data) =>
     claims: d.claims ?? {},
     buys: d.buys ?? {},
     rewards: d.rewards ?? {},
+    tasks: d.tasks ?? {},
+    water: d.water ?? {},
+    money: d.money ?? {},
   });
 
 /**
@@ -64,6 +67,8 @@ export const mergeData = (local: Data, remote: Data): Data => {
   };
   const title = [local.title, remote.title].filter((t) => t && t.at >= resetAt).sort((a, b) => b!.at - a!.at || (a!.id < b!.id ? -1 : 1))[0];
 
+  const budget = [local.budget, remote.budget].filter((b) => b && b.at >= resetAt).sort((a, b) => b!.at - a!.at || b!.amount - a!.amount)[0];
+
   const localReset = local.resetAt ?? 0;
   const remoteReset = remote.resetAt ?? 0;
   const createdAt =
@@ -88,5 +93,9 @@ export const mergeData = (local: Data, remote: Data): Data => {
     buys: union(local.buys, remote.buys),
     rewards: union(local.rewards, remote.rewards),
     title,
+    tasks: union(local.tasks, remote.tasks),
+    water: union(local.water, remote.water),
+    money: union(local.money, remote.money),
+    budget,
   };
 };

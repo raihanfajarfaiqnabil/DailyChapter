@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { BellRing, CalendarClock, Camera, Coins, Flame, Gift, ListChecks, Share2, Trophy, ScanText, Timer } from 'lucide-react';
+import { BellRing, CalendarClock, Wallet, Camera, Coins, Flame, Gift, ListChecks, Share2, Trophy, ScanText, Timer } from 'lucide-react';
 import { HabitTile } from '../components/HabitTile';
 import { CountUp } from '../components/CountUp';
 import { balance, missions } from '../lib/rewards';
 import { Journal } from '../components/Journal';
+import { Tasks } from '../components/Tasks';
+import { Water } from '../components/Water';
 import { OpenBook } from '../components/OpenBook';
 import { TemplateList } from '../components/TemplateList';
 import { addDays, format, greeting } from '../lib/date';
@@ -67,6 +69,9 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
           <a className="scan-link" href="#/produk"><Camera size={20} /><span><strong>Scan foto produk</strong><small>Foto skincare, jadi urutan pagi dan malam</small></span></a>
           <TemplateList onPick={onNew} />
           <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
+          <a className="scan-link" href="#/uang"><Wallet size={20} /><span><strong>Catat pengeluaran</strong><small>Pantau belanja bulan ini</small></span></a>
+          <Water data={data} date={today} />
+          <Tasks data={data} date={today} today={today} />
         </div>
       ) : (
         <div className="columns">
@@ -87,6 +92,7 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               <a href="#/kebiasaan"><ListChecks size={20} /> Kebiasaan</a>
               <a href="#/jadwal"><CalendarClock size={20} /> Jadwal</a>
               <a href="#/fokus"><Timer size={20} /> Timer fokus</a>
+              <a href="#/uang"><Wallet size={20} /> Pengeluaran</a>
               <a href="#/produk"><Camera size={20} /> Scan produk</a>
               <a href="#/peringkat"><Trophy size={20} /> Peringkat</a>
               <a href="#/bagikan"><Share2 size={20} /> Bagikan</a>
@@ -103,6 +109,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
           </section>
 
           <aside>
+            <Tasks data={data} date={date} today={today} />
+            <Water data={data} date={date} />
             <Journal key={date} data={data} date={date} />
             <section className="level">
               <span className="medal" aria-hidden="true">{lv.level}</span>
