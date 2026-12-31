@@ -737,3 +737,11 @@ main {
 .usage-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: .9rem; }
 .usage-list li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .usage-list .bar { grid-column: 1 / -1; display: block; margin: 0; }
+
+/* Ayat dan doa */
+.doa article { padding: 14px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.doa article:first-of-type { border-top: 0; padding-top: 0; }
+.doa article:last-child { padding-bottom: 0; }
+.doa h3 { font-size: .95rem; }
+.doa small { color: var(--muted); }
+.doa .arab { font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-size: 1.6rem; line-height: 2.2; text-align: right; }

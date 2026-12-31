@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Doa } from '../components/Doa';
 import { cleanDays, loadPmo, MILESTONES, savePmo, slip, type Pmo as State } from '../lib/pmo';
 
-const URGE = ['Taruh HP, keluar dari kamar atau kamar mandi.', 'Ambil wudhu atau basuh muka.', 'Jalan kaki atau push-up beberapa kali.', 'Istighfar pelan-pelan, atur napas.', 'Hubungi teman atau duduk bersama keluarga.'];
+const URGE = ['Baca istighfar: Astaghfirullah.', 'Baca QS. Ar-Ra’d ayat 28 di bawah.', 'Ambil wudhu.', 'Jauhkan HP dari jangkauan.', 'Berjalan atau bergerak 10 sampai 15 menit.'];
 
 export function Pmo({ today }: { today: string }) {
   const [state, setState] = useState<State | null>(loadPmo);
@@ -51,13 +52,15 @@ export function Pmo({ today }: { today: string }) {
         ) : <button className="primary" onClick={() => setLeft(600)}>Tahan 10 menit</button>}
       </section>
 
+      <Doa />
+
       <section className="card">
         <h2>Alasanku berhenti</h2>
         <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Tulis untuk dibaca saat berat" onChange={(e) => save({ ...state, reason: e.target.value })} />
       </section>
 
       <button className="secondary" onClick={() => confirm('Catat terpeleset dan mulai hitung lagi dari hari ini?') && save(slip(state, today))}>Aku terpeleset</button>
-      <p className="muted">Terpeleset bukan akhir: rekor terbaikmu tetap tersimpan. Kalau terasa sangat sulit dikendalikan atau mengganggu hidupmu, psikolog atau konselor bisa membantu.</p>
+      <p className="muted">Satu kali gagal bukan alasan menyerah: kembali bertobat dan lanjutkan. Rekor terbaikmu tetap tersimpan. Kalau terasa sangat sulit dikendalikan atau mengganggu hidupmu, psikolog atau konselor bisa membantu.</p>
     </div>
   );
 }
