@@ -812,3 +812,20 @@ dialog.sheet .icon-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 
 .rakaat-total { margin: 10px 0 0; font-size: 13px; text-align: center; }
 .alarm .secondary { background: rgb(255 255 255 / .2); color: #fff; }
 .account > .google-btn { margin-top: 14px; }
+
+/* Bacaan istighfar, selawat, zikir */
+.arab { font-size: 26px; line-height: 2; text-align: right; margin: 10px 0; font-family: 'Noto Naskh Arabic', 'Amiri', serif; }
+.latin { font-style: italic; margin: 0 0 6px; }
+.bacaan details { border-top: 1px solid rgb(127 127 127 / .2); }
+.bacaan summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 700; }
+.bacaan details[open] > :not(summary) { animation: pop-in .25s ease both; }
+.bacaan dl { margin: 0; } .bacaan dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid rgb(127 127 127 / .2); }
+.bacaan dt { font-weight: 700; } .bacaan dd { margin: 0; }
+.guided { text-align: center; }
+.guided-text { animation: pop-in .3s ease both; }
+.guided-tap { width: 132px; height: 132px; border-radius: 50%; border: 0; margin: 14px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #c6500a; color: #fff; font: inherit; cursor: pointer; }
+.guided-tap:active { transform: scale(.94); }
+.guided-tap strong { font-size: 40px; animation: pop-in .2s ease both; }
+.guided .link { display: block; margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { .bacaan details > *, .guided-text, .guided-tap strong { animation: none !important; } }
+.guided-tap small { color: #fff; }

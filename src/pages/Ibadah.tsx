@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Trophy } from 'lucide-react';
+import { BacaanList } from '../components/Bacaan';
 import { Prayers } from '../components/Prayers';
 import { addDays, format } from '../lib/date';
 import { COUNTERS, EXTRAS, fullDays, ibadahPoints } from '../lib/ibadah';
@@ -62,6 +63,8 @@ export function Ibadah({ data, today }: { data: Data; today: string }) {
           ))}
         </ul>
       </section>
+
+      <BacaanList />
 
       <div className="shortcuts"><a href="#/peringkat"><Trophy size={20} /> Peringkat</a></div>
     </div>
