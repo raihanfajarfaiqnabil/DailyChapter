@@ -40,7 +40,7 @@ export function Jar({ data, today }: { data: Data; today: string }) {
         moveJar(0, -v, `Dipakai ${rupiah(v)}`);
         addExpense(v, 'Dari celengan hadiah', today);
         setUse('');
-        toast('Tercatat di Pengeluaran. Nikmati!');
+        toast('Tercatat di Keuangan. Nikmati!');
       }}>
         <input value={use} onChange={(e) => setUse(e.target.value)} placeholder="Pakai celengan, mis. 10rb" aria-label="Pakai dari celengan" />
         <button className="secondary" disabled={!jar}>Pakai</button>

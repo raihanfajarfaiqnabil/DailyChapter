@@ -183,8 +183,8 @@ export const changeTask = (id: string, change: Partial<Task>) =>
 export const setWater = (date: string, n: number) =>
   update((d) => ({ ...d, water: { ...d.water, [date]: { n: Math.max(0, Math.min(30, n)), at: stamp(d.water?.[date]?.at) } } }));
 
-export const addExpense = (amount: number, label: string, date: string) =>
-  update((d) => ({ ...d, money: { ...d.money, [newId()]: { amount, label, date, at: stamp() } } }));
+export const addExpense = (amount: number, label: string, date: string, extra: { type?: 'in'; cat?: string } = {}) =>
+  update((d) => ({ ...d, money: { ...d.money, [newId()]: { amount, label, date, at: stamp(), ...extra } } }));
 
 export const removeExpense = (id: string) =>
   update((d) => ({ ...d, money: { ...d.money, [id]: { ...d.money![id], gone: true, at: stamp(d.money![id].at) } } }));

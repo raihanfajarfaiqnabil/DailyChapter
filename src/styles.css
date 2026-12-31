@@ -658,3 +658,22 @@ main {
 .empty > .primary { margin-top: 16px; }
 .page.narrow > .buttons { display: grid; gap: 8px; }
 .page.narrow > .buttons > * { width: 100%; }
+
+/* Keuangan */
+.month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.month-nav button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+.month-nav button:disabled { opacity: .35; }
+.flows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+.flows div { padding: 12px; border-radius: 16px; min-width: 0; overflow-wrap: anywhere; }
+.flows small, .flows b { display: block; }
+.flows .in { background: #d9f2c4; color: #25500f; } .flows .out { background: #ffe1c7; color: #7a3405; }
+.money-form .segmented { margin: 0; }
+.money-form input[type='date'] { width: 100%; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--soft); font-size: .84rem; font-weight: 600; }
+.chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.cats > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin-top: 10px; }
+.cats .bar { grid-column: 1 / -1; display: block; }
+.expenses b.plus { color: #2f7d18; }
+:root[data-theme='dark'] .expenses b.plus { color: #a5e07f; }
+.budget-form .secondary { width: 100%; }

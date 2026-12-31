@@ -22,8 +22,26 @@ export const parseAmount = (text: string): number | null => {
 
 export const rupiah = (n: number) => `Rp${new Intl.NumberFormat('id-ID').format(n)}`;
 
-/** Pengeluaran pada bulan dari `today`, terbaru di atas. */
-export const monthExpenses = (data: Data, today: string): [string, Expense][] =>
+export const CATEGORIES = {
+  out: ['Makan', 'Transport', 'Belanja', 'Tagihan', 'Kesehatan', 'Hiburan', 'Sedekah', 'Lainnya'],
+  in: ['Gaji', 'Uang saku', 'Usaha', 'Bonus', 'Hadiah', 'Lainnya'],
+};
+
+/** Catatan uang pada bulan dari `today`, terbaru di atas. */
+export const monthEntries = (data: Data, today: string): [string, Expense][] =>
   Object.entries(data.money ?? {})
     .filter(([, e]) => !e.gone && e.date.slice(0, 7) === today.slice(0, 7))
     .sort(([, a], [, b]) => (b.date === a.date ? b.at - a.at : b.date < a.date ? -1 : 1));
+
+export const totals = (list: Expense[]) => {
+  const sum = { in: 0, out: 0 };
+  for (const e of list) if (!e.gone) sum[e.type ?? 'out'] += e.amount;
+  return sum;
+};
+
+/** Jumlah per kategori, terbesar di atas. */
+export const byCategory = (list: Expense[], type: 'in' | 'out'): [string, number][] => {
+  const sum: Record<string, number> = {};
+  for (const e of list) if (!e.gone && (e.type ?? 'out') === type) sum[e.cat ?? 'Lainnya'] = (sum[e.cat ?? 'Lainnya'] ?? 0) + e.amount;
+  return Object.entries(sum).sort(([, a], [, b]) => b - a);
+};

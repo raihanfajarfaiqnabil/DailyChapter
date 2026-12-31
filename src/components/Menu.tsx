@@ -2,7 +2,7 @@ import { CalendarClock, Camera, ListChecks, MoonStar, Share2, ShieldCheck, Timer
 
 const ITEMS = [
   ['ibadah', 'Ibadah', MoonStar], ['pmo', 'Stop PMO', ShieldCheck], ['kebiasaan', 'Kebiasaan', ListChecks],
-  ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Pengeluaran', Wallet],
+  ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet],
   ['produk', 'Scan produk', Camera], ['peringkat', 'Peringkat', Trophy], ['bagikan', 'Bagikan', Share2],
 ] as const;
 

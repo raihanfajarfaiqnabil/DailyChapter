@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthExpenses, parseAmount, tasksFor } from './daily';
+import { byCategory, monthEntries, parseAmount, tasksFor, totals } from './daily';
 import { mergeData } from './merge';
 import type { Data } from './types';
 
@@ -23,7 +23,7 @@ describe('tugas, air, dan pengeluaran', () => {
   });
   it('hanya menghitung bulan berjalan', () => {
     const d = data({ money: { a: { amount: 1, label: '', date: '2026-12-01', at: 1 }, b: { amount: 2, label: '', date: '2027-01-01', at: 2 } } });
-    expect(monthExpenses(d, '2027-01-05').map(([id]) => id)).toEqual(['b']);
+    expect(monthEntries(d, '2027-01-05').map(([id]) => id)).toEqual(['b']);
   });
   it('menggabungkan dua perangkat; penghapusan dan pengosongan tetap berlaku', () => {
     const a = data({ tasks: { t: { text: 'x', date: '2026-12-31', done: false, at: 5 } }, water: { '2026-12-31': { n: 2, at: 1 } }, budget: { amount: 10, at: 1 } });
@@ -34,5 +34,15 @@ describe('tugas, air, dan pengeluaran', () => {
     expect(m.budget!.amount).toBe(10);
     const wiped = mergeData(a, data({ resetAt: 100 }));
     expect([wiped.tasks, wiped.water, wiped.budget]).toEqual([{}, {}, undefined]);
+  });
+  it('memisahkan pemasukan dari pengeluaran', () => {
+    const list = [
+      { amount: 100, label: '', date: '2026-12-01', at: 1, type: 'in' as const, cat: 'Gaji' },
+      { amount: 30, label: '', date: '2026-12-01', at: 2, cat: 'Makan' },
+      { amount: 5, label: '', date: '2026-12-01', at: 3 },
+      { amount: 9, label: '', date: '2026-12-01', at: 4, gone: true },
+    ];
+    expect(totals(list)).toEqual({ in: 100, out: 35 });
+    expect(byCategory(list, 'out')).toEqual([['Makan', 30], ['Lainnya', 5]]);
   });
 });

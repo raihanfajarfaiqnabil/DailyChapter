@@ -68,6 +68,9 @@ export interface Expense {
   date: string;
   at: number;
   gone?: boolean;
+  /** 'in' = pemasukan; kosong = pengeluaran. */
+  type?: 'in';
+  cat?: string;
 }
 
 export interface Data {
