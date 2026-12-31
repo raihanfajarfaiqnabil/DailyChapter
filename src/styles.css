@@ -731,3 +731,9 @@ main {
 .sleep-week .bar { display: block; margin: 0; }
 .sleep-week b { text-align: right; }
 .times ~ .secondary { width: 100%; box-shadow: none; border: 1px solid var(--line); }
+
+/* Waktu layar */
+.usage-list { list-style: none; display: grid; gap: 10px; margin: 12px 0; }
+.usage-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: .9rem; }
+.usage-list li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-list .bar { grid-column: 1 / -1; display: block; margin: 0; }

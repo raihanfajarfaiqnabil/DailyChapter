@@ -8,16 +8,21 @@ export interface BlockConfig {
   from: string;
   to: string;
   lockUntil: number;
+  limitMinutes: number;
+  limitVideos: number;
 }
 export interface App { id: string; name: string }
 
-export const EMPTY: BlockConfig = { on: false, adult: false, apps: [], sites: [], from: '', to: '', lockUntil: 0 };
+export const EMPTY: BlockConfig = { on: false, adult: false, apps: [], sites: [], from: '', to: '', lockUntil: 0, limitMinutes: 0, limitVideos: 0 };
+export interface UsageToday { granted: boolean; total: number; videos: number; apps: { id: string; name: string; ms: number }[] }
 
 export const Blocker = registerPlugin<{
   status(): Promise<{ granted: boolean; config: string }>;
   save(o: { config: string }): Promise<void>;
   openSettings(): Promise<void>;
   openAppInfo(): Promise<void>;
+  usage(): Promise<UsageToday>;
+  openUsageSettings(): Promise<void>;
   listApps(): Promise<{ apps: App[] }>;
 }>('Blocker');
 

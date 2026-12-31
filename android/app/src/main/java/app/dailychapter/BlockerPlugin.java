@@ -13,6 +13,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 @CapacitorPlugin(name = "Blocker")
@@ -48,6 +49,41 @@ public class BlockerPlugin extends Plugin {
     public void openAppInfo(PluginCall call) {
         getContext().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.fromParts("package", getContext().getPackageName(), null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void usage(PluginCall call) {
+        JSObject out = new JSObject();
+        boolean granted = Usage.granted(getContext());
+        JSArray apps = new JSArray();
+        long total = 0;
+        if (granted) {
+            PackageManager pm = getContext().getPackageManager();
+            Map<String, Long> today = Usage.today(getContext());
+            total = Usage.sum(today);
+            for (Map.Entry<String, Long> e : today.entrySet()) {
+                JSObject app = new JSObject();
+                try {
+                    app.put("name", pm.getApplicationLabel(pm.getApplicationInfo(e.getKey(), 0)).toString());
+                } catch (PackageManager.NameNotFoundException x) {
+                    continue;
+                }
+                app.put("id", e.getKey());
+                app.put("ms", e.getValue().longValue());
+                apps.put(app);
+            }
+        }
+        out.put("granted", granted);
+        out.put("total", total);
+        out.put("apps", apps);
+        out.put("videos", Usage.videos(getContext()));
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void openUsageSettings(PluginCall call) {
+        getContext().startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         call.resolve();
     }
 

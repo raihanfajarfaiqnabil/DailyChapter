@@ -17,6 +17,7 @@ final class BlockConfig {
     boolean on, adult;
     int from = -1, to = -1;
     long lockUntil;
+    int limitMinutes, limitVideos;
 
     static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences("blocker", Context.MODE_PRIVATE);
@@ -31,6 +32,8 @@ final class BlockConfig {
             c.from = minutes(o.optString("from"));
             c.to = minutes(o.optString("to"));
             c.lockUntil = o.optLong("lockUntil");
+            c.limitMinutes = o.optInt("limitMinutes");
+            c.limitVideos = o.optInt("limitVideos");
             JSONArray apps = o.optJSONArray("apps");
             for (int i = 0; apps != null && i < apps.length(); i++) c.apps.add(apps.optString(i));
             JSONArray sites = o.optJSONArray("sites");

@@ -2,6 +2,7 @@ package app.dailychapter;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -25,6 +26,9 @@ public class BlockerService extends AccessibilityService {
     private String raw = "";
     private BlockConfig config = new BlockConfig();
     private long lastBlock;
+    private long lastVideo, checkedAt;
+    private int lastIndex = -1;
+    private boolean overTime;
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -38,14 +42,19 @@ public class BlockerService extends AccessibilityService {
             raw = saved;
             config = BlockConfig.parse(saved);
         }
-        if (!config.active()) return;
+        if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            if (countVideo(pkg, event) && config.limitVideos > 0 && Usage.videos(this) > config.limitVideos) block(pkg, null, true);
+            return;
+        }
+        boolean over = overTimeLimit();
+        if (!over && !config.active()) return;
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
         // Abaikan jendela kecil dari aplikasi lain yang tidak sedang di depan.
         if (root != null && root.getPackageName() != null && !pkg.equals(root.getPackageName().toString())) return;
 
-        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && config.apps.contains(pkg)) {
-            block(pkg, null);
+        if (config.apps.contains(pkg) && (over || event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) {
+            block(pkg, null, over);
             return;
         }
 
@@ -57,10 +66,43 @@ public class BlockerService extends AccessibilityService {
         // Jangan bereaksi saat pengguna masih mengetik.
         if (node.isFocused() || node.getText() == null) return;
         String host = BlockRules.host(node.getText().toString());
-        if (host != null && config.blocksSite(host)) block(pkg, host);
+        if (host != null && config.blocksSite(host)) block(pkg, host, over);
     }
 
-    private void block(String pkg, String site) {
+    /** Dihitung ulang paling sering tiap 30 detik agar ringan. */
+    private boolean overTimeLimit() {
+        if (config.limitMinutes <= 0) return false;
+        long now = SystemClock.elapsedRealtime();
+        if (checkedAt == 0 || now - checkedAt > 30_000) {
+            checkedAt = now;
+            overTime = Usage.granted(this) && Usage.sum(Usage.today(this)) >= config.limitMinutes * 60_000L;
+        }
+        return overTime;
+    }
+
+    /** Satu geseran video pendek. Perkiraan: susunan tiap aplikasi bisa berubah saat diperbarui. */
+    private boolean countVideo(String pkg, AccessibilityEvent event) {
+        boolean tiktok = pkg.equals("com.zhiliaoapp.musically") || pkg.equals("com.ss.android.ugc.trill");
+        String marker = pkg.equals("com.instagram.android") ? "clips_viewer" : pkg.equals("com.google.android.youtube") ? "reel_" : null;
+        if (tiktok) {
+            CharSequence type = event.getClassName();
+            if (type == null || !type.toString().contains("ViewPager")) return false;
+        } else {
+            if (marker == null) return false;
+            AccessibilityNodeInfo source = event.getSource();
+            if (source == null || source.getViewIdResourceName() == null || !source.getViewIdResourceName().contains(marker)) return false;
+        }
+        long now = SystemClock.elapsedRealtime();
+        int index = event.getFromIndex();
+        if (now - lastVideo < 700 || (index >= 0 && index == lastIndex)) return false;
+        lastVideo = now;
+        lastIndex = index;
+        SharedPreferences prefs = BlockConfig.prefs(this);
+        prefs.edit().putInt(Usage.videoKey(), Usage.videos(this) + 1).apply();
+        return true;
+    }
+
+    private void block(String pkg, String site, boolean limit) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastBlock < 1200) return;
         lastBlock = now;
@@ -68,7 +110,8 @@ public class BlockerService extends AccessibilityService {
         startActivity(new Intent(this, BlockedActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .putExtra("pkg", pkg)
-            .putExtra("site", site));
+            .putExtra("site", site)
+            .putExtra("limit", limit));
     }
 
     @Override

@@ -1,7 +1,7 @@
 import { Ban, BedDouble, CalendarClock, Camera, CigaretteOff, Share2, ListChecks, MoonStar, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
 
 const ITEMS = [
-  ['blokir', 'Blokir', Ban], ['tidur', 'Jam tidur', BedDouble], ['ibadah', 'Ibadah', MoonStar], ['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['kebiasaan', 'Kebiasaan', ListChecks],
+  ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['ibadah', 'Ibadah', MoonStar], ['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['kebiasaan', 'Kebiasaan', ListChecks],
   ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet],
   ['produk', 'Scan produk', Camera], ['peringkat', 'Peringkat', Trophy],
   ['bagikan', 'Bagikan', Share2],

@@ -5,5 +5,5 @@
     <string name="package_name">app.dailychapter</string>
     <string name="custom_url_scheme">app.dailychapter</string>
     <string name="blocker_label">DailyChapter Blokir</string>
-    <string name="blocker_description">Menutup aplikasi dan situs yang kamu pilih sendiri. Layanan ini melihat nama aplikasi yang dibuka dan alamat situs di browser. Tidak ada yang disimpan atau dikirim.</string>
+    <string name="blocker_description">Menutup aplikasi dan situs yang kamu pilih sendiri. Layanan ini melihat nama aplikasi yang dibuka dan alamat situs di browser, serta menghitung geseran video pendek. Hanya jumlah video yang disimpan di HP; tidak ada yang dikirim.</string>
 </resources>

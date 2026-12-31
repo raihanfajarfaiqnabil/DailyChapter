@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Lock, X } from 'lucide-react';
 import { toast } from '../components/Toaster';
-import { Blocker, EMPTY, readConfig, toDomain, type App, type BlockConfig } from '../lib/block';
+import { Blocker, EMPTY, readConfig, toDomain, type App, type BlockConfig, type UsageToday } from '../lib/block';
+import { duration } from '../lib/sleep';
 import { isNative } from '../lib/native';
 import { DOWNLOAD_PAGE } from '../lib/update';
 
@@ -14,12 +15,14 @@ export function Block() {
   const [find, setFind] = useState('');
   const [site, setSite] = useState('');
   const [failed, setFailed] = useState(false);
+  const [usage, setUsage] = useState<UsageToday | null>(null);
 
   const load = useCallback(async () => {
     try {
       const s = await Blocker.status();
       setGranted(s.granted);
       setConfig(readConfig(s.config));
+      setUsage(await Blocker.usage().catch(() => null));
       setApps((await Blocker.listApps()).apps.sort((a, b) => a.name.localeCompare(b.name)));
     } catch {
       setFailed(true);
@@ -33,7 +36,7 @@ export function Block() {
     return () => document.removeEventListener('visibilitychange', back);
   }, [load]);
 
-  const header = <header className="page-head"><h1>Blokir</h1></header>;
+  const header = <header className="page-head"><h1>Layar & blokir</h1></header>;
   if (!isNative || failed) return (
     <div className="page narrow">
       {header}
@@ -86,6 +89,38 @@ export function Block() {
           <p className="muted">Di Info aplikasi, ketuk titik tiga di pojok atas lalu Izinkan setelan terbatas.</p>
         </section>
       )}
+
+      <section className="card">
+        <h2>Hari ini</h2>
+        <div className="flows">
+          <div className="in"><small>Waktu layar</small><b>{usage?.granted ? duration(usage.total) : '-'}</b></div>
+          <div className="out"><small>Video di-scroll</small><b>{usage ? usage.videos.toLocaleString('id-ID') : '-'}</b></div>
+        </div>
+        {usage && !usage.granted && <button className="secondary" onClick={() => void Blocker.openUsageSettings()}>Izinkan Akses penggunaan</button>}
+        {!!usage?.apps.length && (
+          <ul className="usage-list">
+            {[...usage.apps].sort((a, b) => b.ms - a.ms).slice(0, 5).map((a) => (
+              <li key={a.id}><span>{a.name}</span><b>{duration(a.ms)}</b><span className="bar"><i style={{ width: `${(a.ms / Math.max(...usage.apps.map((x) => x.ms))) * 100}%` }} /></span></li>
+            ))}
+          </ul>
+        )}
+        <p className="muted">Video dihitung di TikTok, Reels, dan Shorts sejak izin blokir menyala. Angkanya perkiraan.</p>
+      </section>
+
+      <section className="card">
+        <h2>Blokir otomatis</h2>
+        <label>Batas waktu layar per hari
+          <select value={config.limitMinutes} disabled={locked} onChange={(e) => save({ limitMinutes: Number(e.target.value) })}>
+            {[0, 60, 120, 180, 240, 300, 360].map((m) => <option key={m} value={m}>{m ? `${m / 60} jam` : 'Tanpa batas'}</option>)}
+          </select>
+        </label>
+        <label>Batas video pendek per hari
+          <select value={config.limitVideos} disabled={locked} onChange={(e) => save({ limitVideos: Number(e.target.value) })}>
+            {[0, 20, 50, 100, 200].map((n) => <option key={n} value={n}>{n ? `${n} video` : 'Tanpa batas'}</option>)}
+          </select>
+        </label>
+        <p className="muted">Batas waktu habis: aplikasi dan situs pilihanmu diblokir sampai besok. Batas video habis: geser video berikutnya langsung ditutup.</p>
+      </section>
 
       <section className="card">
         <label className="switch"><input type="checkbox" checked={config.on || locked} disabled={locked} onChange={(e) => save({ on: e.target.checked })} /> Blokir aktif</label>
