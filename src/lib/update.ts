@@ -63,3 +63,24 @@ export const watchUpdates = (found: (u: Update) => void) => {
     document.removeEventListener('visibilitychange', onVisible);
   };
 };
+
+/** Cek pembaruan atas permintaan pengguna. Mengembalikan pesan untuk ditampilkan. */
+export const checkNow = async (): Promise<string> => {
+  try {
+    if (isNative) {
+      const res = await fetch(RELEASE);
+      if (!res.ok) throw new Error();
+      const latest = Number(/build=(\d+)/.exec((await res.json()).body ?? '')?.[1] ?? 0);
+      if (!latest || !BUILD) return 'Versi aplikasi belum bisa dibandingkan.';
+      if (latest <= BUILD) return 'Sudah versi terbaru.';
+      window.open(DOWNLOAD_PAGE, '_blank');
+      return 'Ada versi baru. Halaman unduh dibuka.';
+    }
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (!reg) return 'Muat ulang halaman untuk versi terbaru.';
+    await reg.update();
+    return reg.installing || reg.waiting ? 'Ada versi baru, sedang disiapkan.' : 'Sudah versi terbaru.';
+  } catch {
+    return 'Belum bisa dicek. Periksa koneksi.';
+  }
+};
