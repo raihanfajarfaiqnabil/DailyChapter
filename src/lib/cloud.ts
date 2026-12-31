@@ -130,6 +130,8 @@ export interface Score {
   name: string;
   title: string;
   points: number;
+  month?: string;
+  monthPoints?: number;
   week: string;
   weekPoints: number;
 }

@@ -589,3 +589,31 @@ dialog.sheet::backdrop { background: rgb(20 12 30 / .5); }
 .money-total strong { display: block; font-size: 2.1rem; letter-spacing: -.02em; }
 .bar.over i { background: var(--danger); }
 .money-form, .budget-form { display: grid; gap: 8px; }
+
+/* Ibadah, Stop PMO, celengan */
+.pmo-count + .card ~ .secondary { margin-top: 12px; }
+.prayers h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.prayers h2 a { color: inherit; text-decoration: none; }
+.prayers > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.prayers button { display: grid; justify-items: center; gap: 6px; font-size: .75rem; font-weight: 600; }
+.prayers button span { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--pine); display: grid; place-items: center; transition: background-color .25s ease; }
+.prayers button[aria-pressed='true'] span { background: var(--pine); color: var(--on-pine); }
+.ibadah-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+.ibadah-week button { display: grid; justify-items: center; padding: 8px 0; border-radius: 14px; background: var(--leaf); border: 2px solid transparent; font-weight: 650; }
+.ibadah-week button.full { background: var(--brass); color: #2c1a00; }
+.ibadah-week button[aria-pressed='true'] { border-color: var(--pine); }
+.ibadah-week small { color: inherit; font-weight: 400; }
+.counter { text-align: center; }
+.counter .tap { width: 140px; height: 140px; margin: 14px auto 6px; border-radius: 50%; background: var(--pine); color: var(--on-pine); display: grid; place-content: center; box-shadow: var(--lift-lg); touch-action: manipulation; }
+.counter .tap strong { font-size: 2.6rem; line-height: 1; }
+.counter .tap small { color: inherit; }
+.counter .water-buttons { justify-content: center; }
+.pmo-count { text-align: center; }
+.pmo-count strong { display: block; font-size: 4.5rem; line-height: 1; }
+.pmo-count ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.pmo-count li { min-width: 40px; padding: 6px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: .8rem; }
+.pmo-count li.on { background: var(--brass); color: #2c1a00; font-weight: 700; }
+.urge-clock { font-size: 2.4rem; font-weight: 750; }
+.urge { list-style: decimal; padding-left: 20px; margin: 8px 0 12px; }
+.jar-buttons { display: flex; gap: 8px; }
+.jar-buttons button { flex: 1; padding: 0 8px; }

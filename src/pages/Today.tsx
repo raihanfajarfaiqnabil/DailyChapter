@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { BellRing, CalendarClock, Wallet, Camera, Coins, Flame, Gift, ListChecks, Share2, Trophy, ScanText, Timer } from 'lucide-react';
+import { BellRing, CalendarClock, Wallet, MoonStar, ShieldCheck, Camera, Coins, Flame, Gift, ListChecks, Share2, Trophy, ScanText, Timer } from 'lucide-react';
 import { HabitTile } from '../components/HabitTile';
 import { CountUp } from '../components/CountUp';
 import { balance, missions } from '../lib/rewards';
 import { Journal } from '../components/Journal';
 import { Tasks } from '../components/Tasks';
 import { Water } from '../components/Water';
+import { Prayers } from '../components/Prayers';
 import { OpenBook } from '../components/OpenBook';
 import { TemplateList } from '../components/TemplateList';
 import { addDays, format, greeting } from '../lib/date';
@@ -70,12 +71,15 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
           <TemplateList onPick={onNew} />
           <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
           <a className="scan-link" href="#/uang"><Wallet size={20} /><span><strong>Catat pengeluaran</strong><small>Pantau belanja bulan ini</small></span></a>
+          <a className="scan-link" href="#/pmo"><ShieldCheck size={20} /><span><strong>Stop PMO</strong><small>Hitung hari bersih, privat di perangkat ini</small></span></a>
+          <Prayers data={data} date={today} />
           <Water data={data} date={today} />
           <Tasks data={data} date={today} today={today} />
         </div>
       ) : (
         <div className="columns">
           <section aria-label="Kebiasaan hari ini">
+            <Prayers data={data} date={date} />
             <div className="day-line">
               <h2>{date === today ? 'Hari ini' : format(date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
               <p aria-live="polite">
@@ -93,6 +97,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
               <a href="#/jadwal"><CalendarClock size={20} /> Jadwal</a>
               <a href="#/fokus"><Timer size={20} /> Timer fokus</a>
               <a href="#/uang"><Wallet size={20} /> Pengeluaran</a>
+              <a href="#/ibadah"><MoonStar size={20} /> Ibadah</a>
+              <a href="#/pmo"><ShieldCheck size={20} /> Stop PMO</a>
               <a href="#/produk"><Camera size={20} /> Scan produk</a>
               <a href="#/peringkat"><Trophy size={20} /> Peringkat</a>
               <a href="#/bagikan"><Share2 size={20} /> Bagikan</a>

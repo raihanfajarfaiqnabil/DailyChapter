@@ -1,6 +1,7 @@
+import { clearPmo } from './pmo';
 import { useSyncExternalStore } from 'react';
 import { toKey, weekStart } from './date';
-import { activeTitle, earnedPoints, weekPoints } from './rewards';
+import { activeTitle, earnedPoints, weekPoints, monthPoints } from './rewards';
 import { empty, getData, parseData, restore, setName, subscribe, update } from './store';
 import { startSync, type SyncStatus } from './sync';
 
@@ -59,6 +60,7 @@ export const loadCloud = () =>
             // Jangan pernah mencampur data dua akun.
             if (!confirm('Perangkat ini berisi data akun lain. Ganti dengan data akun yang baru masuk?')) return void c.logout();
             update((d) => ({ ...empty(), theme: d.theme }));
+            clearPmo();
             localStorage.removeItem(PUSH);
             patch({ token: null });
           }
@@ -137,6 +139,7 @@ export const deleteAccount = async () => {
     localStorage.removeItem(PUSH);
     localStorage.removeItem('dailychapter:board');
     update((d) => ({ ...empty(), theme: d.theme }));
+            clearPmo();
     patch({ token: null });
   }
   return ok;
@@ -193,6 +196,7 @@ export const publishScore = async () => {
   await cloud.publishScore(session.user.uid, {
     name: (data.name || 'Tanpa nama').slice(0, 30), title: activeTitle(data, today),
     points: earnedPoints(data), week: weekStart(today), weekPoints: weekPoints(data, today),
+    month: today.slice(0, 7), monthPoints: monthPoints(data, today),
   });
 };
 

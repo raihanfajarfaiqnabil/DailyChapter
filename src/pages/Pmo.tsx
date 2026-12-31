@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import { cleanDays, loadPmo, MILESTONES, savePmo, slip, type Pmo as State } from '../lib/pmo';
+
+const URGE = ['Taruh HP, keluar dari kamar atau kamar mandi.', 'Ambil wudhu atau basuh muka.', 'Jalan kaki atau push-up beberapa kali.', 'Istighfar pelan-pelan, atur napas.', 'Hubungi teman atau duduk bersama keluarga.'];
+
+export function Pmo({ today }: { today: string }) {
+  const [state, setState] = useState<State | null>(loadPmo);
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (!left) return;
+    const id = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+  const save = (s: State) => {
+    savePmo(s);
+    setState(s);
+  };
+
+  if (!state) return (
+    <div className="page narrow">
+      <header className="page-head"><h1>Stop PMO</h1></header>
+      <section className="card">
+        <p>Hitung hari bersihmu. Catatan ini hanya tersimpan di perangkat ini, tidak masuk cloud atau peringkat.</p>
+        <button className="primary" onClick={() => save({ start: today, best: 0, slips: 0, reason: '' })}>Mulai hari ini</button>
+      </section>
+    </div>
+  );
+
+  const days = cleanDays(state, today);
+  const next = MILESTONES.find((m) => m > days) ?? days + 100;
+  return (
+    <div className="page narrow">
+      <header className="page-head"><h1>Stop PMO</h1></header>
+      <section className="card pmo-count">
+        <strong>{days}</strong>
+        <p>hari bersih</p>
+        <div className="bar"><i style={{ width: `${(days / next) * 100}%` }} /></div>
+        <p className="muted">{next - days} hari lagi ke {next}. Terbaik: {Math.max(state.best, days)} hari.</p>
+        <ul>{MILESTONES.map((m) => <li key={m} className={Math.max(state.best, days) >= m ? 'on' : ''}>{m}</li>)}</ul>
+      </section>
+
+      <section className="card">
+        <h2>Lagi ada dorongan?</h2>
+        {left ? (
+          <>
+            <p className="urge-clock" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</p>
+            <p className="muted">Dorongan biasanya mereda. Lakukan salah satu:</p>
+            <ol className="urge">{URGE.map((u) => <li key={u}>{u}</li>)}</ol>
+            <button className="secondary" onClick={() => setLeft(0)}>Aku sudah tenang</button>
+          </>
+        ) : <button className="primary" onClick={() => setLeft(600)}>Tahan 10 menit</button>}
+      </section>
+
+      <section className="card">
+        <h2>Alasanku berhenti</h2>
+        <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Tulis untuk dibaca saat berat" onChange={(e) => save({ ...state, reason: e.target.value })} />
+      </section>
+
+      <button className="secondary" onClick={() => confirm('Catat terpeleset dan mulai hitung lagi dari hari ini?') && save(slip(state, today))}>Aku terpeleset</button>
+      <p className="muted">Terpeleset bukan akhir: rekor terbaikmu tetap tersimpan. Kalau terasa sangat sulit dikendalikan atau mengganggu hidupmu, psikolog atau konselor bisa membantu.</p>
+    </div>
+  );
+}

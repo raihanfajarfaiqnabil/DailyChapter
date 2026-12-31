@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Coins, Gift, Lock, Share2, Trash2, Trophy } from 'lucide-react';
 import { CountUp } from '../components/CountUp';
+import { Jar } from '../components/Jar';
 import { toast } from '../components/Toaster';
 import { burst } from '../lib/fx';
 import { activeTitle, balance, earnedPoints, FRAMES, missions, owns, titles } from '../lib/rewards';
 import { addReward, buy, claimMission, removeReward, setTitle } from '../lib/store';
 import type { Data } from '../lib/types';
 
-const TABS = ['Misi', 'Hadiah', 'Gelar'] as const;
+const TABS = ['Misi', 'Hadiah', 'Uang', 'Gelar'] as const;
 
 export function Rewards({ data, today }: { data: Data; today: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Misi');
@@ -111,6 +112,8 @@ export function Rewards({ data, today }: { data: Data; today: string }) {
           )}
         </>
       )}
+
+      {tab === 'Uang' && <Jar data={data} today={today} />}
 
       {tab === 'Gelar' && (
         <ul className="list">

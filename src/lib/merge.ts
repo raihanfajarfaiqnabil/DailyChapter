@@ -31,6 +31,7 @@ export const fingerprint = (d: Data) =>
     tasks: d.tasks ?? {},
     water: d.water ?? {},
     money: d.money ?? {},
+    ibadah: d.ibadah ?? {},
   });
 
 /**
@@ -69,6 +70,8 @@ export const mergeData = (local: Data, remote: Data): Data => {
 
   const budget = [local.budget, remote.budget].filter((b) => b && b.at >= resetAt).sort((a, b) => b!.at - a!.at || b!.amount - a!.amount)[0];
 
+  const rate = [local.rate, remote.rate].filter((r) => r && r.at >= resetAt).sort((a, b) => b!.at - a!.at || b!.amount - a!.amount)[0];
+
   const localReset = local.resetAt ?? 0;
   const remoteReset = remote.resetAt ?? 0;
   const createdAt =
@@ -97,5 +100,7 @@ export const mergeData = (local: Data, remote: Data): Data => {
     water: union(local.water, remote.water),
     money: union(local.money, remote.money),
     budget,
+    ibadah: union(local.ibadah, remote.ibadah),
+    rate,
   };
 };

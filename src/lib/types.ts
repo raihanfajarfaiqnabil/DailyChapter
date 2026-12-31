@@ -83,7 +83,7 @@ export interface Data {
   notes?: Record<string, Note>;
   /** Misi yang sudah diklaim, penukaran hadiah, dan hadiah buatan sendiri. */
   claims?: Record<string, { points: number; at: number }>;
-  buys?: Record<string, { item: string; name: string; cost: number; at: number }>;
+  buys?: Record<string, { item: string; name: string; cost: number; at: number; rp?: number }>;
   rewards?: Record<string, { name: string; cost: number; at: number; gone?: boolean }>;
   title?: { id: string; at: number };
   /** Tugas sekali jalan, air minum per tanggal, dan catatan pengeluaran. */
@@ -91,6 +91,10 @@ export interface Data {
   water?: Record<string, { n: number; at: number }>;
   money?: Record<string, Expense>;
   budget?: { amount: number; at: number };
+  /** Kunci `${tanggal}|${amalan}`. */
+  ibadah?: Record<string, { n: number; at: number }>;
+  /** Nilai rupiah per 100 poin untuk celengan hadiah. */
+  rate?: { amount: number; at: number };
   /** Penanda untuk sinkronisasi: kapan semua data dikosongkan, dan kebiasaan yang dihapus permanen. */
   resetAt?: number;
   deleted?: Record<string, number>;

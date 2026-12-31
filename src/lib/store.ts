@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { toKey } from './date';
+import { clearPmo } from './pmo';
 import { logKey } from './stats';
 import type { Data, Habit, Log, Status, Task } from './types';
 
@@ -126,7 +127,7 @@ export const deleteHabit = (id: string) =>
     deleted: { ...d.deleted, [id]: stamp() },
   }));
 
-export const resetAll = () => update((d) => ({ ...empty(), theme: d.theme, resetAt: stamp(d.resetAt) }));
+export const resetAll = () => (clearPmo(), update((d) => ({ ...empty(), theme: d.theme, resetAt: stamp(d.resetAt) })));
 
 const restamp = <T extends { at: number }>(map: Record<string, T> = {}, at: number) =>
   Object.fromEntries(Object.entries(map).map(([k, x]) => [k, { ...x, at }]));
@@ -151,6 +152,8 @@ export const restore = (next: Data) =>
       water: restamp(next.water, at),
       money: restamp(next.money, at),
       budget: next.budget && { ...next.budget, at },
+      ibadah: restamp(next.ibadah, at),
+      rate: next.rate && { ...next.rate, at },
     };
   });
 
@@ -187,3 +190,15 @@ export const removeExpense = (id: string) =>
   update((d) => ({ ...d, money: { ...d.money, [id]: { ...d.money![id], gone: true, at: stamp(d.money![id].at) } } }));
 
 export const setBudget = (amount: number) => update((d) => ({ ...d, budget: { amount, at: stamp(d.budget?.at) } }));
+
+export const setIbadah = (date: string, id: string, n: number) =>
+  update((d) => {
+    const key = `${date}|${id}`;
+    return { ...d, ibadah: { ...d.ibadah, [key]: { n: Math.max(0, Math.min(100_000, n)), at: stamp(d.ibadah?.[key]?.at) } } };
+  });
+
+export const setRate = (amount: number) => update((d) => ({ ...d, rate: { amount, at: stamp(d.rate?.at) } }));
+
+/** Celengan hadiah: poin jadi jatah uang (rp positif), atau jatah dipakai (rp negatif). */
+export const moveJar = (cost: number, rp: number, name: string) =>
+  update((d) => ({ ...d, buys: { ...d.buys, [newId()]: { item: 'uang', name, cost, rp, at: stamp() } } }));

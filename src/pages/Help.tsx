@@ -17,6 +17,9 @@ const FAQ: [string, string][] = [
   ['Bagaimana Tugas hari ini bekerja?', 'Untuk hal sekali jalan, bukan kebiasaan. Tugas yang belum selesai otomatis terbawa ke hari berikutnya.'],
   ['Bagaimana mencatat air minum?', 'Di Beranda, tekan tombol tambah setiap habis satu gelas. Sasarannya 8 gelas sehari. Sesuaikan dengan anjuran dokter bila kamu punya kondisi khusus.'],
   ['Bagaimana mencatat pengeluaran?', 'Buka Pengeluaran dari Beranda. Ketik jumlah seperti 25000, 25rb, atau 1,5jt, lalu keterangannya. Atur batas bulanan agar sisanya terlihat.'],
+  ['Poin ibadah dihitung bagaimana?', 'Tiap sholat 5 poin. Istighfar dan sholawat masing-masing 5 poin saat mencapai 100. Tilawah, tahajud, dan puasa 5 poin, dhuha dan sedekah 3 poin. Poin ini catatan pribadi, bukan ukuran pahala. Ikut peringkat itu pilihan.'],
+  ['Apakah data Stop PMO ikut tersinkron?', 'Tidak. Hanya tersimpan di perangkat ini, tidak masuk cadangan cloud, peringkat, atau kartu bagikan. Data hilang bila aplikasi dihapus, ganti atau hapus akun, atau semua data dikosongkan.'],
+  ['Apakah poin bisa jadi uang?', 'Celengan hadiah mengubah poin menjadi jatah uang yang boleh kamu pakai dari uangmu sendiri. Aplikasi tidak membayar atau mengirim uang.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];
 
@@ -32,7 +35,7 @@ export function Help() {
       <button className="primary" onClick={() => void test().catch(() => toast('Notifikasi uji gagal.'))}>Uji pengingat</button>
       <h2>Pertanyaan umum</h2>
       {FAQ.map(([q, a]) => <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
-      <p className="muted">DailyChapter 0.3. Make Every Day Count.</p>
+      <p className="muted">DailyChapter 0.4. Make Every Day Count.</p>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { joinedBoard, loadCloud, publishScore, readScores, setBoard, useSession 
 export function Leaderboard() {
   const { user, ready, message } = useSession();
   const [scores, setScores] = useState<Record<string, Score> | null>(null);
-  const [mode, setMode] = useState<'week' | 'all'>('week');
+  const [mode, setMode] = useState<'week' | 'month' | 'all'>('week');
   const [joined, setJoined] = useState(joinedBoard);
   const [error, setError] = useState('');
 
@@ -26,7 +26,8 @@ export function Leaderboard() {
   }, [user]);
 
   const week = weekStart(toKey(new Date()));
-  const points = (s: Score) => (mode === 'all' ? s.points : s.week === week ? s.weekPoints : 0);
+  const month = toKey(new Date()).slice(0, 7);
+  const points = (s: Score) => Number(mode === 'all' ? s.points : mode === 'month' ? (s.month === month ? s.monthPoints : 0) : s.week === week ? s.weekPoints : 0) || 0;
   const rows = Object.entries(scores ?? {}).filter(([, s]) => s && typeof s.name === 'string' && points(s) > 0).sort(([, a], [, b]) => points(b) - points(a));
   const mine = rows.findIndex(([uid]) => uid === user?.uid);
 
@@ -60,10 +61,17 @@ export function Leaderboard() {
           </section>
           <div className="segmented" role="group" aria-label="Periode">
             <button aria-pressed={mode === 'week'} onClick={() => setMode('week')}>Minggu ini</button>
+            <button aria-pressed={mode === 'month'} onClick={() => setMode('month')}>Bulan ini</button>
             <button aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Sepanjang waktu</button>
           </div>
           {(error || message) && <p className="error" role="alert">{error || message}</p>}
           {scores && !rows.length && <p className="muted">Belum ada peserta. Jadilah yang pertama.</p>}
+          {mine >= 0 && (
+            <p className="muted">
+              Posisimu ke-{mine + 1} dari {rows.length} dengan {points(rows[mine][1]).toLocaleString('id-ID')} poin.
+              {mine > 0 && ` Butuh ${(points(rows[mine - 1][1]) - points(rows[mine][1]) + 1).toLocaleString('id-ID')} poin lagi untuk naik.`}
+            </p>
+          )}
           <ol className="board">
             {rows.slice(0, 50).map(([uid, s], i) => (
               <li key={uid} className={`${i < 3 ? `top${i + 1}` : ''} ${uid === user.uid ? 'me' : ''}`} style={{ animationDelay: `${i * 45}ms` }}>
