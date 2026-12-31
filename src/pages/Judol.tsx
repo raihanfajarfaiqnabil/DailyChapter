@@ -32,7 +32,7 @@ export function Judol({ today }: { today: string }) {
         if (value === null) return toast('Jumlahnya belum terbaca. Contoh: 50rb.');
         save({ start: today, best: 0, slips: 0, reason: '', cost: value, done: [] });
       }}>
-        <p>Catatan ini hanya tersimpan di perangkat ini.</p>
+        <p>Catatan ini pribadi. Cadangan terenkripsinya bisa dinyalakan di Profil.</p>
         <label>Rata-rata deposit per hari (boleh kosong)<input value={cost} onChange={(e) => setCost(e.target.value)} placeholder="50rb" /></label>
         <button className="primary">Berhenti mulai hari ini, 0 deposit</button>
       </form>

@@ -1,0 +1,31 @@
+const PRIVACY: [string, string][] = [
+  ['Yang disimpan di perangkat', 'Semua catatanmu: kebiasaan, ibadah, tugas, keuangan, jadwal kuliah, poin, Stop PMO, Stop Merokok, Stop Judol, jam tidur, dan setelan blokir.'],
+  ['Yang disimpan di cloud', 'Bila kamu masuk dan cadangan cloud menyala, catatan disimpan di Google Firebase (server Singapura) di bawah akunmu, termasuk email dan nama dari akun masukmu. Stop PMO, Stop Merokok, Stop Judol, dan jam tidur hanya ikut bila kamu membuat sandi catatan pribadi, dan dienkripsi di HP sebelum dikirim. Catatan lain tidak dienkripsi oleh aplikasi.'],
+  ['Peringkat', 'Hanya bila kamu ikut: nama panggilan, gelar, dan poin terlihat oleh pengguna lain.'],
+  ['Izin di Android', 'Aksesibilitas: melihat nama aplikasi yang dibuka, alamat situs di browser, dan geseran video pendek, untuk memblokir dan menghitung. Akses penggunaan: waktu layar dan jam tidur. Kalender dan notifikasi: pengingat. Nama aplikasi, alamat situs, dan waktu layar tidak dikirim ke cloud.'],
+  ['Iklan dan penjualan data', 'DailyChapter tidak menampilkan iklan dan tidak menjual datamu.'],
+  ['Pilihanmu', 'Di Profil kamu bisa mematikan cadangan cloud, menghapus salinan di cloud, mengekspor data, menghapus semua data, atau menghapus akun.'],
+];
+const TERMS: [string, string][] = [
+  ['Pemakaian', 'DailyChapter adalah alat bantu membangun kebiasaan. Pakai untuk dirimu sendiri dan jangan memasang blokir di HP orang lain tanpa izinnya.'],
+  ['Bukan nasihat ahli', 'Aplikasi ini bukan pengganti dokter, psikolog, konselor, atau penasihat keuangan. Ayat dan doa disediakan sebagai pengingat; periksa kembali dengan mushaf atau guru agamamu.'],
+  ['Blokir dan pengingat', 'Blokir bisa dimatikan lewat Setelan HP dan tidak dijamin menangkap semua aplikasi atau situs. Pengingat bisa terlambat karena penghemat baterai.'],
+  ['Poin dan uang', 'Poin tidak bernilai uang dan tidak bisa dicairkan. Celengan hadiah hanya catatan jatah dari uangmu sendiri.'],
+  ['Tanggung jawab', 'Aplikasi masih dikembangkan dan disediakan apa adanya. Tidak ada sistem yang sepenuhnya aman, jadi simpan cadangan untuk data penting dan jangan menulis kata sandi atau nomor rekening di catatan.'],
+  ['Perubahan', 'Syarat dan kebijakan ini bisa diperbarui mengikuti fitur baru.'],
+];
+
+export function Privasi() {
+  return (
+    <div className="page narrow">
+      <header className="page-head"><h1>Syarat & privasi</h1></header>
+      {([['Kebijakan privasi', PRIVACY], ['Syarat dan ketentuan', TERMS]] as const).map(([title, list]) => (
+        <section className="card legal" key={title}>
+          <h2>{title}</h2>
+          {list.map(([head, body]) => <div key={head}><h3>{head}</h3><p>{body}</p></div>)}
+        </section>
+      ))}
+      <p className="muted">Berlaku sejak 1 Januari 2027. Pertanyaan atau permintaan hapus data: Instagram @raihanevermore.</p>
+    </div>
+  );
+}

@@ -770,3 +770,9 @@ dialog.sheet .icon-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 
 .study-now div { display: grid; }
 .money-form .days button { width: 100%; }
 .study-now small { color: #cfc6dd; }
+
+/* Privasi dan cadangan */
+.legal div + div { margin-top: 14px; }
+.legal h3 { font-size: .95rem; margin-bottom: 4px; }
+.agree { margin-top: 10px; font-size: .85rem; text-align: center; }
+.profile .card form .primary { width: 100%; }

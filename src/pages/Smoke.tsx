@@ -24,7 +24,7 @@ export function Smoke({ today }: { today: string }) {
         if (!(n > 0 && n <= 200) || !value) return toast('Isi jumlah batang dan uangnya, mis. 12 dan 30rb.');
         save({ start: today, best: 0, slips: 0, reason: '', sticks: n, cost: value });
       }}>
-        <p>Catatan ini hanya tersimpan di perangkat ini.</p>
+        <p>Catatan ini pribadi. Cadangan terenkripsinya bisa dinyalakan di Profil.</p>
         <label>Biasanya berapa batang sehari?<input value={sticks} onChange={(e) => setSticks(e.target.value)} inputMode="numeric" placeholder="12" /></label>
         <label>Berapa uang rokok sehari?<input value={cost} onChange={(e) => setCost(e.target.value)} placeholder="30rb" /></label>
         <button className="primary">Berhenti mulai hari ini</button>

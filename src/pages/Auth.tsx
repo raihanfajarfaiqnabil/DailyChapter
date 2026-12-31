@@ -88,6 +88,7 @@ export function Auth() {
             {busy ? 'Sebentar…' : mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Buat akun' : 'Kirim tautan'}
           </button>
         </form>
+        <p className="muted agree">Dengan masuk atau daftar, kamu menyetujui <a href="#/privasi">Syarat & privasi</a>.</p>
 
         {mode === 'lupa' ? (
           <button className="link" onClick={() => go('masuk')}>Kembali ke halaman masuk</button>

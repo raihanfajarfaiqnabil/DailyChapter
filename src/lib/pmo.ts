@@ -56,5 +56,7 @@ export const clearPmo = () => {
     localStorage.removeItem(SMOKE);
     localStorage.removeItem(GAMBLE);
     localStorage.removeItem(SLEEP_KEY);
+    // Tanpa kunci, cadangan lama tidak dipulihkan diam-diam.
+    localStorage.removeItem('dailychapter:kunci');
   } catch { /* penyimpanan tidak tersedia */ }
 };

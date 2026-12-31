@@ -1,8 +1,10 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { ChevronRight, CircleHelp, Download, Lock, RefreshCw, ScanText, Send, Trash2, Trophy, Upload } from 'lucide-react';
+import { ChevronRight, CircleHelp, Download, ShieldCheck, Lock, RefreshCw, ScanText, Send, Trash2, Trophy, Upload } from 'lucide-react';
 import { Account } from '../components/Account';
+import { CloudSettings } from '../components/CloudSettings';
+import { removePrivateBackup } from '../lib/session';
 import { toast } from '../components/Toaster';
 import { ACCENTS, setAccent, useAccent } from '../lib/accent';
 import { toKey } from '../lib/date';
@@ -114,6 +116,7 @@ export function Profile({ data }: { data: Data }) {
             <Row icon={<Send size={20} />} label="Ajak teman" hint="Bagikan tautan unduh" onClick={shareApp} />
             <Row icon={<ScanText size={20} />} label="Scan teks" hint="Daftar jadi kebiasaan" href="#/scan" />
             <Row icon={<CircleHelp size={20} />} label="Bantuan dan uji pengingat" href="#/bantuan" />
+            <Row icon={<ShieldCheck size={20} />} label="Syarat & privasi" href="#/privasi" />
             <Row icon={<RefreshCw size={20} />} label="Cek pembaruan" onClick={async () => toast(await checkNow())} />
           </ul>
         </>
@@ -137,12 +140,13 @@ export function Profile({ data }: { data: Data }) {
       {tab === 'Akun & data' && (
         <>
           <Account />
+          <CloudSettings />
           <ul className="rows">
             <Row icon={<Download size={20} />} label="Ekspor cadangan" hint="Simpan berkas .json" onClick={exportData} />
             <Row icon={<Upload size={20} />} label="Pulihkan dari cadangan" onClick={() => file.current?.click()} />
-            <Row icon={<Trash2 size={20} />} label="Hapus semua data" danger onClick={() => confirm('Hapus semua kebiasaan dan riwayat? Jika sudah masuk, data di cloud dan perangkat lain ikut terhapus. Ini tidak bisa dibatalkan.') && resetAll()} />
+            <Row icon={<Trash2 size={20} />} label="Hapus semua data" danger onClick={() => confirm('Hapus semua kebiasaan dan riwayat? Jika sudah masuk, data di cloud dan perangkat lain ikut terhapus. Ini tidak bisa dibatalkan.') && void removePrivateBackup().finally(resetAll)} />
           </ul>
-          <p className="muted">Catatan tersimpan di perangkat ini, dan juga di cloud bila kamu masuk. Stop PMO dan Stop Merokok hanya di perangkat ini dan tidak ikut diekspor.</p>
+          <p className="muted">Berkas ekspor tidak berisi catatan pribadi (PMO, merokok, judol, tidur).</p>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={importData} />
         </>
       )}

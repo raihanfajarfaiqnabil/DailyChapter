@@ -1,3 +1,4 @@
+import { deriveKey, open as openSealed, PRIVATE_KEY, readLocal, seal, writeLocal } from './private';
 import { clearPmo } from './pmo';
 import { useSyncExternalStore } from 'react';
 import { toKey, weekStart } from './date';
@@ -7,6 +8,8 @@ import { startSync, type SyncStatus } from './sync';
 
 const OWNER = 'dailychapter:owner';
 const PUSH = 'dailychapter:push';
+const CLOUD = 'dailychapter:cloud';
+export const cloudEnabled = () => localStorage.getItem(CLOUD) !== '0';
 
 interface Session {
   ready: boolean;
@@ -46,6 +49,64 @@ const dailyBackup = async (uid: string) => {
   }
 };
 
+let sealedFor = '';
+/** Unggah catatan pribadi bila ada perubahan. */
+const syncPrivate = async () => {
+  const key = localStorage.getItem(PRIVATE_KEY);
+  if (!key || !cloud || !session.user || !cloudEnabled()) return;
+  const uid = session.user.uid;
+  const bundle = readLocal();
+  const mark = `${uid}|${JSON.stringify(bundle)}`;
+  if (mark === sealedFor) return;
+  try {
+    await cloud.writePrivate(uid, await seal(bundle, key));
+    sealedFor = mark;
+  } catch { /* dicoba lagi nanti */ }
+};
+setInterval(() => void syncPrivate(), 60_000);
+document.addEventListener('visibilitychange', () => void syncPrivate());
+
+/** Sandi pertama membuat cadangan; di perangkat lain sandi yang sama memulihkannya. */
+export const unlockPrivate = async (password: string): Promise<'baru' | 'pulih' | 'salah' | 'gagal'> => {
+  if (!cloud || !session.user) return 'gagal';
+  try {
+    const uid = session.user.uid;
+    const key = await deriveKey(password, uid);
+    const sealed = await cloud.readPrivate(uid);
+    if (sealed) {
+      let bundle;
+      try {
+        bundle = await openSealed(sealed, key);
+      } catch {
+        return 'salah';
+      }
+      writeLocal(bundle);
+    }
+    localStorage.setItem(PRIVATE_KEY, key);
+    sealedFor = '';
+    await syncPrivate();
+    return sealed ? 'pulih' : 'baru';
+  } catch {
+    return 'gagal';
+  }
+};
+
+export const removePrivateBackup = () =>
+  attempt(async (c) => {
+    if (session.user) await c.removePrivate(session.user.uid);
+    localStorage.removeItem(PRIVATE_KEY);
+  });
+
+export const setCloud = async (on: boolean, wipe = false) => {
+  localStorage.setItem(CLOUD, on ? '1' : '0');
+  if (!on) {
+    stop?.();
+    stop = undefined;
+    if (wipe && session.user) await attempt((c) => c.wipeCloud(session.user!.uid));
+  }
+  location.reload(); // memulai ulang sinkronisasi sesuai pilihan
+};
+
 /** Firebase dimuat hanya bila dibutuhkan. */
 export const loadCloud = () =>
   (loading ??= import('./cloud')
@@ -66,10 +127,12 @@ export const loadCloud = () =>
           }
           localStorage.setItem(OWNER, user.uid);
           if (!getData().name && user.name) setName(user.name.slice(0, 30));
-          stop = startSync(c.userRemote(user.uid), { get: getData, set: (d) => update(() => d), subscribe }, parseData, (status) => {
+          if (!cloudEnabled()) void publishScore().catch(() => {});
+          else stop = startSync(c.userRemote(user.uid), { get: getData, set: (d) => update(() => d), subscribe }, parseData, (status) => {
             patch({ status });
             if (status === 'synced') {
               void dailyBackup(user.uid);
+              void syncPrivate();
               void publishScore().catch(() => {});
             }
           });

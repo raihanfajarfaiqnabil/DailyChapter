@@ -139,3 +139,9 @@ export interface Score {
 export const publishScore = (uid: string, score: Score) => set(ref(db, `${BOARD}/${uid}`), score);
 export const removeScore = (uid: string) => remove(ref(db, `${BOARD}/${uid}`));
 export const readScores = async (): Promise<Record<string, Score>> => (await get(ref(db, BOARD))).val() ?? {};
+
+export const readPrivate = async (uid: string): Promise<string | null> => (await get(ref(db, `${userPath(uid)}/private`))).val();
+export const writePrivate = (uid: string, sealed: string) => set(ref(db, `${userPath(uid)}/private`), sealed);
+export const removePrivate = (uid: string) => remove(ref(db, `${userPath(uid)}/private`));
+/** Hapus salinan catatan di cloud tanpa menghapus akun. */
+export const wipeCloud = (uid: string) => Promise.all(['data', 'backups', 'private'].map((p) => remove(ref(db, `${userPath(uid)}/${p}`))));

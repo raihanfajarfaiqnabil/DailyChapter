@@ -22,7 +22,7 @@ export function Pmo({ today }: { today: string }) {
     <div className="page narrow">
       <header className="page-head"><h1>Stop PMO</h1></header>
       <section className="card">
-        <p>Hitung hari bersihmu. Catatan ini hanya tersimpan di perangkat ini, tidak masuk cloud atau peringkat.</p>
+        <p>Hitung hari bersihmu. Catatan ini pribadi: tidak masuk peringkat, dan hanya dicadangkan (terenkripsi) bila kamu menyalakannya di Profil.</p>
         <button className="primary" onClick={() => save({ start: today, best: 0, slips: 0, reason: '' })}>Mulai hari ini</button>
       </section>
     </div>

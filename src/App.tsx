@@ -19,6 +19,7 @@ import { Ibadah } from './pages/Ibadah';
 import { Pmo } from './pages/Pmo';
 import { Smoke } from './pages/Smoke';
 import { Block } from './pages/Block';
+import { Privasi } from './pages/Privasi';
 import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
 import { Tidur } from './pages/Tidur';
@@ -119,6 +120,7 @@ export function App() {
             : page === 'tidur' ? <Tidur today={today} />
             : page === 'judol' ? <Judol today={today} />
             : page === 'sekolah' ? <Sekolah data={data} />
+            : page === 'privasi' ? <Privasi />
             : page === 'blokir' ? <Block />
             : page === 'rokok' ? <Smoke today={today} />
             : page === 'pmo' ? <Pmo today={today} />

@@ -51,7 +51,7 @@ export function Tidur({ today }: { today: string }) {
       {access === 'ask' && (
         <section className="card">
           <h2>Deteksi otomatis</h2>
-          <p>Beri izin Akses penggunaan agar DailyChapter bisa membaca kapan layar HP mati dan menyala. Data tidurmu tetap di HP ini.</p>
+          <p>Beri izin Akses penggunaan agar DailyChapter bisa membaca kapan layar HP mati dan menyala. Data tidurmu pribadi: hanya dicadangkan, terenkripsi, bila kamu menyalakannya di Profil.</p>
           <button className="primary" onClick={() => void Sleep.openSettings()}>Beri izin</button>
         </section>
       )}
