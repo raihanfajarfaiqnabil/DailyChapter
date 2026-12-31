@@ -18,6 +18,7 @@ import { Money } from './pages/Money';
 import { Ibadah } from './pages/Ibadah';
 import { Pmo } from './pages/Pmo';
 import { Smoke } from './pages/Smoke';
+import { Block } from './pages/Block';
 import { HabitForm, newHabit } from './components/HabitForm';
 import { toKey } from './lib/date';
 import { useData, useSaveFailed, useTheme } from './lib/store';
@@ -112,6 +113,7 @@ export function App() {
             : page === 'scan' ? <Scan />
             : page === 'produk' ? <Products />
             : page === 'ibadah' ? <Ibadah data={data} today={today} />
+            : page === 'blokir' ? <Block />
             : page === 'rokok' ? <Smoke today={today} />
             : page === 'pmo' ? <Pmo today={today} />
             : page === 'uang' ? <Money data={data} today={today} />
