@@ -2,11 +2,26 @@ import { daysBetween } from './date';
 
 /** Sengaja di luar data yang disinkronkan: hanya ada di perangkat ini. */
 const KEY = 'dailychapter:pmo';
+const SMOKE = 'dailychapter:rokok';
+/** Kebiasaan lama per hari, untuk menghitung yang berhasil dihindari. */
+export interface Smoke extends Pmo { sticks: number; cost: number }
+export const loadSmoke = (): Smoke | null => {
+  try {
+    return JSON.parse(localStorage.getItem(SMOKE) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+export const saveSmoke = (s: Smoke) => {
+  try {
+    localStorage.setItem(SMOKE, JSON.stringify(s));
+  } catch { /* penyimpanan tidak tersedia */ }
+};
 export interface Pmo { start: string; best: number; slips: number; reason: string }
 export const MILESTONES = [1, 3, 7, 14, 30, 60, 90, 180, 365];
 
 export const cleanDays = (p: Pmo, today: string) => Math.max(0, daysBetween(p.start, today));
-export const slip = (p: Pmo, today: string): Pmo => ({ ...p, start: today, slips: p.slips + 1, best: Math.max(p.best, cleanDays(p, today)) });
+export const slip = <T extends Pmo>(p: T, today: string): T => ({ ...p, start: today, slips: p.slips + 1, best: Math.max(p.best, cleanDays(p, today)) });
 
 export const loadPmo = (): Pmo | null => {
   try {
@@ -23,5 +38,6 @@ export const savePmo = (p: Pmo) => {
 export const clearPmo = () => {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(SMOKE);
   } catch { /* penyimpanan tidak tersedia */ }
 };

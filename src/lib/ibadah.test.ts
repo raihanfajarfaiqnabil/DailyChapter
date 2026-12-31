@@ -24,6 +24,7 @@ describe('ibadah, celengan, dan stop pmo', () => {
   it('terpeleset mengulang hitungan tanpa menghapus rekor', () => {
     const p = { start: '2026-12-01', best: 3, slips: 0, reason: '' };
     expect(cleanDays(p, '2026-12-31')).toBe(30);
+    expect(slip({ ...p, sticks: 12, cost: 30000 }, '2026-12-31')).toMatchObject({ sticks: 12, start: '2026-12-31' });
     expect(slip(p, '2026-12-31')).toMatchObject({ best: 30, slips: 1, start: '2026-12-31' });
   });
 });

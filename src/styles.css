@@ -677,3 +677,6 @@ main {
 .expenses b.plus { color: #2f7d18; }
 :root[data-theme='dark'] .expenses b.plus { color: #a5e07f; }
 .budget-form .secondary { width: 100%; }
+.money-form label { display: grid; gap: 6px; font-weight: 600; }
+.page a[href^="tel:"] { color: var(--pine); font-weight: 650; white-space: nowrap; }
+.pmo-count + .card ~ .secondary { width: 100%; }

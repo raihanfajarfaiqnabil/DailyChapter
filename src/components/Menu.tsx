@@ -1,9 +1,9 @@
-import { CalendarClock, Camera, ListChecks, MoonStar, Share2, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
+import { CalendarClock, Camera, CigaretteOff, ListChecks, MoonStar, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
 
 const ITEMS = [
-  ['ibadah', 'Ibadah', MoonStar], ['pmo', 'Stop PMO', ShieldCheck], ['kebiasaan', 'Kebiasaan', ListChecks],
+  ['ibadah', 'Ibadah', MoonStar], ['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['kebiasaan', 'Kebiasaan', ListChecks],
   ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet],
-  ['produk', 'Scan produk', Camera], ['peringkat', 'Peringkat', Trophy], ['bagikan', 'Bagikan', Share2],
+  ['produk', 'Scan produk', Camera], ['peringkat', 'Peringkat', Trophy],
 ] as const;
 
 export function Menu() {

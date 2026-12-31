@@ -19,6 +19,7 @@ const FAQ: [string, string][] = [
   ['Bagaimana mencatat pemasukan dan pengeluaran?', 'Buka Keuangan dari Beranda, pilih Pengeluaran atau Pemasukan, lalu kategorinya. Ketik jumlah seperti 25000, 25rb, atau 1,5jt, lalu keterangannya. Atur batas bulanan agar sisa jatah belanja terlihat. Panah di atas membuka bulan sebelumnya. Saldo dihitung dari semua yang kamu catat, bukan dari rekening bank.'],
   ['Poin ibadah dihitung bagaimana?', 'Tiap sholat 5 poin. Istighfar dan sholawat masing-masing 5 poin saat mencapai 100. Tilawah, tahajud, dan puasa 5 poin, dhuha dan sedekah 3 poin. Poin ini catatan pribadi, bukan ukuran pahala. Ikut peringkat itu pilihan.'],
   ['Apakah data Stop PMO ikut tersinkron?', 'Tidak. Hanya tersimpan di perangkat ini, tidak masuk cadangan cloud, peringkat, atau kartu bagikan. Data hilang bila aplikasi dihapus, ganti atau hapus akun, atau semua data dikosongkan.'],
+  ['Bagaimana Stop Merokok menghitung?', 'Isi berapa batang dan rupiah yang biasa habis per hari. Aplikasi mengalikannya dengan hari tanpa rokok, jadi angkanya perkiraan. Datanya hanya ada di perangkat ini.'],
   ['Apakah poin bisa jadi uang?', 'Celengan hadiah mengubah poin menjadi jatah uang yang boleh kamu pakai dari uangmu sendiri. Aplikasi tidak membayar atau mengirim uang.'],
   ['Bagaimana streak dihitung?', 'Satu jadwal terlewat hanya menahan streak. Dua berturut-turut baru memutusnya.'],
 ];
