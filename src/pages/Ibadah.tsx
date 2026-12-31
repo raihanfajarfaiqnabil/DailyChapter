@@ -28,21 +28,28 @@ export function Ibadah({ data, today }: { data: Data; today: string }) {
 
       <Prayers data={data} date={date} />
 
-      {COUNTERS.map((c) => (
-        <section key={c.id} className="card counter" aria-label={c.name}>
-          <h2>{c.name}</h2>
-          <p className="muted">{c.say}</p>
-          <button className="tap" aria-label={`Tambah satu ${c.name}`} onClick={() => {
-            navigator.vibrate?.(15);
-            setIbadah(date, c.id, get(c.id) + 1);
-          }}><strong>{get(c.id)}</strong><small>dari {c.goal}</small></button>
-          <div className="bar"><i style={{ width: `${Math.min(100, (get(c.id) / c.goal) * 100)}%` }} /></div>
-          <div className="water-buttons">
-            <button className="secondary" onClick={() => setIbadah(date, c.id, get(c.id) + 33)}>+33</button>
-            <button className="secondary" disabled={!get(c.id)} onClick={() => setIbadah(date, c.id, 0)}>Ulangi</button>
-          </div>
-        </section>
-      ))}
+      <section className="card counters" aria-label="Dzikir">
+        <h2>Dzikir harian</h2>
+        <ul>
+          {COUNTERS.map((c) => (
+            <li key={c.id}>
+              <div>
+                <strong>{c.name}</strong>
+                <small>{c.say}</small>
+                <span className="bar"><i style={{ width: `${Math.min(100, (get(c.id) / c.goal) * 100)}%` }} /></span>
+                <span className="counter-actions">
+                  <button onClick={() => setIbadah(date, c.id, get(c.id) + 33)} aria-label={`Tambah 33 ${c.name}`}>+33</button>
+                  <button disabled={!get(c.id)} onClick={() => setIbadah(date, c.id, 0)} aria-label={`Ulangi ${c.name}`}>Ulangi</button>
+                </span>
+              </div>
+              <button className="tap" aria-label={`Tambah satu ${c.name}`} onClick={() => {
+                navigator.vibrate?.(15);
+                setIbadah(date, c.id, get(c.id) + 1);
+              }}><strong>{get(c.id)}</strong><small>/{c.goal}</small></button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="card tasks" aria-label="Amalan sunnah">
         <h2>Amalan sunnah</h2>

@@ -603,11 +603,6 @@ dialog.sheet::backdrop { background: rgb(20 12 30 / .5); }
 .ibadah-week button.full { background: var(--brass); color: #2c1a00; }
 .ibadah-week button[aria-pressed='true'] { border-color: var(--pine); }
 .ibadah-week small { color: inherit; font-weight: 400; }
-.counter { text-align: center; }
-.counter .tap { width: 140px; height: 140px; margin: 14px auto 6px; border-radius: 50%; background: var(--pine); color: var(--on-pine); display: grid; place-content: center; box-shadow: var(--lift-lg); touch-action: manipulation; }
-.counter .tap strong { font-size: 2.6rem; line-height: 1; }
-.counter .tap small { color: inherit; }
-.counter .water-buttons { justify-content: center; }
 .pmo-count { text-align: center; }
 .pmo-count strong { display: block; font-size: 4.5rem; line-height: 1; }
 .pmo-count ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
@@ -617,3 +612,49 @@ dialog.sheet::backdrop { background: rgb(20 12 30 / .5); }
 .urge { list-style: decimal; padding-left: 20px; margin: 8px 0 12px; }
 .jar-buttons { display: flex; gap: 8px; }
 .jar-buttons button { flex: 1; padding: 0 8px; }
+
+/* Jarak tepi, area aman HP, dan menu beranda */
+main {
+  padding-top: calc(18px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(120px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+.page-head, .day-line { margin-left: 0; margin-right: 0; }
+.nav { left: 16px; right: 16px; bottom: calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+.card { padding: 18px; margin-top: 14px; }
+.page .card h2 { font-size: 1.1rem; margin: 0 0 12px; }
+/* Tab Reward dan Profil tetap di kanan tombol tambah walau sedang aktif. */
+@media (max-width: 859px) { .nav a.to-reward, .nav a.to-profil { order: 3; } }
+@media (min-width: 860px) { main { padding: 30px 36px; } .nav { left: auto; right: auto; bottom: auto; } }
+@media (max-width: 360px) { main { padding-left: 16px; padding-right: 16px; } .card { padding: 14px; } }
+
+.menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; margin-top: 14px; padding: 18px 8px; border-radius: 22px; background: var(--leaf); box-shadow: var(--lift); }
+.menu a { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .8rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+.menu span { width: 50px; height: 50px; border-radius: 18px; display: grid; place-items: center; }
+.menu .m0 { background: #ffe1c7; color: #a2470a; } .menu .m1 { background: #d9f2c4; color: #356b1a; }
+.menu .m2 { background: #ffd9ec; color: #a82563; } .menu .m3 { background: #cfe8ff; color: #155c9e; }
+.menu .m4 { background: #e2d9ff; color: #5234b0; }
+
+.start { display: grid; justify-items: center; gap: 10px; text-align: center; margin-top: 0; }
+.start svg { max-width: 130px; height: auto; }
+.page .start h2 { margin: 0; }
+.start .primary, .start .secondary { width: 100%; text-decoration: none; }
+.start .secondary { border: 1px solid var(--line); color: var(--ink); }
+
+.counters li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.counters li:first-child { border-top: 0; padding-top: 0; }
+.counters li:last-child { padding-bottom: 0; }
+.counters li > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.counters small { color: var(--muted); }
+.counters .bar { display: block; }
+.counter-actions { display: flex; gap: 8px; }
+.counter-actions button { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--soft); font-size: .82rem; font-weight: 650; }
+.counter-actions button:disabled { opacity: .5; }
+.counters .tap { width: 82px; height: 82px; flex: none; border-radius: 50%; background: var(--pine); color: var(--on-pine); display: grid; place-content: center; text-align: center; touch-action: manipulation; }
+.counters .tap strong { font-size: 1.7rem; line-height: 1; }
+.counters .tap small { color: inherit; }
+
+.empty > .primary { margin-top: 16px; }
+.page.narrow > .buttons { display: grid; gap: 8px; }
+.page.narrow > .buttons > * { width: 100%; }

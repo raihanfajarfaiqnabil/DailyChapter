@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BellRing, CalendarClock, Wallet, MoonStar, ShieldCheck, Camera, Coins, Flame, Gift, ListChecks, Share2, Trophy, ScanText, Timer } from 'lucide-react';
+import { BellRing, Coins, Flame, Gift } from 'lucide-react';
 import { HabitTile } from '../components/HabitTile';
 import { CountUp } from '../components/CountUp';
 import { balance, missions } from '../lib/rewards';
@@ -8,7 +8,7 @@ import { Tasks } from '../components/Tasks';
 import { Water } from '../components/Water';
 import { Prayers } from '../components/Prayers';
 import { OpenBook } from '../components/OpenBook';
-import { TemplateList } from '../components/TemplateList';
+import { Menu } from '../components/Menu';
 import { addDays, format, greeting } from '../lib/date';
 import { daySummary, dayStreak, getLog, isDue, levelInfo, totalXp, XP_PER_DONE } from '../lib/stats';
 import type { Data, Habit } from '../lib/types';
@@ -62,24 +62,26 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
       )}
 
       {!data.habits.length ? (
-        <div className="empty">
-          <OpenBook />
-          <h2>Bab pertama masih kosong</h2>
-          <p>Mulai dari satu kebiasaan kecil. Pilih contoh di bawah atau tulis sendiri.</p>
-          <a className="scan-link" href="#/scan"><ScanText size={20} /><span><strong>Scan teks</strong><small>Tempel daftar, jadi kebiasaan otomatis</small></span></a>
-          <a className="scan-link" href="#/produk"><Camera size={20} /><span><strong>Scan foto produk</strong><small>Foto skincare, jadi urutan pagi dan malam</small></span></a>
-          <TemplateList onPick={onNew} />
-          <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
-          <a className="scan-link" href="#/uang"><Wallet size={20} /><span><strong>Catat pengeluaran</strong><small>Pantau belanja bulan ini</small></span></a>
-          <a className="scan-link" href="#/pmo"><ShieldCheck size={20} /><span><strong>Stop PMO</strong><small>Hitung hari bersih, privat di perangkat ini</small></span></a>
-          <Prayers data={data} date={today} />
-          <Water data={data} date={today} />
-          <Tasks data={data} date={today} today={today} />
+        <div className="columns">
+          <section aria-label="Mulai">
+            <div className="card start">
+              <OpenBook />
+              <h2>Bab pertama masih kosong</h2>
+              <p className="muted">Mulai dari satu kebiasaan kecil.</p>
+              <button className="primary" onClick={() => onNew()}>Tulis kebiasaan sendiri</button>
+              <a className="secondary" href="#/kebiasaan">Pilih dari contoh</a>
+            </div>
+            <Menu />
+            <Prayers data={data} date={today} />
+          </section>
+          <aside>
+            <Tasks data={data} date={today} today={today} />
+            <Water data={data} date={today} />
+          </aside>
         </div>
       ) : (
         <div className="columns">
           <section aria-label="Kebiasaan hari ini">
-            <Prayers data={data} date={date} />
             <div className="day-line">
               <h2>{date === today ? 'Hari ini' : format(date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
               <p aria-live="polite">
@@ -92,17 +94,8 @@ export function Today({ data, today, onNew }: { data: Data; today: string; onNew
 
             {due.length > 0 && <ul className="tiles">{due.map((h) => <HabitTile key={h.id} data={data} habit={h} date={date} today={today} />)}</ul>}
 
-            <div className="shortcuts">
-              <a href="#/kebiasaan"><ListChecks size={20} /> Kebiasaan</a>
-              <a href="#/jadwal"><CalendarClock size={20} /> Jadwal</a>
-              <a href="#/fokus"><Timer size={20} /> Timer fokus</a>
-              <a href="#/uang"><Wallet size={20} /> Pengeluaran</a>
-              <a href="#/ibadah"><MoonStar size={20} /> Ibadah</a>
-              <a href="#/pmo"><ShieldCheck size={20} /> Stop PMO</a>
-              <a href="#/produk"><Camera size={20} /> Scan produk</a>
-              <a href="#/peringkat"><Trophy size={20} /> Peringkat</a>
-              <a href="#/bagikan"><Share2 size={20} /> Bagikan</a>
-            </div>
+            <Prayers data={data} date={date} />
+            <Menu />
 
             {noReminder && (
               <a className="banner" href="#/jadwal">
