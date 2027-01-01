@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://dailychapter.vercel.app/icon-512.png">
 <link rel="icon" href="../icon-192.png">
 <style>
-@font-face{font-family:Figtree;src:url(figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(/unduh/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{--kertas:#fff8ee;--tinta:#1d1b36;--redup:#625d78;--jingga:#c4520a;--malam:#141a45;--garis:#eadfce}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -46,6 +46,12 @@ section{padding:72px 0}
 .bab p{max-width:26em;margin:0}
 @media(min-width:720px){.bab{grid-template-columns:1fr 1fr;align-items:center;padding:48px 60px}.bab:nth-child(even) .cerita{order:2}}
 
+.kelompok{margin:40px 0 18px;font-size:1.35rem}
+.galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:28px 16px}
+.galeri figure{margin:0}
+.galeri .layar{width:100%;border-width:5px;border-radius:22px;border-color:var(--tinta)}
+figcaption{font-size:.92rem;line-height:1.45;color:var(--redup);margin-top:10px}
+figcaption strong{display:block;color:var(--tinta);font-size:1rem}
 .fitur{columns:2 300px;column-gap:44px;margin-top:28px}
 .fitur div{break-inside:avoid;border-top:3px solid var(--tinta);padding-top:12px;margin-bottom:26px}
 .fitur p{color:var(--redup);margin:0}
@@ -94,8 +100,9 @@ footer{background:var(--malam);color:#d6d8f5;padding:44px 0}
           <a class="btn kedua" id="web" href="../">Pakai di web</a>
         </div>
         <a id="ringkas" href="#rating">Lihat rating pengguna</a>
+        <a href="#fitur" style="display:inline-block;margin-top:6px;color:#d6d8f5;font-size:.95rem">Lihat semua fitur</a>
       </div>
-      <img class="layar" src="ss-beranda.webp" width="540" height="1110" alt="Beranda DailyChapter: 30 hari beruntun dan daftar kebiasaan hari ini">
+      <img class="layar" src="/unduh/ss-beranda.webp" width="540" height="1110" alt="Beranda DailyChapter: 30 hari beruntun dan daftar kebiasaan hari ini">
     </div>
   </div>
 </header>
@@ -106,27 +113,66 @@ footer{background:var(--malam);color:#d6d8f5;padding:44px 0}
     <h2>Sehari bersama DailyChapter</h2>
     <p>Tampilan asli aplikasi, diisi data contoh.</p>
     <ol class="hari">
-      <li class="bab" style="--langit:#232a63;--teks:#fff"><div class="cerita"><div class="jam">04.30</div><h3>Subuh dan ibadah</h3><p>Catat salat lima waktu dan zikir harian. Hari Jumat bisa pilih Salat Jumat atau Zuhur.</p></div><img class="layar" loading="lazy" src="ss-ibadah.webp" width="540" height="1110" alt="Layar ibadah: salat lima waktu dan zikir"></li>
-      <li class="bab" style="--langit:#ffd9c2"><div class="cerita"><div class="jam">06.00</div><h3>Lihat jadwal hari ini</h3><p>Kebiasaan dan kegiatan tersusun menurut jam, dengan pengingat sebelum waktunya.</p></div><img class="layar" loading="lazy" src="ss-jadwal.webp" width="540" height="1110" alt="Layar jadwal harian"></li>
-      <li class="bab" style="--langit:#d5ebfa"><div class="cerita"><div class="jam">12.00</div><h3>Kumpulkan poin</h3><p>Selesaikan misi, klaim poin, buka gelar, dan naik peringkat kalau kamu mau ikut.</p></div><img class="layar" loading="lazy" src="ss-reward.webp" width="540" height="1110" alt="Layar reward berisi misi dan poin"></li>
-      <li class="bab" style="--langit:#f3a66b"><div class="cerita"><div class="jam">18.00</div><h3>Baca Surat Yasin</h3><p>83 ayat dengan tulisan Arab, latin, dan arti. Ukuran huruf bisa diatur.</p></div><img class="layar" loading="lazy" src="ss-yasin.webp" width="540" height="1110" alt="Layar Surat Yasin"></li>
-      <li class="bab" style="--langit:#141a45;--teks:#fff"><div class="cerita"><div class="jam">21.30</div><h3>Tutup hari dengan melihat progres</h3><p>Persentase minggu dan bulan ini, serta rentetan hari terbaikmu.</p></div><img class="layar" loading="lazy" src="ss-progres.webp" width="540" height="1110" alt="Layar progres 30 hari"></li>
+      <li class="bab" style="--langit:#232a63;--teks:#fff"><div class="cerita"><div class="jam">04.30</div><h3>Subuh dan ibadah</h3><p>Catat salat lima waktu dan zikir harian. Hari Jumat bisa pilih Salat Jumat atau Zuhur.</p></div><img class="layar" loading="lazy" src="/unduh/ss-ibadah.webp" width="540" height="1110" alt="Layar ibadah: salat lima waktu dan zikir"></li>
+      <li class="bab" style="--langit:#ffd9c2"><div class="cerita"><div class="jam">06.00</div><h3>Lihat jadwal hari ini</h3><p>Kebiasaan dan kegiatan tersusun menurut jam, dengan pengingat sebelum waktunya.</p></div><img class="layar" loading="lazy" src="/unduh/ss-jadwal.webp" width="540" height="1110" alt="Layar jadwal harian"></li>
+      <li class="bab" style="--langit:#d5ebfa"><div class="cerita"><div class="jam">12.00</div><h3>Kumpulkan poin</h3><p>Selesaikan misi, klaim poin, buka gelar, dan naik peringkat kalau kamu mau ikut.</p></div><img class="layar" loading="lazy" src="/unduh/ss-reward.webp" width="540" height="1110" alt="Layar reward berisi misi dan poin"></li>
+      <li class="bab" style="--langit:#f3a66b"><div class="cerita"><div class="jam">18.00</div><h3>Baca Surat Yasin</h3><p>83 ayat dengan tulisan Arab, latin, dan arti. Ukuran huruf bisa diatur.</p></div><img class="layar" loading="lazy" src="/unduh/ss-yasin.webp" width="540" height="1110" alt="Layar Surat Yasin"></li>
+      <li class="bab" style="--langit:#141a45;--teks:#fff"><div class="cerita"><div class="jam">21.30</div><h3>Tutup hari dengan melihat progres</h3><p>Persentase minggu dan bulan ini, serta rentetan hari terbaikmu.</p></div><img class="layar" loading="lazy" src="/unduh/ss-progres.webp" width="540" height="1110" alt="Layar progres 30 hari"></li>
     </ol>
   </div>
 </section>
 
-<section>
+<section id="fitur">
   <div class="isi">
-    <h2>Isinya apa saja</h2>
+    <h2>Semua fitur</h2>
+    <p>30 fitur. Yang bergambar diambil langsung dari aplikasi dengan data contoh.</p>
+    <h3 class="kelompok">Rutinitas harian</h3>
+    <div class="galeri">
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-kebiasaan.webp" width="360" height="740" alt="Layar Kebiasaan"><figcaption><strong>Kebiasaan</strong>Target harian, rutinitas berlangkah, templat siap pakai, dan arsip.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-menu.webp" width="360" height="740" alt="Layar Tombol tambah"><figcaption><strong>Tombol tambah</strong>Semua fitur terkumpul di satu tombol di tengah menu.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-jadwal.webp" width="360" height="740" alt="Layar Jadwal"><figcaption><strong>Jadwal</strong>Agenda menurut jam, pengingat, dan sinkron ke Google Calendar.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-fokus.webp" width="360" height="740" alt="Layar Timer fokus"><figcaption><strong>Timer fokus</strong>Hitung mundur yang otomatis tercatat ke kebiasaan.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-progres.webp" width="360" height="740" alt="Layar Progres"><figcaption><strong>Progres</strong>Konsistensi mingguan, bulanan, per kebiasaan, dan catatan harian.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-scan.webp" width="360" height="740" alt="Layar Scan teks"><figcaption><strong>Scan teks</strong>Tempel daftar atau kalimat, langsung jadi kebiasaan.</figcaption></figure>
+    </div>
+    <h3 class="kelompok">Ibadah</h3>
+    <div class="galeri">
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-ibadah.webp" width="360" height="740" alt="Layar Salat dan zikir"><figcaption><strong>Salat dan zikir</strong>Salat lima waktu, Jumat, istighfar, selawat, dan amalan sunnah.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-yasin.webp" width="360" height="740" alt="Layar Surat Yasin"><figcaption><strong>Surat Yasin</strong>Arab, latin, arti, penanda ayat, dan catatan tilawah.</figcaption></figure>
+    </div>
+    <h3 class="kelompok">Berhenti dari yang merusak</h3>
+    <div class="galeri">
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-pmo.webp" width="360" height="740" alt="Layar Stop PMO"><figcaption><strong>Stop PMO</strong>Hitungan hari, alasanmu, ayat dan doa saat ada dorongan.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-rokok.webp" width="360" height="740" alt="Layar Stop Merokok"><figcaption><strong>Stop Merokok</strong>Perkiraan uang hemat dan batang yang dihindari.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-judol.webp" width="360" height="740" alt="Layar Stop Judol"><figcaption><strong>Stop Judol</strong>Hari tanpa judi, uang yang tidak hilang, dan janji pribadi.</figcaption></figure>
+    </div>
+    <h3 class="kelompok">Sekolah, uang, dan kesehatan</h3>
+    <div class="galeri">
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-sekolah.webp" width="360" height="740" alt="Layar Kuliah dan sekolah"><figcaption><strong>Kuliah dan sekolah</strong>Jam berangkat, tugas, ujian, dan kunci layar saat belajar.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-uang.webp" width="360" height="740" alt="Layar Keuangan"><figcaption><strong>Keuangan</strong>Pemasukan, pengeluaran, saldo, dan batas bulanan.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-tidur.webp" width="360" height="740" alt="Layar Jam tidur"><figcaption><strong>Jam tidur</strong>Deteksi otomatis di Android, bisa dikoreksi sendiri.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-produk.webp" width="360" height="740" alt="Layar Scan produk"><figcaption><strong>Scan produk</strong>Foto kemasan skincare, disusun jadi urutan pagi dan malam.</figcaption></figure>
+    </div>
+    <h3 class="kelompok">Poin, akun, dan bantuan</h3>
+    <div class="galeri">
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-reward.webp" width="360" height="740" alt="Layar Misi dan reward"><figcaption><strong>Misi dan reward</strong>Poin, misi, hadiah, celengan, dan gelar.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-bagikan.webp" width="360" height="740" alt="Layar Kartu bagikan"><figcaption><strong>Kartu bagikan</strong>Pamerkan rentetan harimu sebagai gambar atau video.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-profil.webp" width="360" height="740" alt="Layar Profil"><figcaption><strong>Profil</strong>Foto, tema, warna sampul, cadangan, dan ekspor data.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-ai.webp" width="360" height="740" alt="Layar DailyChapter AI"><figcaption><strong>DailyChapter AI</strong>Tanya apa saja, kirim foto, dan biarkan AI mengisi fiturmu.</figcaption></figure>
+      <figure><img class="layar" loading="lazy" src="/unduh/ss-f-bantuan.webp" width="360" height="740" alt="Layar Bantuan"><figcaption><strong>Bantuan</strong>Jawaban pertanyaan umum dan uji pengingat.</figcaption></figure>
+    </div>
+    <h3 class="kelompok">Bersama teman dan khusus Android</h3>
     <div class="fitur">
-      <div><h3>Kebiasaan dan jadwal</h3><p>Target harian, rutinitas berlangkah, pengingat layar penuh, dan timer fokus.</p></div>
-      <div><h3>Kuliah dan sekolah</h3><p>Jam berangkat, jam mulai, tenggat tugas, dan mode belajar yang mengunci gangguan.</p></div>
-      <div><h3>Ibadah</h3><p>Salat, istighfar, selawat, zikir, doa, dan Surat Yasin.</p></div>
-      <div><h3>Berhenti</h3><p>Stop PMO, Stop Merokok, dan Stop Judol dengan hitungan hari serta ayat dan doa saat tergoda.</p></div>
-      <div><h3>Waktu layar</h3><p>Blokir aplikasi, situs dewasa dan judi, hitung video pendek, serta deteksi jam tidur. Khusus Android.</p></div>
-      <div><h3>DailyChapter AI</h3><p>Bertanya, membaca foto jadwal atau struk, dan membantu menyusun kebiasaan.</p></div>
-      <div><h3>Sosmed</h3><p>Unggahan per kategori, komunitas, bagikan ulang, dan pesan pribadi.</p></div>
-      <div><h3>Keuangan dan lainnya</h3><p>Catatan pemasukan dan pengeluaran, scan produk, cadangan cloud, serta ajak teman.</p></div>
+      <div><h3>Sosmed</h3><p>Unggah teks, foto, video, dan suara; suka, balas, simpan, ikuti, dan bagikan ulang.</p></div>
+      <div><h3>Komunitas</h3><p>Tiap kategori punya halaman sendiri dengan anggota dan urutan populer.</p></div>
+      <div><h3>Pesan pribadi</h3><p>Kirim pesan antar pengguna, dengan tombol blokir.</p></div>
+      <div><h3>Peringkat</h3><p>Bandingkan poin mingguan dan bulanan, ikut hanya kalau mau.</p></div>
+      <div><h3>Ajak teman</h3><p>Kode undangan otomatis: 100 poin untukmu, 50 untuk temanmu.</p></div>
+      <div><h3>Blokir aplikasi</h3><p>Pilih aplikasi, batas waktu harian, dan kunci selama waktu tertentu. Android.</p></div>
+      <div><h3>Filter dewasa dan judi</h3><p>Menutup situs 18+ dan judi online di browser umum. Android.</p></div>
+      <div><h3>Hitung video pendek</h3><p>Lihat berapa video digeser hari ini. Android.</p></div>
+      <div><h3>Pengingat layar penuh</h3><p>Seperti alarm, ikut diam saat HP mode senyap. Android.</p></div>
+      <div><h3>Cadangan</h3><p>Cloud otomatis dan Google Drive, bisa dimatikan.</p></div>
     </div>
   </div>
 </section>
