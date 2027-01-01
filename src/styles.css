@@ -1115,3 +1115,28 @@ body::after { bottom: 0; height: var(--bottom); }
 .dm .bubble small { display: block; margin-top: 2px; font-size: .68rem; opacity: .7; color: inherit; }
 .sos-head:has(.sos-actions) { grid-template-columns: 88px 1fr 88px; }
 .dm .chat .bubble { margin-bottom: 8px; }
+
+/* Surat Yasin */
+.arab { font-family: 'Scheherazade New', serif; line-height: 2.1; margin: 0; }
+.yasin-link { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); }
+.yasin-link span { display: grid; }
+.yasin-link small { color: var(--muted); }
+.yasin-cover { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 24px 16px; border-radius: 28px; color: #fff; background: linear-gradient(160deg, #1f5a49, #0f2e33); }
+.yasin-cover .arab { font-size: 3.4rem; line-height: 1.5; color: #ffe9a6; }
+.yasin-cover h1, .yasin-cover p { margin: 0; color: inherit; }
+.yasin-cover h1 { color: #fff; }
+.yasin-cover button { display: flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffe9a6; color: #14332c; font-weight: 700; }
+.yasin-bar { position: sticky; top: calc(var(--top) + 8px); z-index: 3; display: flex; gap: 6px; margin: 12px 0; padding: 6px; border-radius: 999px; background: var(--leaf); box-shadow: var(--lift-lg); }
+.yasin-bar button, .yasin-bar select { flex: 1; min-width: 0; width: auto; min-height: 40px; margin: 0; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); display: flex; justify-content: center; align-items: center; padding: 0 6px; font-weight: 600; }
+.yasin-bar button[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
+.yasin .bismillah { text-align: center; }
+.yasin ol { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 12px; }
+.yasin li { display: grid; gap: 10px; padding: 16px; border-radius: 22px; background: var(--leaf); box-shadow: var(--lift); border: 2px solid transparent; scroll-margin-top: calc(var(--top) + 70px); }
+.yasin li.marked { border-color: var(--pine); }
+.yasin li p { margin: 0; line-height: 1.7; }
+.yasin li p.arab { line-height: 2.2; text-align: right; }
+.yasin li p.arab span { color: var(--pine); }
+.yasin .latin { color: var(--pine); font-style: italic; }
+.yasin .num { justify-self: start; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); font-weight: 700; }
+.yasin .num[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
+.yasin-bar select { flex: 1.5; padding-left: 10px; }

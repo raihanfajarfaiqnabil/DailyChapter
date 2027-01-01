@@ -1,3 +1,4 @@
+import { BookOpen } from 'lucide-react';
 import { useState } from 'react';
 import { Check, Trophy } from 'lucide-react';
 import { BacaanList } from '../components/Bacaan';
@@ -18,6 +19,10 @@ export function Ibadah({ data, today }: { data: Data; today: string }) {
     <div className="page narrow">
       <header className="page-head"><h1>Ibadah</h1></header>
       <p className="muted">{ibadahPoints(data, date, date)} poin di hari ini, {full.size} hari salat lengkap</p>
+      <a className="card yasin-link" href="#/yasin">
+        <BookOpen size={24} />
+        <span><strong>Baca Surat Yasin</strong><small>83 ayat: Arab, latin, dan arti</small></span>
+      </a>
       <nav className="ibadah-week" aria-label="Tujuh hari terakhir">
         {week.map((d) => (
           <button key={d} aria-pressed={d === date} className={full.has(d) ? 'full' : ''} onClick={() => setPicked(d)}

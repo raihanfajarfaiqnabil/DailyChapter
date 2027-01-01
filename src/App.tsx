@@ -25,6 +25,7 @@ import { Block } from './pages/Block';
 import { Ai } from './pages/Ai';
 import { Sosmed } from './pages/Sosmed';
 import { Pesan } from './pages/Pesan';
+import { lazy, Suspense } from 'react';
 import { Privasi } from './pages/Privasi';
 import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
@@ -82,6 +83,8 @@ const useToday = () => {
   return today;
 };
 
+const Yasin = lazy(() => import('./pages/Yasin').then((m) => ({ default: m.Yasin })));
+
 export function App() {
   const data = useData();
   const today = useToday();
@@ -136,6 +139,7 @@ export function App() {
             : page === 'sekolah' ? <Sekolah data={data} />
             : page === 'privasi' ? <Privasi />
             : page === 'ai' ? <Ai data={data} />
+            : page === 'yasin' ? <Suspense fallback={<div className="card skeleton" aria-label="Memuat" />}><Yasin data={data} today={today} /></Suspense>
             : page === 'pesan' ? <Pesan />
             : page.startsWith('pesan/') ? <Pesan peer={page.slice(6)} />
             : page === 'sosmed' ? <Sosmed />
