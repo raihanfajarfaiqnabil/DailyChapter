@@ -831,7 +831,12 @@ dialog.sheet .icon-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 
 .guided-tap small { color: #fff; }
 
 /* Menu bawah: Beranda, Sosmed, tambah, AI, Profil */
-@media (max-width: 859px) { .nav a.to-ai, .nav a.to-profil { order: 3; } }
+@media (max-width: 859px) {
+  .nav a.to-ai, .nav a.to-reward, .nav a.to-profil { order: 3; }
+  .nav { left: 8px; right: 8px; gap: 0; padding: 6px 4px; }
+  .nav a { min-width: 0; font-size: .62rem; white-space: nowrap; }
+  .nav .nav-add { width: 52px; height: 52px; margin: 0 2px; }
+}
 
 /* Profil orang */
 .person { overflow: hidden; text-align: center; padding-top: 0 !important; }

@@ -45,8 +45,8 @@ const PAGES = [
   ['jadwal', 'Jadwal', CalendarClock, 'side'],
   ['sosmed', 'Sosmed', Users, ''],
   ['ai', 'AI', Sparkles, ''],
-  ['progres', 'Progres', ChartColumn, 'side'],
-  ['reward', 'Reward', Gift, 'side'],
+  ['progres', 'Progres', ChartColumn, ''],
+  ['reward', 'Reward', Gift, ''],
   ['produk', 'Scan', Camera, 'side'],
   ['profil', 'Profil', UserRound, ''],
 ] as const;
