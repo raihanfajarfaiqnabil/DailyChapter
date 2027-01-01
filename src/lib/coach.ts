@@ -30,7 +30,7 @@ export const progressSummary = (data: Data, today = toKey(new Date())) => {
   }));
   section('Tugas belum selesai:', Object.values(data.tasks ?? {}).filter((t) => !t.done && !t.gone).slice(0, 8).map((t) => `${t.text.slice(0, 60)} (${t.date})`));
   section('Tenggat:', schoolItems(data, 'due').filter(([, x]) => !x.done).slice(0, 6).map(([, x]) => `${x.title.slice(0, 60)} (${x.due})`));
-  section('Jadwal kuliah atau sekolah:', schoolItems(data, 'class').slice(0, 10).map(([, x]) => `${x.title.slice(0, 40)}: ${x.days?.map((d) => DAY_SHORT[d]).join(', ')} ${x.time}`));
+  section('Jadwal kuliah atau sekolah:', schoolItems(data, 'class').slice(0, 10).map(([, x]) => `${x.title.slice(0, 40)}: ${x.days?.map((d) => DAY_SHORT[d]).join(', ')} mulai ${x.time}`));
 
   const money = Object.values(data.money ?? {}).filter((x) => !x.gone && x.date.startsWith(today.slice(0, 7)));
   if (money.length) {

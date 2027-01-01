@@ -132,7 +132,7 @@ export function Block() {
       {!granted && (
         <section className="card">
           <h2>Izin dibutuhkan</h2>
-          <p>Supaya bisa memblokir, Android meminta izin aksesibilitas. Dengan izin itu DailyChapter melihat nama aplikasi yang dibuka dan alamat situs di browser. Tidak disimpan dan tidak dikirim ke mana pun.</p>
+          <p>Supaya bisa memblokir, Android meminta izin aksesibilitas. Dengan izin itu DailyChapter melihat nama aplikasi yang dibuka, alamat situs, dan bila filter 18+ atau judi menyala, teks halaman di browser. Tidak disimpan dan tidak dikirim ke mana pun.</p>
           <ol className="urge">
             <li>Ketuk Buka pengaturan.</li>
             <li>Pilih DailyChapter Blokir, lalu nyalakan.</li>

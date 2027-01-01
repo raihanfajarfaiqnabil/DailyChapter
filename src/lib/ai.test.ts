@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseActions } from './actions';
 // @ts-expect-error fungsi server ditulis dalam JavaScript
 import { ask, cleanImages, keys, open, questionId, seal } from '../../api/ai.js';
 
@@ -26,6 +27,15 @@ describe('server AI', () => {
     expect(open(sealed, 'rahasia')).toEqual({ q: 'pertanyaan' });
     expect(() => open(sealed, 'lain')).toThrow();
     expect(questionId('Apa itu Habit?', 'r')).toBe(questionId('  apa itu habit ', 'r'));
+  });
+});
+
+describe('memperbaiki lewat AI', () => {
+  it('ubah dan hapus cukup menunjuk nama lama, tanpa isian lengkap', () => {
+    const out = parseActions([{ type: 'class', title: 'Kalkulus', op: 'update', target: 'Kalkulus', time: '09:00' }, { type: 'task', title: 'Laporan', op: 'delete' }], '2027-01-01');
+    expect(out[0]).toMatchObject({ op: 'update', target: 'Kalkulus', time: '09:00', days: [] });
+    expect(out[1]).toMatchObject({ op: 'delete', target: 'Laporan' });
+    expect(parseActions([{ type: 'class', title: 'Kalkulus', time: '09:00' }], '2027-01-01')).toEqual([]);
   });
 });
 

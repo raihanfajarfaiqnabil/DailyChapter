@@ -5,12 +5,45 @@ import java.util.Locale;
 /** Aturan murni (tanpa Android) agar mudah diperiksa. */
 final class BlockRules {
     private static final String[] ADULT = { "porn", "xxx", "bokep", "xvideos", "xnxx", "xhamster", "hentai", "redtube", "bugil", "nsfw", "rule34",
-        "spankbang", "chaturbate", "stripchat", "onlyfans", "fansly", "nudes", "livejasmin", "bongacams", "javhd", "missav", "thisvid", "brazzers" };
+        "spankbang", "chaturbate", "stripchat", "onlyfans", "fansly", "nudes", "livejasmin", "bongacams", "javhd", "missav", "thisvid", "brazzers", "youporn", "tube8", "beeg.com", "thothub", "hanime", "javgg", "javlibrary", "indoxxx", "simontok", "memek", "ngentot" };
 
     /** Kata pencarian dewasa; harus utuh agar "java" atau "bertelanjang kaki" tidak kena. */
     private static final String[] ADULT_WORDS = { "porn", "porno", "bokep", "xxx", "hentai", "bugil", "telanjang", "ngentot", "nude", "nudes", "naked", "jav", "colmek", "coli" };
 
-    private static final String[] GAMBLING = { "slot", "judi", "togel", "gacor", "casino", "maxwin", "sbobet" };
+    private static final String[] GAMBLING = { "slot", "judi", "togel", "gacor", "casino", "maxwin", "sbobet", "pragmatic", "mahjongways", "pokerqq", "poker88", "dominoqq", "domino99",
+        "bandarq", "1xbet", "bet365", "idnplay", "idnslot", "toto4d", "4dtoto", "stake.com", "w88", "dewapoker", "agenbola" };
+
+    /** Kata yang hampir selalu dipakai halaman porno; satu dua kata saja bisa muncul di berita biasa. */
+    private static final String[] ADULT_PAGE = { "bokep", "porn", "porno", "xxx", "ngentot", "bugil", "memek", "kontol", "colmek", "hentai", "jav", "milf", "blowjob", "creampie", "sange" };
+    private static final String[] GAMBLING_PAGE = { "slot gacor", "maxwin", "scatter hitam", "slot88", "slot online", "situs slot", "daftar slot", "link alternatif", "anti rungkad",
+        "deposit pulsa", "toto macau", "togel", "bonus new member", "rtp live", "sbobet", "mahjong ways", "gates of olympus" };
+
+    /** "adult" atau "gambling" bila isi halaman jelas-jelas begitu; null bila tidak. */
+    static String pageKind(String text, boolean adult, boolean gambling) {
+        String s = text.toLowerCase(Locale.ROOT);
+        if (adult) {
+            java.util.Set<String> seen = new java.util.HashSet<>(java.util.Arrays.asList(s.split("[^a-z]+")));
+            int n = 0;
+            for (String word : ADULT_PAGE) if (seen.contains(word)) n++;
+            if (n >= 3) return "adult";
+        }
+        if (gambling) {
+            int n = 0;
+            for (String word : GAMBLING_PAGE) if (s.contains(word)) n++;
+            if (n >= 4) return "gambling";
+        }
+        return null;
+    }
+
+    /** Pencarian judi. "cara berhenti judi online" tetap boleh. */
+    static boolean gamblingSearch(String text) {
+        if (text == null) return false;
+        String s = text.toLowerCase(Locale.ROOT).replace('+', ' ').replace("%20", " ");
+        if (s.indexOf(' ') < 0 && s.indexOf("q=") < 0) return false;
+        if (s.contains("berhenti") || s.contains("bahaya") || s.contains("blokir")) return false;
+        for (String word : new String[] { "gacor", "maxwin", "sbobet", "togel", "slot88", "situs slot", "link slot", "daftar slot" }) if (s.contains(word)) return true;
+        return false;
+    }
 
     private BlockRules() {}
 

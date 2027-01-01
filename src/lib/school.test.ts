@@ -6,10 +6,15 @@ const data = (school: Record<string, SchoolItem>): Data => ({ version: 1, name: 
 // 4 Januari 2027 = Senin.
 
 describe('kuliah dan sekolah', () => {
-  it('mengingatkan 3, 2, 1 jam sebelum berangkat', () => {
+  it('jam berangkat mengikuti lama perjalanan, tanpa pengingat saat kelas mulai', () => {
+    const d = data({ a: { kind: 'class', title: 'Kalkulus', days: [1], time: '10:00', lead: 90, at: 1 } });
+    const list = schoolAlerts(d, new Date('2027-01-04T06:00:00'), 1);
+    expect(list.map((x) => `${x.at.getHours()}:${x.at.getMinutes()}`)).toEqual(['7:0', '8:0', '8:30']);
+  });
+  it('mengingatkan 3, 2, 1 jam sebelum mulai', () => {
     const d = data({ a: { kind: 'class', title: 'Kalkulus', days: [1], time: '10:00', at: 1 } });
     const list = schoolAlerts(d, new Date('2027-01-04T06:00:00'), 1);
-    expect(list.map((x) => x.at.getHours())).toEqual([7, 8, 9, 10]);
+    expect(list.map((x) => x.at.getHours())).toEqual([7, 8, 9]);
   });
   it('mengingatkan tenggat dan berhenti bila selesai', () => {
     const due: SchoolItem = { kind: 'due', title: 'Laporan', due: '2027-01-05T12:00', at: 1 };

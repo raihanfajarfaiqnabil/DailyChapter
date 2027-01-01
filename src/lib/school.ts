@@ -9,6 +9,14 @@ export const schoolItems = (data: Data, kind: SchoolItem['kind']): [string, Scho
 const at = (date: string, time: string) => new Date(`${date}T${time}:00`);
 const HOUR = 3_600_000;
 
+export const LEAD = 60;
+/** Jam berangkat: jam mulai dikurangi lama persiapan dan perjalanan. */
+export const departure = (x: Pick<SchoolItem, 'time' | 'lead'>) => {
+  const [h, m] = (x.time ?? '00:00').split(':').map(Number);
+  const total = (h * 60 + m - (x.lead ?? LEAD) + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+};
+
 export interface Alert { key: string; title: string; body: string; at: Date }
 
 /** Semua pengingat sekolah dalam `days` hari ke depan, urut waktu. */
@@ -26,10 +34,15 @@ export const schoolAlerts = (data: Data, from: Date, days = 7): Alert[] => {
       if (x.gone || !x.time || !x.days?.includes(weekday(date))) continue;
       const start = at(date, x.time).getTime();
       if (x.kind === 'class') {
-        for (const h of [3, 2, 1]) add(id, start - h * HOUR, x.title, `${h} jam lagi berangkat (jam ${x.time}).`);
-        add(id, start, x.title, 'Waktunya berangkat.');
+        // Semua pengingat jatuh sebelum kelas mulai: siap-siap dulu, lalu berangkat.
+        const go = start - (x.lead ?? LEAD) * 60_000;
+        for (const h of [3, 2, 1]) if (start - h * HOUR < go) add(id, start - h * HOUR, x.title, `${h} jam lagi mulai. Siap-siap, berangkat jam ${departure(x)}.`);
+        add(id, go, x.title, `Berangkat sekarang. Mulai jam ${x.time}.`);
       }
-      if (x.kind === 'study') add(id, start, x.title, `Waktu belajar dimulai sampai ${x.end}.`);
+      if (x.kind === 'study') {
+        add(id, start - HOUR, x.title, `1 jam lagi belajar (jam ${x.time}).`);
+        add(id, start, x.title, `Waktu belajar dimulai sampai ${x.end}.`);
+      }
     }
   }
   for (const [id, x] of Object.entries(data.school ?? {})) {

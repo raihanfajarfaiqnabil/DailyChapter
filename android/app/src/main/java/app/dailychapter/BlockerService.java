@@ -25,6 +25,12 @@ public class BlockerService extends AccessibilityService {
         BARS.put("com.duckduckgo.mobile.android", "com.duckduckgo.mobile.android:id/omnibarTextInput");
     }
 
+    /** Browser tanpa bilah alamat yang dikenal; isinya tetap diperiksa. */
+    private static final java.util.Set<String> OTHER_BROWSERS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "com.opera.mini.native", "com.UCMobile.intl", "mark.via.gp", "mark.via", "com.microsoft.bing", "com.yandex.browser", "com.heytap.browser",
+        "com.android.browser", "com.vivo.browser", "com.transsion.phoenix", "com.phoenix.browser", "acr.browser.lightning"));
+    private long scannedAt;
+
     private String raw = "";
     private String studySaved = "";
     private Study study = Study.parse("");
@@ -81,7 +87,18 @@ public class BlockerService extends AccessibilityService {
         }
 
         String bar = BARS.get(pkg);
-        if (bar == null || root == null) return;
+        if (root == null) return;
+        long at = SystemClock.elapsedRealtime();
+        // Situs dengan alamat acak tetap ketahuan dari isi halamannya.
+        if (filtering && (bar != null || OTHER_BROWSERS.contains(pkg)) && at > BlockedActivity.graceUntil && at - scannedAt > 1500) {
+            scannedAt = at;
+            String kind = BlockRules.pageKind(pageText(root), config.adult, config.gambling);
+            if (kind != null) {
+                block(pkg, "Halaman ini", over, false, kind);
+                return;
+            }
+        }
+        if (bar == null) return;
         List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(bar);
         if (nodes == null || nodes.isEmpty()) return;
         AccessibilityNodeInfo node = nodes.get(0);
@@ -92,8 +109,26 @@ public class BlockerService extends AccessibilityService {
         String host = BlockRules.host(text);
         if (config.adult && ((host != null && BlockRules.adult(host)) || BlockRules.adultSearch(text)))
             block(pkg, host != null ? host : "Pencarian ini", over, false, "adult");
-        else if (host != null && config.gambling && BlockRules.gambling(host)) block(pkg, host, over, false, "gambling");
+        else if (config.gambling && ((host != null && BlockRules.gambling(host)) || BlockRules.gamblingSearch(text)))
+            block(pkg, host != null ? host : "Pencarian ini", over, false, "gambling");
         else if (host != null && active && config.blocksSite(host)) block(pkg, host, over);
+    }
+
+    /** Teks yang terlihat di layar, dibatasi agar ringan. Dipakai sesaat, tidak disimpan. */
+    private static String pageText(AccessibilityNodeInfo root) {
+        StringBuilder out = new StringBuilder();
+        java.util.ArrayDeque<AccessibilityNodeInfo> queue = new java.util.ArrayDeque<>();
+        queue.add(root);
+        for (int seen = 0; !queue.isEmpty() && seen < 300 && out.length() < 8000; seen++) {
+            AccessibilityNodeInfo node = queue.poll();
+            if (node.getText() != null) out.append(node.getText()).append(' ');
+            if (node.getContentDescription() != null) out.append(node.getContentDescription()).append(' ');
+            for (int i = 0; i < node.getChildCount(); i++) {
+                AccessibilityNodeInfo child = node.getChild(i);
+                if (child != null && child.isVisibleToUser()) queue.add(child);
+            }
+        }
+        return out.toString();
     }
 
     /** Dihitung ulang paling sering tiap 30 detik agar ringan. */

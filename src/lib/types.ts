@@ -66,7 +66,8 @@ export interface SchoolItem {
   kind: 'class' | 'study' | 'due';
   title: string;
   days?: number[]; // 0 = Minggu
-  time?: string; // jam berangkat atau mulai belajar
+  time?: string; // jam mulai kelas atau belajar
+  lead?: number; // menit antara berangkat dan mulai kelas (bawaan 60)
   end?: string;
   due?: string; // YYYY-MM-DDTHH:mm
   done?: boolean;

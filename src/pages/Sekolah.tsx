@@ -1,12 +1,12 @@
 import { AiEntry } from '../components/AiEntry';
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpenCheck, Check, Lock, X } from 'lucide-react';
+import { BookOpenCheck, Check, Lock, Pencil, X } from 'lucide-react';
 import { toast } from '../components/Toaster';
 import { Blocker, type App } from '../lib/block';
 import { DAY_SHORT, format } from '../lib/date';
 import { isNative } from '../lib/native';
 import { askPermission } from '../lib/reminders';
-import { activeStudy, schoolItems } from '../lib/school';
+import { activeStudy, departure, LEAD, schoolItems } from '../lib/school';
 import { changeSchool, saveSchool } from '../lib/store';
 import { loadStudy, saveStudyLocal, syncStudy } from '../lib/study';
 import type { Data, SchoolItem } from '../lib/types';
@@ -22,6 +22,8 @@ export function Sekolah({ data }: { data: Data }) {
   const [time, setTime] = useState('');
   const [end, setEnd] = useState('');
   const [due, setDue] = useState('');
+  const [go, setGo] = useState('');
+  const [editing, setEditing] = useState('');
   const [study, setStudy] = useState(loadStudy);
   const [apps, setApps] = useState<App[]>([]);
   const [granted, setGranted] = useState(true);
@@ -41,10 +43,23 @@ export function Sekolah({ data }: { data: Data }) {
   const manual = study.until > now.getTime();
   const locked = !!running || manual;
 
+  const clear = () => { setEditing(''); setTitle(''); setDue(''); setGo(''); setTime(''); setEnd(''); };
+  const edit = (id: string, x: SchoolItem) => {
+    setEditing(id);
+    setTitle(x.title);
+    setDays(x.days ?? []);
+    setTime(x.time ?? '');
+    setEnd(x.end ?? '');
+    setDue(x.due ?? '');
+    setGo(x.kind === 'class' ? departure(x) : '');
+    document.querySelector('.money-form')?.scrollIntoView({ behavior: 'smooth' });
+  };
   const add = async (item: Omit<SchoolItem, 'at'>) => {
-    saveSchool(item);
-    setTitle('');
-    setDue('');
+    if (editing) {
+      changeSchool(editing, item);
+      toast('Perubahan disimpan.');
+    } else saveSchool(item);
+    clear();
     if (!(await askPermission())) toast('Izinkan notifikasi agar pengingat muncul.');
   };
   const submit = (e: FormEvent) => {
@@ -58,7 +73,10 @@ export function Sekolah({ data }: { data: Data }) {
     if (!days.length || !time || (tab === 'Belajar' && (!end || end === time))) return toast('Pilih hari dan jamnya.');
     if (tab === 'Jadwal') {
       if (!name) return toast('Isi nama mata kuliah atau pelajaran.');
-      void add({ kind: 'class', title: name, days, time });
+      const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+      const lead = go ? (minutes(time) - minutes(go) + 1440) % 1440 : LEAD;
+      if (lead < 1 || lead > 360) return toast('Jam berangkat harus sebelum jam mulai, paling lama 6 jam.');
+      void add({ kind: 'class', title: name, days, time, lead });
     } else void add({ kind: 'study', title: name || 'Belajar', days, time, end });
   };
   const updateStudy = (next: Partial<typeof study>) => {
@@ -78,7 +96,7 @@ export function Sekolah({ data }: { data: Data }) {
       <header className="page-head"><h1>Kuliah & sekolah</h1></header>
       <AiEntry topic="sekolah" title="Isi jadwal dengan AI" hint="Kirim foto jadwal kuliah atau sekolahmu" />
       <div className="segmented" role="group" aria-label="Bagian">
-        {TABS.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
+        {TABS.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); clear(); }}>{t}</button>)}
       </div>
 
       {tab === 'Belajar' && (
@@ -118,8 +136,9 @@ export function Sekolah({ data }: { data: Data }) {
               <span className={x.done ? 'done' : ''}>
                 <strong>{x.title}</strong>
                 <small>{x.kind === 'due' ? `${format(x.due!.slice(0, 10), { weekday: 'short', day: 'numeric', month: 'short' })}, ${x.due!.slice(11)}`
-                  : x.kind === 'class' ? `${dayText(x.days)}, berangkat ${x.time}` : `${dayText(x.days)}, ${x.time} sampai ${x.end}`}</small>
+                  : x.kind === 'class' ? `${dayText(x.days)}, berangkat ${departure(x)}, mulai ${x.time}` : `${dayText(x.days)}, ${x.time} sampai ${x.end}`}</small>
               </span>
+              <button className="drop" disabled={x.kind === 'study' && locked} aria-label={`Ubah ${x.title}`} onClick={() => edit(id, x)}><Pencil size={15} /></button>
               <button className="drop" disabled={x.kind === 'study' && locked} aria-label={`Hapus ${x.title}`} onClick={() => confirm(`Hapus ${x.title}?`) && changeSchool(id, { gone: true })}><X size={16} /></button>
             </li>
           ))}
@@ -137,13 +156,15 @@ export function Sekolah({ data }: { data: Data }) {
               {ORDER.map((d) => <button type="button" key={d} aria-pressed={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{DAY_SHORT[d]}</button>)}
             </div>
             <div className="times">
-              <label>{tab === 'Jadwal' ? 'Jam berangkat' : 'Mulai'}<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+              <label>{tab === 'Jadwal' ? 'Jam mulai' : 'Mulai'}<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+              {tab === 'Jadwal' && <label>Jam berangkat<input type="time" value={go} onChange={(e) => setGo(e.target.value)} /></label>}
               {tab === 'Belajar' && <label>Selesai<input type="time" value={end} onChange={(e) => setEnd(e.target.value)} /></label>}
             </div>
           </>
         )}
-        <button className="primary">Tambah</button>
-        <p className="muted">{tab === 'Jadwal' ? 'Pengingat berbunyi 3, 2, dan 1 jam sebelum berangkat, lalu saat berangkat.'
+        <button className="primary">{editing ? 'Simpan perubahan' : 'Tambah'}</button>
+        {editing && <button type="button" className="link" onClick={clear}>Batal mengubah</button>}
+        <p className="muted">{tab === 'Jadwal' ? 'Jam berangkat boleh kosong (dianggap 1 jam sebelum mulai). Pengingat siap-siap 3, 2, dan 1 jam sebelum mulai, lalu saat waktunya berangkat.'
           : tab === 'Belajar' ? 'Selama jam belajar, aplikasi lain dikunci. Telepon, jam, keyboard, dan Setelan tetap bisa dibuka.'
           : 'Diingatkan sehari sebelumnya dan 3 jam sebelum tenggat.'}</p>
       </form>

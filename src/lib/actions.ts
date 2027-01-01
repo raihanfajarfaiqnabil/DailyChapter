@@ -1,9 +1,9 @@
 import { newHabit } from '../components/HabitForm';
 import { DAY_SHORT, toKey } from './date';
-import { addExpense, addTask, aiPrefs, getData, saveAi, saveHabit, saveSchool } from './store';
+import { addExpense, addTask, aiPrefs, changeSchool, changeTask, getData, removeExpense, saveAi, saveHabit, saveSchool, withStatus } from './store';
 
 export type ActionType = 'class' | 'study' | 'due' | 'task' | 'habit' | 'expense' | 'income' | 'memory';
-export interface Action { type: ActionType; title: string; days: number[]; time: string; end: string; date: string; amount: number }
+export interface Action { type: ActionType; title: string; days: number[]; time: string; end: string; date: string; amount: number; op?: 'update' | 'delete'; target?: string; lead?: number }
 
 export const ACTION_LABEL: Record<ActionType, string> = { class: 'Jadwal kuliah', study: 'Jam belajar', due: 'Tenggat', task: 'Tugas', habit: 'Kebiasaan', expense: 'Pengeluaran', income: 'Pemasukan', memory: 'Ingat ini' };
 
@@ -21,6 +21,11 @@ export const parseActions = (raw: unknown, today = toKey(new Date())): Action[] 
       type, title, days, time: TIME.test(x.time) ? x.time : '', end: TIME.test(x.end) ? x.end : '',
       date: isDate(x.date) ? x.date : '', amount: Number.isFinite(x.amount) && x.amount > 0 && x.amount < 1e12 ? Math.round(x.amount) : 0,
     };
+    if (Number.isInteger(x.lead) && x.lead > 0 && x.lead <= 360) a.lead = x.lead;
+    // Perbaikan atau penghapusan cukup menunjuk catatan lama; isian kosong berarti tidak diubah.
+    if (x.op === 'update' || x.op === 'delete') {
+      return [{ ...a, op: x.op, target: (typeof x.target === 'string' && x.target.trim().slice(0, 200)) || title }];
+    }
     if (type === 'class' && (!days.length || !a.time)) return [];
     if (type === 'study' && (!days.length || !a.time || !a.end)) return [];
     if (type === 'due' && !a.date) return [];
@@ -30,21 +35,83 @@ export const parseActions = (raw: unknown, today = toKey(new Date())): Action[] 
   }).slice(0, 40);
 
 export const describe = (a: Action) => [
-  ACTION_LABEL[a.type],
+  a.op ? `${a.op === 'delete' ? 'Hapus' : 'Ubah'} ${ACTION_LABEL[a.type].toLowerCase()} "${a.target}"` : ACTION_LABEL[a.type],
+  a.lead ? `berangkat ${a.lead} menit sebelumnya` : '',
   a.days.length ? a.days.map((d) => DAY_SHORT[d]).join(', ') : '',
   a.date, a.time && (a.end ? `${a.time} sampai ${a.end}` : a.time),
   a.amount ? `Rp${a.amount.toLocaleString('id-ID')}` : '',
 ].filter(Boolean).join(', ');
 
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Ubah atau hapus catatan yang namanya cocok; mengembalikan jumlah yang kena. */
+const revise = (a: Action) => {
+  const data = getData();
+  const target = a.target!;
+  const remove = a.op === 'delete';
+  const renamed = same(a.title, target) ? undefined : a.title;
+  if (a.type === 'class' || a.type === 'study' || a.type === 'due') {
+    let found = Object.entries(data.school ?? {}).filter(([, x]) => !x.gone && x.kind === a.type && same(x.title, target));
+    // Nama sama di beberapa hari: pilih yang harinya disebut, bila ada.
+    const onDay = found.filter(([, x]) => x.days?.some((d) => a.days.includes(d)));
+    if (onDay.length) found = onDay;
+    for (const [id, x] of found) {
+      changeSchool(id, remove ? { gone: true } : {
+        ...(renamed ? { title: renamed } : {}),
+        ...(a.days.length ? { days: a.days } : {}),
+        ...(a.time && a.type !== 'due' ? { time: a.time } : {}),
+        ...(a.end && a.type === 'study' ? { end: a.end } : {}),
+        ...(a.lead && a.type === 'class' ? { lead: a.lead } : {}),
+        ...(a.type === 'due' && (a.date || a.time) ? { due: `${a.date || x.due!.slice(0, 10)}T${a.time || x.due!.slice(11)}` } : {}),
+      });
+    }
+    return found.length;
+  }
+  if (a.type === 'task') {
+    const found = Object.entries(data.tasks ?? {}).filter(([, t]) => !t.gone && same(t.text, target));
+    for (const [id] of found) changeTask(id, remove ? { gone: true } : { ...(renamed ? { text: renamed } : {}), ...(a.date ? { date: a.date } : {}) });
+    return found.length;
+  }
+  if (a.type === 'habit') {
+    const found = data.habits.filter((h) => h.status === 'active' && same(h.name, target));
+    // Dihapus lewat AI berarti diarsipkan, agar riwayatnya tidak hilang.
+    for (const h of found) {
+      saveHabit(remove ? withStatus(h, 'archived', toKey(new Date())) : {
+        ...h, ...(renamed ? { name: renamed } : {}), ...(a.days.length ? { schedule: { type: 'days', days: a.days } } : {}), ...(a.time ? { reminder: a.time } : {}),
+      });
+    }
+    return found.length;
+  }
+  if (a.type === 'memory') {
+    const { memory } = aiPrefs(data);
+    const kept = memory.filter((m) => !same(m, target));
+    if (kept.length === memory.length) return 0;
+    saveAi({ memory: remove ? kept : [...kept, a.title] });
+    return 1;
+  }
+  // Keuangan: hanya catatan terbaru yang namanya cocok.
+  const found = Object.entries(data.money ?? {}).filter(([, x]) => !x.gone && same(x.label, target) && (x.type === 'in') === (a.type === 'income'))
+    .sort(([, x], [, y]) => y.at - x.at)[0];
+  if (!found) return 0;
+  const [id, x] = found;
+  removeExpense(id);
+  if (!remove) addExpense(a.amount || x.amount, renamed ?? x.label, a.date || x.date, { ...(x.type ? { type: x.type } : {}), ...(x.cat ? { cat: x.cat } : {}) });
+  return 1;
+};
+
 /** Simpan ke data aplikasi; sinkron cloud dan pengingat mengikuti otomatis. Yang sudah ada dilewati. */
 export const applyActions = (actions: Action[]) => {
   let saved = 0;
   for (const a of actions) {
+    if (a.op) {
+      if (revise(a)) saved++;
+      continue;
+    }
     const data = getData();
     const school = Object.values(data.school ?? {}).filter((x) => !x.gone && x.kind === a.type && x.title === a.title);
     if (a.type === 'class' || a.type === 'study') {
       if (school.some((x) => x.time === a.time && String(x.days) === String(a.days))) continue;
-      saveSchool({ kind: a.type, title: a.title, days: a.days, time: a.time, ...(a.type === 'study' ? { end: a.end } : {}) });
+      saveSchool({ kind: a.type, title: a.title, days: a.days, time: a.time, ...(a.lead && a.type === 'class' ? { lead: a.lead } : {}), ...(a.type === 'study' ? { end: a.end } : {}) });
     } else if (a.type === 'due') {
       const due = `${a.date}T${a.time || '23:59'}`;
       if (school.some((x) => x.due === due)) continue;

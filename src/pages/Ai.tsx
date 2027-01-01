@@ -125,7 +125,11 @@ export function Ai({ data }: { data: Data }) {
     setBusy(true);
     try {
       const { library: _, at: __, ...prefs } = aiPrefs(data);
-      const answer = await (await import('../lib/chat')).askAi([...next.slice(0, -1), { role: 'user', text: full.slice(0, 4000) }], {
+      const answer = await (await import('../lib/chat')).askAi([
+        // AI perlu tahu apa yang sudah ia siapkan agar bisa memperbaikinya.
+        ...next.slice(0, -1).map((m) => (m.actions?.length ? { ...m, text: `${m.text}\n(Catatan yang disiapkan: ${m.actions.map((a) => `${a.title}, ${describe(a)}`).join('; ')}. ${m.saved ? 'Sudah disimpan.' : 'Belum disimpan.'})` } : m)),
+        { role: 'user', text: full.slice(0, 4000) },
+      ], {
         mode, topic, deep, prefs, images, context: share ? progressSummary(data) : '',
       });
       write(chat, [...next, answer]);
@@ -199,7 +203,7 @@ export function Ai({ data }: { data: Data }) {
     if (actions.some((a) => a.time)) void askPermission();
     const count = applyActions(actions);
     write(current, messages.map((m, i) => (i === index ? { ...m, saved: true } : m)));
-    toast(count ? `${count} catatan disimpan.` : 'Semua sudah ada sebelumnya.');
+    toast(count ? `${count} catatan diterapkan.` : actions.some((a) => a.op) ? 'Catatan yang dimaksud tidak ditemukan. Sebutkan namanya persis.' : 'Semua sudah ada sebelumnya.');
   };
   const drop = (index: number, item: number) => write(current, messages.map((m, i) => (i === index ? { ...m, actions: m.actions!.filter((_, k) => k !== item) } : m)));
 
@@ -279,7 +283,7 @@ export function Ai({ data }: { data: Data }) {
                     {!m.saved && <button onClick={() => drop(i, k)} aria-label={`Buang ${a.title}`}><X size={16} /></button>}
                   </div>
                 ))}
-                <button className="primary" disabled={m.saved} onClick={() => save(i)}>{m.saved ? <><Check size={18} /> Tersimpan</> : `Simpan ${m.actions.length} catatan`}</button>
+                <button className="primary" disabled={m.saved} onClick={() => save(i)}>{m.saved ? <><Check size={18} /> Tersimpan</> : m.actions.some((a) => a.op) ? `Terapkan ${m.actions.length} perubahan` : `Simpan ${m.actions.length} catatan`}</button>
               </div>
             )}
           </div>
