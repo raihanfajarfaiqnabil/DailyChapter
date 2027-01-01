@@ -1,3 +1,4 @@
+import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { StartDate, StopTools } from '../components/Stop';
 import { saveStop, useData } from '../lib/store';
@@ -18,6 +19,7 @@ export function Smoke({ today }: { today: string }) {
   if (!state) return (
     <div className="page narrow">
       <header className="page-head"><h1>Stop Merokok</h1></header>
+      <AiEntry topic="rokok" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita kapan biasanya kamu ingin merokok" />
       <form className="card money-form" onSubmit={(e) => {
         e.preventDefault();
         const n = Math.round(Number(sticks));
@@ -39,6 +41,7 @@ export function Smoke({ today }: { today: string }) {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>Stop Merokok</h1></header>
+      <AiEntry topic="rokok" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita kapan biasanya kamu ingin merokok" />
       <section className="card pmo-count">
         <strong>{days}</strong>
         <p>hari tanpa rokok</p>

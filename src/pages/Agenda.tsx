@@ -50,7 +50,7 @@ export function Agenda({ data, today, onNew, onEdit }: { data: Data; today: stri
         <h1>Jadwal</h1>
         <button className="primary" onClick={onNew}><Plus size={18} /> Tambah</button>
       </header>
-      <AiEntry title="Susun jadwal dengan AI" hint="Ceritakan kegiatanmu, misalnya: gym tiap Senin dan Rabu jam 17" />
+      <AiEntry topic="jadwal" title="Susun jadwal dengan AI" hint="Ceritakan kegiatanmu, misalnya: gym tiap Senin dan Rabu jam 17" />
       <nav className="daypick" aria-label="Tujuh hari ke depan">
         {days.map((d) => (
           <button key={d} aria-pressed={d === date} onClick={() => setPicked(d)} aria-label={format(d, { weekday: 'long', day: 'numeric', month: 'long' })}>

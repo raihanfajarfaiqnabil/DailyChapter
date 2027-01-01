@@ -76,7 +76,7 @@ export function Sekolah({ data }: { data: Data }) {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>Kuliah & sekolah</h1></header>
-      <AiEntry title="Isi jadwal dengan AI" hint="Kirim foto jadwal kuliah atau sekolahmu" />
+      <AiEntry topic="sekolah" title="Isi jadwal dengan AI" hint="Kirim foto jadwal kuliah atau sekolahmu" />
       <div className="segmented" role="group" aria-label="Bagian">
         {TABS.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
       </div>

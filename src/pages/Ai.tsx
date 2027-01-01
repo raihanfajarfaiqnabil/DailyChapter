@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BookOpen, CalendarPlus, Check, Languages, Menu, Mic, Plus, ReceiptText, SendHorizontal, Sparkles, SquarePen, Target, X } from 'lucide-react';
-import { HINT } from '../components/AiEntry';
+import { HINT, TOPIC } from '../components/AiEntry';
 import { toast } from '../components/Toaster';
 import { applyActions, describe } from '../lib/actions';
 import type { Image, Message } from '../lib/chat';
 import { MODES, progressSummary, type Mode } from '../lib/coach';
 import { format, toKey } from '../lib/date';
+import { tidy } from '../lib/tidy';
 import { shrink } from '../lib/media';
 import { chatQuota, EXTRA_CHATS } from '../lib/quota';
 import { askPermission } from '../lib/reminders';
@@ -26,6 +27,8 @@ const IDEAS = [
   { icon: Languages, text: 'Latih aku percakapan bahasa Inggris' },
   { icon: BookOpen, text: 'Uji aku dengan lima soal' },
 ];
+
+const SHARED = 'Kebiasaan, target berhenti (termasuk PMO, rokok, judi), tugas, jadwal, dan keuangan bulan ini dikirim ke Google Gemini. Catatan harian tidak ikut.';
 
 const read = <T,>(key: string, fallback: T): T => {
   try {
@@ -62,6 +65,7 @@ export function Ai({ data }: { data: Data }) {
   const [panel, setPanel] = useState(false);
   const [listening, setListening] = useState(false);
   const [hint] = useState(() => sessionStorage.getItem(HINT) ?? '');
+  const [topic] = useState(() => sessionStorage.getItem(TOPIC) ?? '');
   const [mode, setMode] = useState<Mode>(() => MODES.find((m) => m.id === localStorage.getItem(MODE))?.id ?? 'umum');
   const [share, setShare] = useState(() => localStorage.getItem(SHARE) === '1');
   const end = useRef<HTMLDivElement>(null);
@@ -71,7 +75,7 @@ export function Ai({ data }: { data: Data }) {
   const left = Math.max(0, chatQuota(data, today) - used);
 
   useEffect(() => void loadCloud(), []);
-  useEffect(() => sessionStorage.removeItem(HINT), []);
+  useEffect(() => { sessionStorage.removeItem(HINT); sessionStorage.removeItem(TOPIC); }, []);
   useEffect(() => {
     localStorage.setItem(CHAT, JSON.stringify(messages.slice(-40)));
     end.current?.scrollIntoView({ block: 'end' });
@@ -89,7 +93,7 @@ export function Ai({ data }: { data: Data }) {
     setImage(null);
     setBusy(true);
     try {
-      const answer = await (await import('../lib/chat')).askAi(next, mode, share ? progressSummary(data) : '', photo ? { mime: photo.mime, data: photo.data } : undefined);
+      const answer = await (await import('../lib/chat')).askAi(next, mode, share ? progressSummary(data) : '', photo ? { mime: photo.mime, data: photo.data } : undefined, topic);
       setMessages([...next, answer]);
       setUsed(used + 1);
       localStorage.setItem(USED, JSON.stringify({ day: today, n: used + 1 }));
@@ -160,7 +164,7 @@ export function Ai({ data }: { data: Data }) {
           </div>
           <label className="share">
             <input type="checkbox" checked={share} onChange={(e) => { localStorage.setItem(SHARE, e.target.checked ? '1' : '0'); setShare(e.target.checked); }} />
-            <span>Sertakan progresku<small>Nama kebiasaan, status hari ini, dan poin dikirim ke Google Gemini bersama pertanyaan.</small></span>
+            <span>Sertakan dataku<small>{SHARED}</small></span>
           </label>
           <button className="link" onClick={() => {
             if (balance(data) < EXTRA_CHATS.cost) return toast(`Perlu ${EXTRA_CHATS.cost} poin.`);
@@ -172,6 +176,12 @@ export function Ai({ data }: { data: Data }) {
         {!messages.length && (
           <div className="gpt-hello">
             <h1>{hint || `${format(today, { weekday: 'long' })}! Apa rencananya?`}</h1>
+            {!share && (
+              <div className="card consent">
+                <p><strong>Biar AI paham kondisimu</strong>{SHARED} Jawabannya ikut tersimpan terenkripsi.</p>
+                <button className="primary" onClick={() => { localStorage.setItem(SHARE, '1'); setShare(true); }}>Izinkan</button>
+              </div>
+            )}
             <div className="ideas">
               {IDEAS.map(({ icon: Icon, text: idea, photo }) => (
                 <button key={idea} onClick={() => (photo ? picker.current?.click() : void send(idea))}><Icon size={19} />{idea}</button>
@@ -182,7 +192,7 @@ export function Ai({ data }: { data: Data }) {
         {messages.map((m, i) => (
           <div key={i} className={`bubble ${m.role}`}>
             {m.photo && <small>Foto terkirim</small>}
-            {m.text.replace(/\*\*(.+?)\*\*/g, '$1')}
+            {m.role === 'ai' ? tidy(m.text) : m.text}
             {m.cached && <small>Jawaban tersimpan</small>}
             {!!m.actions?.length && (
               <div className="proposals">

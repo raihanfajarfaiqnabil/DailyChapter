@@ -1,3 +1,4 @@
+import { AiEntry } from '../components/AiEntry';
 import { useEffect, useState } from 'react';
 import { StartDate, StopTools } from '../components/Stop';
 import { saveStop, useData } from '../lib/store';
@@ -22,6 +23,7 @@ export function Pmo({ today }: { today: string }) {
   if (!state) return (
     <div className="page narrow">
       <header className="page-head"><h1>Stop PMO</h1></header>
+      <AiEntry topic="pmo" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita apa yang biasanya jadi pemicunya" />
       <section className="card">
         <p>Hitung hari bersihmu. Sudah mulai dari kemarin atau lebih lama? Mundurkan tanggalnya. Tersimpan di akunmu tanpa enkripsi.</p>
         <StartDate value={since} today={today} onChange={setSince} />
@@ -35,6 +37,7 @@ export function Pmo({ today }: { today: string }) {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>Stop PMO</h1></header>
+      <AiEntry topic="pmo" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita apa yang biasanya jadi pemicunya" />
       <section className="card pmo-count">
         <strong>{days}</strong>
         <p>hari bersih</p>

@@ -1,3 +1,4 @@
+import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { StartDate, StopTools } from '../components/Stop';
 import { saveStop, useData } from '../lib/store';
@@ -22,7 +23,10 @@ export function Judol({ today }: { today: string }) {
   const [since, setSince] = useState(today);
   const [cost, setCost] = useState('');
   const save = (s: Omit<Stop, 'at'>) => saveStop('judol', s);
-  const header = <header className="page-head"><h1>Stop Judol</h1></header>;
+  const header = <>
+    <header className="page-head"><h1>Stop Judol</h1></header>
+    <AiEntry topic="judol" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita apa yang bikin ingin main lagi" />
+  </>;
 
   if (!state) return (
     <div className="page narrow">
