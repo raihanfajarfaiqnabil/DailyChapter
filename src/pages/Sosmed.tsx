@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Plus, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Plus, RefreshCw, Search } from 'lucide-react';
 import { Composer } from '../components/Composer';
 import { Avatar, PostCard } from '../components/PostCard';
-import { arrange, CATEGORIES, episodes } from '../lib/feed';
+import { arrange, CATEGORIES, episodes, search } from '../lib/feed';
+import { toggleSocial, useData } from '../lib/store';
 import { loadCloud, useSession } from '../lib/session';
 import type { Feed, Post } from '../lib/social';
 
@@ -38,7 +39,10 @@ export function Sosmed({ author }: { author?: string }) {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [error, setError] = useState(false);
   const [category, setCategory] = useState('');
-  const [video, setVideo] = useState(false);
+  const [tab, setTab] = useState<'all' | 'follow' | 'saved' | 'video'>('all');
+  const [query, setQuery] = useState('');
+  const social = useData().social;
+  const video = tab === 'video';
   const [series, setSeries] = useState<{ uid: string; name: string } | null>(null);
   const [writing, setWriting] = useState(false);
   const [hidden, setHidden] = useState<string[]>(() => JSON.parse(localStorage.getItem(HIDDEN) ?? '[]'));
@@ -57,7 +61,11 @@ export function Sosmed({ author }: { author?: string }) {
 
   const me = user?.uid ?? null;
   const all = feed?.posts ?? [];
-  const list = series ? episodes(all, series.uid, series.name) : arrange(author ? all.filter((p) => p.uid === author) : all, category, author ? [] : hidden, Date.now());
+  const pool = author ? all.filter((p) => p.uid === author)
+    : tab === 'follow' ? all.filter((p) => social?.follow.includes(p.uid))
+      : tab === 'saved' ? all.filter((p) => social?.saved.includes(p.id)) : all;
+  const list = series ? episodes(all, series.uid, series.name) : arrange(author ? pool : search(pool, query), author ? '' : category, author ? [] : hidden, Date.now());
+  const following = !!author && !!social?.follow.includes(author);
   const profile = author ? feed?.profiles[author] : undefined;
   const authorName = profile?.name || all.find((p) => p.uid === author)?.name || 'Pengguna';
   const hide = (uid: string) => {
@@ -80,12 +88,15 @@ export function Sosmed({ author }: { author?: string }) {
           <h2>{authorName}</h2>
           {profile?.bio && <p>{profile.bio}</p>}
           <p className="muted">{all.filter((p) => p.uid === author).length} unggahan</p>
+          {author !== me && <button className={following ? 'follow on' : 'primary follow'} aria-pressed={following} onClick={() => toggleSocial('follow', author)}>{following ? 'Mengikuti' : 'Ikuti'}</button>}
         </section>
       ) : !series && (
         <>
+          <label className="find"><Search size={18} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari unggahan atau nama" aria-label="Cari" /></label>
           <div className="segmented" role="group" aria-label="Tampilan">
-            <button aria-pressed={!video} onClick={() => setVideo(false)}>Untukmu</button>
-            <button aria-pressed={video} onClick={() => setVideo(true)}>Video</button>
+            {([['all', 'Untukmu'], ['follow', 'Mengikuti'], ['saved', 'Tersimpan'], ['video', 'Video']] as const).map(([id, label]) => (
+              <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+            ))}
           </div>
           <div className="chips" role="group" aria-label="Kategori">
             {['', ...CATEGORIES].map((c) => <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}>{c || 'Semua'}</button>)}
@@ -102,9 +113,12 @@ export function Sosmed({ author }: { author?: string }) {
         <>
           {list.map((p) => (
             <PostCard key={p.id} post={p} me={me} profile={feed.profiles[p.uid]} likes={feed.likes[p.id] ?? {}} comments={feed.comments[p.id] ?? []}
-              onSeries={() => setSeries({ uid: p.uid, name: p.series! })} onChange={() => void load()} onHide={hide} />
+              saved={!!social?.saved.includes(p.id)} onSeries={() => setSeries({ uid: p.uid, name: p.series! })} onChange={() => void load()} onHide={hide} />
           ))}
-          {!list.length && <p className="muted empty">Belum ada unggahan di sini. Jadilah yang pertama.</p>}
+          {!list.length && <p className="muted empty">{query && !author ? 'Tidak ada yang cocok dengan pencarian.'
+            : !author && tab === 'follow' ? 'Belum ada unggahan dari akun yang kamu ikuti. Buka profil seseorang lalu ketuk Ikuti.'
+              : !author && tab === 'saved' ? 'Belum ada yang disimpan. Ketuk ikon pembatas buku pada unggahan.'
+                : 'Belum ada unggahan di sini. Jadilah yang pertama.'}</p>}
         </>
       ))}
 

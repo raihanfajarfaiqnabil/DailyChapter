@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SendHorizontal, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from '../components/Toaster';
 import type { Message } from '../lib/chat';
+import { MODES, progressSummary, type Mode } from '../lib/coach';
 import { toKey } from '../lib/date';
 import { chatQuota, EXTRA_CHATS } from '../lib/quota';
 import { balance } from '../lib/rewards';
@@ -12,7 +13,8 @@ import type { Data } from '../lib/types';
 const CHAT = 'dailychapter:ai';
 const USED = 'dailychapter:ai-pakai';
 const AGREE = 'dailychapter:ai-setuju';
-const IDEAS = ['Buatkan jadwal pagi yang realistis', 'Latih aku percakapan bahasa Inggris', 'Cara konsisten membangun kebiasaan', 'Semangati aku hari ini'];
+const MODE = 'dailychapter:ai-mode';
+const SHARE = 'dailychapter:ai-progres';
 
 const read = <T,>(key: string, fallback: T): T => {
   try {
@@ -28,6 +30,8 @@ export function Ai({ data }: { data: Data }) {
   const [messages, setMessages] = useState<Message[]>(() => read(CHAT, []));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<Mode>(() => MODES.find((m) => m.id === localStorage.getItem(MODE))?.id ?? 'umum');
+  const [share, setShare] = useState(() => localStorage.getItem(SHARE) === '1');
   const end = useRef<HTMLDivElement>(null);
   const today = toKey(new Date());
   const [used, setUsed] = useState(() => { const u = read(USED, { day: '', n: 0 }); return u.day === toKey(new Date()) ? u.n : 0; });
@@ -49,7 +53,7 @@ export function Ai({ data }: { data: Data }) {
     setText('');
     setBusy(true);
     try {
-      const answer = await (await import('../lib/chat')).askAi(next);
+      const answer = await (await import('../lib/chat')).askAi(next, mode, share ? progressSummary(data) : '');
       setMessages([...next, answer]);
       setUsed(used + 1);
       localStorage.setItem(USED, JSON.stringify({ day: today, n: used + 1 }));
@@ -91,8 +95,15 @@ export function Ai({ data }: { data: Data }) {
           if (confirm(`Tukar ${EXTRA_CHATS.cost} poin untuk ${EXTRA_CHATS.count} pertanyaan tambahan hari ini?`)) buy('ai-chat', 'Tambahan AI', EXTRA_CHATS.cost);
         }}>Tambah dengan poin</button>
       </p>
+      <div className="chips" role="group" aria-label="Mode">
+        {MODES.map((m) => <button key={m.id} aria-pressed={mode === m.id} onClick={() => { localStorage.setItem(MODE, m.id); setMode(m.id); }}>{m.label}</button>)}
+      </div>
+      <label className="share">
+        <input type="checkbox" checked={share} onChange={(e) => { localStorage.setItem(SHARE, e.target.checked ? '1' : '0'); setShare(e.target.checked); }} />
+        <span>Sertakan progresku<small>Nama kebiasaan, status hari ini, dan poin dikirim ke Google Gemini bersama pertanyaan.</small></span>
+      </label>
       <div className="chat" aria-live="polite">
-        {!messages.length && <div className="ideas">{IDEAS.map((i) => <button key={i} onClick={() => void send(i)}>{i}</button>)}</div>}
+        {!messages.length && <div className="ideas">{MODES.find((m) => m.id === mode)!.ideas.map((i) => <button key={i} onClick={() => void send(i)}>{i}</button>)}</div>}
         {messages.map((m, i) => (
           <div key={i} className={`bubble ${m.role}`}>
             {m.text.replace(/\*\*(.+?)\*\*/g, '$1')}

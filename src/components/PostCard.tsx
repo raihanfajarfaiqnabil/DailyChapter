@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { EyeOff, Flag, Heart, MessageCircle, Music, Rocket, Share2, Trash2 } from 'lucide-react';
+import { Bookmark, EyeOff, Flag, Heart, MessageCircle, Music, Rocket, Share2, Trash2 } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { isNative } from '../lib/native';
 import { balance } from '../lib/rewards';
 import { BOOST } from '../lib/quota';
-import { buy, getData } from '../lib/store';
+import { buy, getData, toggleSocial } from '../lib/store';
 import type { Comment, Post, Profile } from '../lib/social';
 import { toast } from './Toaster';
 
@@ -31,12 +31,13 @@ interface Props {
   profile?: Profile;
   likes: Record<string, boolean>;
   comments: Comment[];
+  saved: boolean;
   onSeries: () => void;
   onChange: () => void;
   onHide: (uid: string) => void;
 }
 
-export function PostCard({ post, me, profile, likes, comments, onSeries, onChange, onHide }: Props) {
+export function PostCard({ post, me, profile, likes, comments, saved, onSeries, onChange, onHide }: Props) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [liked, setLiked] = useState(!!(me && likes[me]));
@@ -103,6 +104,7 @@ export function PostCard({ post, me, profile, likes, comments, onSeries, onChang
         <button className={liked ? 'liked' : ''} onClick={() => void like()} aria-pressed={liked} aria-label="Suka"><Heart size={20} key={String(liked)} />{count || ''}</button>
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Komentar"><MessageCircle size={20} />{comments.length || ''}</button>
         <button onClick={() => void share()} aria-label="Bagikan"><Share2 size={20} /></button>
+        <button className={saved ? 'liked' : ''} onClick={() => toggleSocial('saved', post.id)} aria-pressed={saved} aria-label="Simpan"><Bookmark size={20} fill={saved ? 'currentColor' : 'none'} /></button>
         <span />
         {mine ? (
           <>

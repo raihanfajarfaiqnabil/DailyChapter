@@ -160,6 +160,7 @@ export const restore = (next: Data) =>
       sleep: restamp(next.sleep, at),
       rate: next.rate && { ...next.rate, at },
       profile: next.profile && { ...next.profile, at },
+      social: next.social && { ...next.social, at },
     };
   });
 
@@ -217,3 +218,11 @@ export const saveSchool = (item: Omit<SchoolItem, 'at'>) =>
 
 export const changeSchool = (id: string, patch: Partial<SchoolItem>) =>
   update((d) => (d.school?.[id] ? { ...d, school: { ...d.school, [id]: { ...d.school[id], ...patch, at: stamp(d.school[id].at) } } } : d));
+
+/** Ikuti akun atau simpan unggahan; ketuk lagi untuk membatalkan. */
+export const toggleSocial = (key: 'follow' | 'saved', id: string) =>
+  update((d) => {
+    const social = { follow: [], saved: [], ...d.social, at: stamp(d.social?.at) } as NonNullable<Data['social']>;
+    const list = social[key] ?? [];
+    return { ...d, social: { ...social, [key]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id].slice(-500) } };
+  });

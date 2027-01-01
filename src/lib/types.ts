@@ -119,6 +119,8 @@ export interface Data {
   money?: Record<string, Expense>;
   school?: Record<string, SchoolItem>;
   profile?: { bio: string; photo: string; cover: string; at: number };
+  /** Akun Sosmed yang diikuti dan unggahan yang disimpan. */
+  social?: { follow: string[]; saved: string[]; at: number };
   stops?: Partial<Record<'pmo' | 'rokok' | 'judol', Stop>>;
   /** Kunci = tanggal bangun. */
   sleep?: Record<string, { start: number; end: number; manual?: boolean; at: number }>;
