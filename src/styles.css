@@ -230,7 +230,7 @@ a.primary { text-decoration: none; }
 .badges .open .seal { color: #4a3408; background: radial-gradient(circle at 35% 28%, #f6dfa6, var(--brass) 55%, #a87d30); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .35), 0 6px 12px -5px rgb(60 40 0 / .5); animation: pop .5s both; }
 
 /* Toast dan confetti */
-.toasts { position: fixed; z-index: 30; left: 0; right: 0; top: 14px; display: grid; justify-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
+.toasts { position: fixed; z-index: 1100; left: 0; right: 0; top: calc(var(--top, 0px) + 12px); display: grid; justify-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
 .toasts p { background: var(--ink); color: var(--paper); padding: 11px 18px; border-radius: 16px; font-weight: 600; font-size: .92rem; box-shadow: var(--lift-lg); animation: toast .45s cubic-bezier(.3,1.4,.5,1) both; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
 .confetti i { position: absolute; top: -16px; left: var(--x); width: 8px; height: 13px; border-radius: 2px; background: var(--brass); opacity: 0; animation: fall 1.9s var(--d) ease-in forwards; }
@@ -1140,3 +1140,11 @@ body::after { bottom: 0; height: var(--bottom); }
 .yasin .num { justify-self: start; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); font-weight: 700; }
 .yasin .num[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
 .yasin-bar select { flex: 1.5; padding-left: 10px; }
+
+.invite { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.invite .wide { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.invite .skeleton { width: 100%; height: 90px; }
+.invite .code { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border: 2px dashed var(--pine); border-radius: 16px; background: none; color: var(--ink); font-size: 1.6rem; font-weight: 800; letter-spacing: .12em; }
+.repost-by { display: flex; align-items: center; gap: 6px; margin: 8px 0 -4px; padding-left: 8px; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.thread footer button.reposted { color: var(--pine); }
+.open-app { display: block; text-align: center; margin-bottom: 10px; }

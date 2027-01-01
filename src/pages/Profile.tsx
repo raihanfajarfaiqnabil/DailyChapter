@@ -16,7 +16,7 @@ import { activeTitle, balance, titles } from '../lib/rewards';
 import { dayStreak, levelInfo, totalXp } from '../lib/stats';
 import { parseData, resetAll, restore, update } from '../lib/store';
 import type { Data } from '../lib/types';
-import { checkNow, DOWNLOAD_PAGE } from '../lib/update';
+import { checkNow } from '../lib/update';
 
 const THEMES: [Data['theme'], string][] = [['system', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']];
 const TABS = ['Ringkasan', 'Tampilan', 'Akun & data'] as const;
@@ -31,18 +31,6 @@ const Row = ({ icon, label, hint, href, onClick, danger }: { icon: ReactNode; la
   );
   const cls = `row ${danger ? 'danger' : ''}`;
   return <li>{href ? <a className={cls} href={href}>{body}</a> : <button className={cls} onClick={onClick}>{body}</button>}</li>;
-};
-
-const shareApp = async () => {
-  const text = 'Coba DailyChapter, aplikasi kebiasaan harian. Make Every Day Count.';
-  try {
-    if (isNative) await Share.share({ text, url: DOWNLOAD_PAGE });
-    else if (navigator.share) await navigator.share({ text, url: DOWNLOAD_PAGE });
-    else {
-      await navigator.clipboard.writeText(DOWNLOAD_PAGE);
-      toast('Tautan unduh disalin.');
-    }
-  } catch { /* pengguna membatalkan */ }
 };
 
 export function Profile({ data }: { data: Data }) {
@@ -110,7 +98,7 @@ export function Profile({ data }: { data: Data }) {
           </a>
           <ul className="rows">
             <Row icon={<BellRing size={20} />} label="Pengingat layar penuh" hint="Atur dan coba" onClick={() => setTab('Tampilan')} />
-            <Row icon={<Send size={20} />} label="Ajak teman" hint="Bagikan tautan unduh" onClick={shareApp} />
+            <Row icon={<Send size={20} />} label="Ajak teman" hint="Dapat poin dari kode undangan" href="#/ajak" />
             <Row icon={<ScanText size={20} />} label="Scan teks" hint="Daftar jadi kebiasaan" href="#/scan" />
             <Row icon={<CircleHelp size={20} />} label="Bantuan dan uji pengingat" href="#/bantuan" />
             <Row icon={<ShieldCheck size={20} />} label="Syarat & privasi" href="#/privasi" />

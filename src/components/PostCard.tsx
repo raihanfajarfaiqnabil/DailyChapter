@@ -1,8 +1,9 @@
 import { ask } from './Dialog';
 import { useState } from 'react';
-import { Bookmark, Heart, MessageCircle, MoreHorizontal, Music, Plus, Send } from 'lucide-react';
+import { Bookmark, Heart, MessageCircle, MoreHorizontal, Music, Plus, Repeat2, Send } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { isNative } from '../lib/native';
+import { postLink } from '../lib/links';
 import { balance } from '../lib/rewards';
 import { BOOST } from '../lib/quota';
 import { buy, getData, toggleSocial } from '../lib/store';
@@ -40,9 +41,12 @@ interface Props {
   onOpen: () => void;
   onSeries: () => void;
   onHide: (uid: string) => void;
+  reposts: number;
+  /** Id unggahan ulang milikku, bila ada. */
+  reposted?: string;
 }
 
-export function PostCard({ post, me, profile, likes, replies, saved, following, run, onOpen, onSeries, onHide }: Props) {
+export function PostCard({ post, me, profile, likes, replies, saved, following, run, onOpen, onSeries, onHide, reposts, reposted }: Props) {
   const [menu, setMenu] = useState(false);
   const [liked, setLiked] = useState(!!(me && likes[me]));
   const mine = me === post.uid;
@@ -64,15 +68,20 @@ export function PostCard({ post, me, profile, likes, replies, saved, following, 
     }, 'Unggahan dipromosikan.');
   };
   const share = async () => {
-    const message = `${name} di DailyChapter: ${post.caption}${post.media ? ` ${post.media}` : ''}`;
+    const url = postLink(post.id);
+    const text = `${name} di DailyChapter: ${post.caption.slice(0, 120)}`.trim();
     try {
-      if (isNative) await Share.share({ text: message });
-      else if (navigator.share) await navigator.share({ text: message });
+      if (isNative) await Share.share({ text, url });
+      else if (navigator.share) await navigator.share({ text, url });
       else {
-        await navigator.clipboard.writeText(message);
-        toast('Disalin.');
+        await navigator.clipboard.writeText(url);
+        toast('Tautan unggahan disalin.');
       }
     } catch { /* dibatalkan */ }
+  };
+  const repost = () => {
+    if (reposted) return void run((s) => s.deletePost(reposted), 'Unggahan ulang dibatalkan.');
+    void run((s) => s.repostPost(post, getData().name || 'Tanpa nama'), 'Diposting ulang ke profilmu.');
   };
 
   return (
@@ -107,6 +116,7 @@ export function PostCard({ post, me, profile, likes, replies, saved, following, 
         <footer>
           <button className={liked ? 'liked' : ''} onClick={() => void like()} aria-pressed={liked} aria-label="Suka"><Heart size={20} key={String(liked)} />{count || ''}</button>
           <button onClick={onOpen} aria-label="Komentar"><MessageCircle size={20} />{replies || ''}</button>
+          <button className={reposted ? 'reposted' : ''} onClick={repost} aria-pressed={!!reposted} aria-label="Posting ulang"><Repeat2 size={21} />{reposts || ''}</button>
           <button onClick={() => void share()} aria-label="Bagikan"><Send size={19} /></button>
           <button onClick={() => toggleSocial('saved', post.id)} aria-pressed={saved} aria-label="Simpan"><Bookmark size={20} fill={saved ? 'currentColor' : 'none'} /></button>
         </footer>

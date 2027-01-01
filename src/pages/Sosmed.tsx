@@ -1,7 +1,8 @@
+import { isNative } from '../lib/native';
 import { PEER_NAME } from './Pesan';
 import { ask } from '../components/Dialog';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X, MessageCircle, Repeat2 } from 'lucide-react';
 import { Composer } from '../components/Composer';
 import { ago, Avatar, PostCard, type Run } from '../components/PostCard';
 import { toast } from '../components/Toaster';
@@ -40,7 +41,7 @@ function Reels({ posts }: { posts: Post[] }) {
 type Tab = 'all' | 'follow' | 'video' | 'liked' | 'saved';
 const TABS: Record<Tab, string> = { all: 'Untuk Anda', follow: 'Mengikuti', video: 'Video', liked: 'Disukai', saved: 'Tersimpan' };
 
-export function Sosmed({ author }: { author?: string }) {
+export function Sosmed({ author, post }: { author?: string; post?: string }) {
   const { user, ready } = useSession();
   const [feed, setFeed] = useState<Feed | null>(null);
   const [error, setError] = useState(false);
@@ -48,7 +49,7 @@ export function Sosmed({ author }: { author?: string }) {
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(post ?? null);
   const [reply, setReply] = useState('');
   const data = useData();
   const social = data.social;
@@ -60,13 +61,13 @@ export function Sosmed({ author }: { author?: string }) {
     setError(false);
     try {
       await loadCloud();
-      setFeed(await (await import('../lib/social')).loadFeed());
+      setFeed(await (await import('../lib/social')).loadFeed(post));
     } catch {
       setError(true);
     }
-  }, []);
+  }, [post]);
   useEffect(() => void load(), [load, ready, user?.uid]);
-  useEffect(() => { setSeries(null); setOpen(null); }, [author]);
+  useEffect(() => { setSeries(null); setOpen(post ?? null); }, [author, post]);
   useEffect(() => { window.scrollTo(0, 0); }, [open, tab, category]);
 
   const me = user?.uid ?? null;
@@ -76,7 +77,17 @@ export function Sosmed({ author }: { author?: string }) {
       : tab === 'saved' ? all.filter((p) => social?.saved.includes(p.id))
         : tab === 'liked' ? all.filter((p) => me && feed?.likes[p.id]?.[me]) : all;
   const list = series ? episodes(all, series.uid, series.name) : arrange(author ? pool : search(pool, query ?? ''), author ? '' : category, author ? [] : hidden, Date.now());
-  const opened = all.find((p) => p.id === open);
+  const byId = new Map(all.map((p) => [p.id, p]));
+  const opened = open ? byId.get(open) : undefined;
+  const repostsOf = (id: string) => all.filter((p) => p.repost === id);
+  // Unggahan ulang menampilkan aslinya; tiap unggahan cukup sekali.
+  const seen = new Set<string>();
+  const shown = list.flatMap((entry) => {
+    const original = entry.repost ? byId.get(entry.repost) : entry;
+    if (!original || original.repost || seen.has(original.id) || (!author && hidden.includes(original.uid))) return [];
+    seen.add(original.id);
+    return [{ entry, original }];
+  });
   const profile = author ? feed?.profiles[author] : undefined;
   const authorName = profile?.name || all.find((p) => p.uid === author)?.name || 'Pengguna';
   const following = !!author && !!social?.follow.includes(author);
@@ -109,6 +120,7 @@ export function Sosmed({ author }: { author?: string }) {
   const card = (p: Post) => (
     <PostCard key={p.id} post={p} me={me} profile={feed!.profiles[p.uid]} likes={feed!.likes[p.id] ?? {}} replies={feed!.comments[p.id]?.length ?? 0}
       saved={!!social?.saved.includes(p.id)} following={!!social?.follow.includes(p.uid)} run={run} onHide={hide}
+      reposts={repostsOf(p.id).length} reposted={repostsOf(p.id).find((r) => r.uid === me)?.id}
       onOpen={() => setOpen(p.id)} onSeries={() => { setOpen(null); setSeries({ uid: p.uid, name: p.series! }); }} />
   );
 
@@ -117,7 +129,8 @@ export function Sosmed({ author }: { author?: string }) {
     const name = feed.profiles[opened.uid]?.name || opened.name;
     return (
       <div className="page narrow sosmed">
-        <header className="sos-head"><button onClick={() => setOpen(null)} aria-label="Kembali"><ArrowLeft size={24} /></button><h1>Utas</h1><span /></header>
+        <header className="sos-head"><button onClick={() => (post ? (location.hash = '#/sosmed') : setOpen(null))} aria-label="Kembali"><ArrowLeft size={24} /></button><h1>Utas</h1><span /></header>
+        {post && !isNative && /Android/.test(navigator.userAgent) && <a className="secondary open-app" href={`dailychapter://post/${opened.id}`}>Buka di aplikasi</a>}
         {card(opened)}
         {comments.map((c) => (
           <article className="thread reply" key={c.id}>
@@ -140,6 +153,13 @@ export function Sosmed({ author }: { author?: string }) {
       </div>
     );
   }
+
+  if (post && open === post) return (
+    <div className="page narrow sosmed">
+      <header className="sos-head"><a href="#/sosmed" aria-label="Kembali"><ArrowLeft size={24} /></a><h1>Utas</h1><span /></header>
+      {feed ? <p className="muted empty">Unggahan ini sudah tidak ada.</p> : error ? <p className="error" role="alert">Belum bisa dimuat. Periksa koneksi.</p> : <div className="card skeleton" aria-label="Memuat" />}
+    </div>
+  );
 
   return (
     <div className="page narrow sosmed">
@@ -179,7 +199,7 @@ export function Sosmed({ author }: { author?: string }) {
           <Avatar name={authorName} photo={profile?.photo} />
           <h2>{authorName}</h2>
           {profile?.bio && <p>{profile.bio}</p>}
-          <p className="muted">{all.filter((p) => p.uid === author).length} unggahan</p>
+          <p className="muted">{all.filter((p) => p.uid === author && !p.repost).length} unggahan</p>
           {author !== me && <button className={following ? 'follow on' : 'primary follow'} aria-pressed={following} onClick={() => toggleSocial('follow', author)}>{following ? 'Mengikuti' : 'Ikuti'}</button>}
           {author !== me && <a className="secondary follow" href={me ? `#/pesan/${author}` : '#/masuk'} onClick={() => sessionStorage.setItem(PEER_NAME, authorName)}><MessageCircle size={18} /> Kirim pesan</a>}
         </section>
@@ -199,8 +219,13 @@ export function Sosmed({ author }: { author?: string }) {
 
       {feed && (video ? <Reels posts={list.filter((p) => p.kind === 'video')} /> : (
         <>
-          {list.map(card)}
-          {!list.length && <p className="muted empty">{query && !author ? 'Tidak ada yang cocok dengan pencarian.'
+          {shown.map(({ entry, original }) => (
+            <div key={entry.id}>
+              {entry.repost && <p className="repost-by"><Repeat2 size={15} /> {entry.uid === me ? 'Kamu' : feed.profiles[entry.uid]?.name || entry.name} memposting ulang</p>}
+              {card(original)}
+            </div>
+          ))}
+          {!shown.length && <p className="muted empty">{query && !author ? 'Tidak ada yang cocok dengan pencarian.'
             : !author && tab === 'follow' ? 'Belum ada unggahan dari akun yang kamu ikuti. Ketuk tanda + di foto seseorang.'
               : !author && tab === 'saved' ? 'Belum ada yang disimpan. Ketuk ikon pembatas buku pada unggahan.'
                 : !author && tab === 'liked' ? 'Belum ada yang kamu sukai.'

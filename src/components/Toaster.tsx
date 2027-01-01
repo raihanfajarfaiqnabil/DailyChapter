@@ -10,7 +10,8 @@ const set = (v: typeof items) => {
 
 export const toast = (text: string) => {
   const id = ++next;
-  set([...items, { id, text }].slice(-3));
+  // Pesan yang sama tidak ditumpuk.
+  set([...items.filter((t) => t.text !== text), { id, text }].slice(-2));
   setTimeout(() => set(items.filter((t) => t.id !== id)), 3800);
 };
 

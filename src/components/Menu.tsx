@@ -1,8 +1,8 @@
-import { Ban, BedDouble, BookOpen, CalendarClock, Camera, ChartColumn, CigaretteOff, CircleHelp, Dices, Gift, GraduationCap, ListChecks, MessageCircle, MoonStar, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
+import { Ban, BedDouble, BookOpen, UserPlus, CalendarClock, Camera, ChartColumn, CigaretteOff, CircleHelp, Dices, Gift, GraduationCap, ListChecks, MessageCircle, MoonStar, ShieldCheck, Timer, Trophy, Wallet } from 'lucide-react';
 
 const STOP = [['pmo', 'Stop PMO', ShieldCheck], ['rokok', 'Stop Merokok', CigaretteOff], ['judol', 'Stop Judol', Dices]] as const;
 const ITEMS = [
-  ['pesan', 'Pesan', MessageCircle], ['sekolah', 'Kuliah', GraduationCap], ['ibadah', 'Ibadah', MoonStar], ['yasin', 'Surat Yasin', BookOpen], ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['kebiasaan', 'Kebiasaan', ListChecks],
+  ['pesan', 'Pesan', MessageCircle], ['sekolah', 'Kuliah', GraduationCap], ['ibadah', 'Ibadah', MoonStar], ['yasin', 'Surat Yasin', BookOpen], ['ajak', 'Ajak teman', UserPlus], ['blokir', 'Waktu layar', Ban], ['tidur', 'Jam tidur', BedDouble], ['kebiasaan', 'Kebiasaan', ListChecks],
   ['jadwal', 'Jadwal', CalendarClock], ['fokus', 'Timer fokus', Timer], ['uang', 'Keuangan', Wallet], ['produk', 'Scan produk', Camera],
   ['progres', 'Progres', ChartColumn], ['reward', 'Reward', Gift], ['peringkat', 'Peringkat', Trophy], ['bantuan', 'Bantuan', CircleHelp],
 ] as const;

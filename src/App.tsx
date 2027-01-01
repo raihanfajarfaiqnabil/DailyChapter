@@ -26,6 +26,7 @@ import { Ai } from './pages/Ai';
 import { Sosmed } from './pages/Sosmed';
 import { Pesan } from './pages/Pesan';
 import { lazy, Suspense } from 'react';
+import { Ajak } from './pages/Ajak';
 import { Privasi } from './pages/Privasi';
 import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
@@ -38,7 +39,10 @@ import { Habits } from './pages/Habits';
 import { Profile } from './pages/Profile';
 import { Progress } from './pages/Progress';
 import { Today } from './pages/Today';
-import { resumeSession, SIGNED_OUT } from './lib/session';
+import { redeemPending, syncInvite } from './lib/invite';
+import { startLinks } from './lib/links';
+import { toast } from './components/Toaster';
+import { useSession, resumeSession, SIGNED_OUT } from './lib/session';
 import { startDriveBackup } from './lib/drive';
 import { useReminders } from './lib/reminders';
 
@@ -92,7 +96,7 @@ export function App() {
   // Kunjungan pertama tanpa data: sambut dengan halaman masuk.
   const firstVisit = !data.habits.length && !localStorage.getItem('dailychapter:owner') && !localStorage.getItem('dailychapter:guest');
   const signedOut = !!localStorage.getItem(SIGNED_OUT);
-  const page = signedOut && hash !== 'privasi' ? 'masuk' : hash || (firstVisit ? 'masuk' : 'beranda');
+  const page = signedOut && hash !== 'privasi' && !hash.startsWith('post/') ? 'masuk' : hash || (firstVisit ? 'masuk' : 'beranda');
   const saveFailed = useSaveFailed();
   const [editing, setEditing] = useState<{ habit: Habit; isNew: boolean } | null>(null);
   const [adding, setAdding] = useState(false);
@@ -101,6 +105,17 @@ export function App() {
   useFocusWatcher();
   useReminders();
   useEffect(resumeSession, []);
+  useEffect(startLinks, []);
+  const uid = useSession().user?.uid;
+  useEffect(() => {
+    if (!uid) return;
+    // Beri waktu data dari cloud masuk dulu sebelum mencatat poin.
+    const timer = setTimeout(() => void redeemPending().then((message) => {
+      if (message) toast(message);
+      return syncInvite();
+    }).catch(() => {}), 5000);
+    return () => clearTimeout(timer);
+  }, [uid]);
   useEffect(startCalendarSync, []);
   useEffect(startDriveBackup, []);
 
@@ -140,6 +155,8 @@ export function App() {
             : page === 'privasi' ? <Privasi />
             : page === 'ai' ? <Ai data={data} />
             : page === 'yasin' ? <Suspense fallback={<div className="card skeleton" aria-label="Memuat" />}><Yasin data={data} today={today} /></Suspense>
+            : page === 'ajak' ? <Ajak />
+            : page.startsWith('post/') ? <Sosmed post={page.slice(5)} />
             : page === 'pesan' ? <Pesan />
             : page.startsWith('pesan/') ? <Pesan peer={page.slice(6)} />
             : page === 'sosmed' ? <Sosmed />

@@ -24,13 +24,28 @@
     <img src="../logo.png" alt="" />
     <h1>DailyChapter</h1>
     <p>Make Every Day Count.</p>
-    <a href="https://github.com/raihanfajarfaiqnabil/DailyChapter/releases/download/apk-terbaru/DailyChapter.apk">Unduh APK Android</a>
-    <a class="alt" href="../">Pakai di web</a>
+    <section id="undangan" hidden>
+      <p>Kamu diundang. Kode undanganmu <strong id="kode"></strong></p>
+      <a id="buka">Sudah punya aplikasinya? Buka di sini</a>
+    </section>
+    <a id="apk" href="https://github.com/raihanfajarfaiqnabil/DailyChapter/releases/download/apk-terbaru/DailyChapter.apk">Unduh APK Android</a>
+    <a id="web" class="alt" href="../">Pakai di web</a>
     <ol>
       <li>Ketuk berkas APK yang sudah terunduh.</li>
       <li>Jika diminta, izinkan pemasangan dari peramban.</li>
       <li>Ini versi uji coba, jadi Android bisa menampilkan peringatan.</li>
     </ol>
   </main>
+  <script>
+    const code = (new URLSearchParams(location.search).get('ajak') || '').toUpperCase();
+    if (/^[0-9A-F]{8}$/.test(code)) {
+      document.getElementById('undangan').hidden = false;
+      document.getElementById('kode').textContent = code;
+      document.getElementById('buka').href = 'dailychapter://ajak/' + code;
+      document.getElementById('web').href = '../?ajak=' + code;
+      // Disalin saat mengunduh; aplikasi membacanya ketika pertama dibuka.
+      document.getElementById('apk').addEventListener('click', () => navigator.clipboard?.writeText('DC-AJAK-' + code).catch(() => {}));
+    }
+  </script>
 </body>
 </html>
