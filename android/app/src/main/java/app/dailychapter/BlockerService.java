@@ -3,6 +3,8 @@ package app.dailychapter;
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -24,11 +26,14 @@ public class BlockerService extends AccessibilityService {
     }
 
     private String raw = "";
+    private String studySaved = "";
+    private Study study = Study.parse("");
     private BlockConfig config = new BlockConfig();
     private long lastBlock;
     private long lastVideo, checkedAt;
     private int lastIndex = -1;
     private boolean overTime;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -46,23 +51,29 @@ public class BlockerService extends AccessibilityService {
             if (countVideo(pkg, event) && config.limitVideos > 0 && Usage.videos(this) > config.limitVideos) block(pkg, null, true);
             return;
         }
-        Study study = Study.parse(BlockConfig.prefs(this).getString("study", ""));
-        if (study.active()) {
-            AccessibilityNodeInfo front = getRootInActiveWindow();
-            boolean isFront = front == null || front.getPackageName() == null || pkg.equals(front.getPackageName().toString());
-            if (isFront && study.blocks(this, pkg)) {
-                block(pkg, null, false, true);
-                return;
-            }
+        String studyRaw = BlockConfig.prefs(this).getString("study", "");
+        if (!studyRaw.equals(studySaved)) {
+            studySaved = studyRaw;
+            study = Study.parse(studyRaw);
         }
+        boolean studying = study.active();
         boolean over = overTimeLimit();
-        if (!over && !config.active()) return;
+        if (!studying && !over && !config.active()) return;
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
+        boolean known = root != null && root.getPackageName() != null;
         // Abaikan jendela kecil dari aplikasi lain yang tidak sedang di depan.
-        if (root != null && root.getPackageName() != null && !pkg.equals(root.getPackageName().toString())) return;
+        if (known && !pkg.equals(root.getPackageName().toString())) return;
+        // Saat jendela depan tidak terbaca, hanya percaya pada pergantian jendela.
+        if (!known && event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
 
-        if (config.apps.contains(pkg) && (over || event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) {
+        if (studying && study.blocks(this, pkg)) {
+            block(pkg, null, false, true);
+            return;
+        }
+        if (!over && !config.active()) return;
+
+        if (config.apps.contains(pkg)) {
             block(pkg, null, over);
             return;
         }
@@ -75,7 +86,7 @@ public class BlockerService extends AccessibilityService {
         // Jangan bereaksi saat pengguna masih mengetik.
         if (node.isFocused() || node.getText() == null) return;
         String host = BlockRules.host(node.getText().toString());
-        if (host != null && config.blocksSite(host)) block(pkg, host, over);
+        if (host != null && SystemClock.elapsedRealtime() > BlockedActivity.graceUntil && config.blocksSite(host)) block(pkg, host, over);
     }
 
     /** Dihitung ulang paling sering tiap 30 detik agar ringan. */
@@ -119,13 +130,17 @@ public class BlockerService extends AccessibilityService {
         long now = SystemClock.elapsedRealtime();
         if (now - lastBlock < 1200) return;
         lastBlock = now;
-        performGlobalAction(GLOBAL_ACTION_HOME);
+        // Tidak menekan Home lebih dulu: Android menunda layar baru sampai 5 detik setelah Home.
         startActivity(new Intent(this, BlockedActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .putExtra("pkg", pkg)
             .putExtra("site", site)
             .putExtra("limit", limit)
             .putExtra("study", studying));
+        // Sebagian HP menolak layar dari latar belakang; kalau tidak muncul, kembali ke layar utama.
+        handler.postDelayed(() -> {
+            if (BlockedActivity.shownAt < now) performGlobalAction(GLOBAL_ACTION_HOME);
+        }, 900);
     }
 
     @Override

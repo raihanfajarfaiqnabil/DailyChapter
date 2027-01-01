@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -12,6 +13,15 @@ import android.widget.TextView;
 
 /** Layar pengganti saat aplikasi atau situs diblokir. */
 public class BlockedActivity extends Activity {
+    /** Kapan layar ini terakhir tampil, dan jeda agar halaman aman sempat terbuka. */
+    static volatile long shownAt, graceUntil;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        shownAt = SystemClock.elapsedRealtime();
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -38,6 +48,7 @@ public class BlockedActivity extends Activity {
             safe.setText("Buka halaman aman di browser");
             safe.setOnClickListener(v -> {
                 try {
+                    graceUntil = SystemClock.elapsedRealtime() + 4000;
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://dailychapter.vercel.app/blokir.html"))
                         .setPackage(browser).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     finish();

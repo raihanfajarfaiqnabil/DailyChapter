@@ -19,6 +19,8 @@ final class Study {
     private JSONArray sessions = new JSONArray();
     private final Set<String> allow = new HashSet<>();
     private long until;
+    private static Set<String> essentials;
+    private static long essentialsAt;
 
     static Study parse(String raw) {
         Study s = new Study();
@@ -60,7 +62,13 @@ final class Study {
     boolean blocks(Context c, String pkg) {
         PackageManager pm = c.getPackageManager();
         if (allow.contains(pkg) || pm.getLaunchIntentForPackage(pkg) == null) return false;
-        return !essential(c).contains(pkg);
+        // Daftar aplikasi penting mahal dihitung; simpan satu menit agar HP tidak lambat.
+        long now = System.currentTimeMillis();
+        if (essentials == null || now - essentialsAt > 60_000) {
+            essentials = essential(c);
+            essentialsAt = now;
+        }
+        return !essentials.contains(pkg);
     }
 
     private static Set<String> essential(Context c) {

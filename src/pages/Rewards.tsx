@@ -4,9 +4,13 @@ import { CountUp } from '../components/CountUp';
 import { Jar } from '../components/Jar';
 import { toast } from '../components/Toaster';
 import { burst } from '../lib/fx';
-import { activeTitle, balance, earnedPoints, FRAMES, missions, owns, titles } from '../lib/rewards';
+import { activeTitle, balance, earnedPoints, FRAMES, missions, owns, titles, type Mission } from '../lib/rewards';
 import { addReward, buy, claimMission, removeReward, setTitle } from '../lib/store';
 import type { Data } from '../lib/types';
+
+/** Yang siap diklaim di atas, yang sudah diklaim di bawah. */
+const rank = (a: Mission, b: Mission) => order(a) - order(b) || b.value / b.goal - a.value / a.goal;
+const order = (m: Mission) => (m.claimed ? 2 : m.value >= m.goal ? 0 : 1);
 
 const TABS = ['Misi', 'Hadiah', 'Uang', 'Gelar'] as const;
 
@@ -56,9 +60,9 @@ export function Rewards({ data, today }: { data: Data; today: string }) {
 
       {tab === 'Misi' && (['Hari ini', 'Minggu ini', 'Sekali seumur'] as const).map((group) => (
         <section key={group}>
-          <h2>{group}</h2>
+          <h2>{group} <small>{list.filter((m) => m.group === group && m.claimed).length} dari {list.filter((m) => m.group === group).length} diklaim</small></h2>
           <ul className="list">
-            {list.filter((m) => m.group === group).map((m) => (
+            {list.filter((m) => m.group === group).sort(rank).map((m) => (
               <li key={m.key} className={`mission ${m.claimed ? 'claimed' : ''}`}>
                 <div>
                   <strong>{m.title}</strong>

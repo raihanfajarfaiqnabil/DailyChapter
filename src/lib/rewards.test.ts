@@ -30,3 +30,16 @@ describe('poin dan misi', () => {
     expect(out.claims).toEqual({});
   });
 });
+
+describe('misi fitur lain', () => {
+  it('misi Stop hanya untuk yang dipakai, dan mengikuti jawaban harian', () => {
+    expect(missions(base(), '2026-12-30').some((m) => m.key.includes('stop'))).toBe(false);
+    const d = base({ stops: { rokok: { start: '2026-12-30', best: 0, slips: 0, reason: '', log: { '2026-12-30': 1 }, at: 1 } } });
+    const m = missions(d, '2026-12-30').find((x) => x.key === 'd:2026-12-30:stop-rokok');
+    expect(m).toMatchObject({ value: 1, goal: 1 });
+  });
+  it('kunci misi tidak ada yang kembar', () => {
+    const keys = missions(base(), '2026-12-30').map((m) => m.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});

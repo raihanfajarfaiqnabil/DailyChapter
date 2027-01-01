@@ -1052,3 +1052,5 @@ body::before { content: ''; position: fixed; z-index: 5; top: 0; left: 0; right:
 .daily-check button.no { border-color: var(--soft); background: var(--soft); font-weight: 500; }
 .daily-check button.yes[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
 .daily-check button.no[aria-pressed='true'] { border-color: var(--ink); }
+
+.card.warn { border: 2px solid var(--danger); }

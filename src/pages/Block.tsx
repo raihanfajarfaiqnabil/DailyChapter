@@ -70,6 +70,14 @@ export function Block() {
     .filter((a) => a.name.toLowerCase().includes(find.toLowerCase()))
     .sort((a, b) => Number(config.apps.includes(b.id)) - Number(config.apps.includes(a.id)));
 
+  // Setelan yang tidak akan berefek, supaya tidak terlihat seperti rusak.
+  const chosen = config.apps.length + config.sites.length > 0;
+  const filters = chosen || config.adult || config.gambling;
+  const warnings: { text: string; action?: string; run?: () => void }[] = [];
+  if (filters && !config.on && !locked && !config.limitMinutes) warnings.push({ text: 'Pilihanmu belum diblokir karena "Blokir aktif" masih mati.', action: 'Aktifkan blokir', run: () => save({ on: true }) });
+  if ((config.on && !filters) || (config.limitMinutes > 0 && !chosen)) warnings.push({ text: 'Belum ada aplikasi atau situs yang dipilih di bawah, jadi tidak ada yang diblokir.' });
+  if (config.limitMinutes > 0 && usage && !usage.granted) warnings.push({ text: 'Batas waktu layar butuh izin Akses penggunaan.', action: 'Berikan izin', run: () => void Blocker.openUsageSettings() });
+
   return (
     <div className="page narrow">
       {header}
@@ -89,6 +97,13 @@ export function Block() {
           <p className="muted">Di Info aplikasi, ketuk titik tiga di pojok atas lalu Izinkan setelan terbatas.</p>
         </section>
       )}
+
+      {warnings.map((w) => (
+        <section className="card warn" role="status" key={w.text}>
+          <p>{w.text}</p>
+          {w.run && <button className="primary" onClick={w.run}>{w.action}</button>}
+        </section>
+      ))}
 
       <section className="card">
         <h2>Hari ini</h2>
@@ -158,6 +173,7 @@ export function Block() {
         <div className="chips"><button onClick={() => addSites(SOCIAL)}>+ Semua media sosial</button></div>
         <label className="switch"><input type="checkbox" checked={config.adult} disabled={locked && config.adult} onChange={(e) => save({ adult: e.target.checked })} /> Blokir situs dewasa</label>
         <label className="switch"><input type="checkbox" checked={!!config.gambling} disabled={locked && config.gambling} onChange={(e) => save({ gambling: e.target.checked })} /> Blokir situs judi online</label>
+        <p className="muted">Kalau blokir tiba-tiba berhenti bekerja, matikan lalu nyalakan lagi DailyChapter Blokir di pengaturan Aksesibilitas, dan bebaskan DailyChapter dari penghemat baterai.</p>
         <p className="muted">Situs dewasa dan judi dikenali dari kata di alamatnya, jadi tidak semuanya pasti tertangkap.</p>
       </section>
 
