@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fullDays, ibadahPoints, PRAYERS } from './ibadah';
+import { fullDays, ibadahPoints, prayerSlot, PRAYERS } from './ibadah';
 import { mergeData } from './merge';
 import { cleanDays, slip } from './pmo';
 import { balance } from './rewards';
@@ -14,6 +14,13 @@ describe('ibadah, celengan, dan stop pmo', () => {
     expect(ibadahPoints(d)).toBe(30);
     expect(ibadahPoints(d, '2027-01-01')).toBe(0);
     expect(fullDays(d)).toEqual(['2026-12-31']);
+  });
+  it('Salat Jumat mengisi slot Zuhur dengan 2 rakaat dan poin yang sama', () => {
+    const friday = { ...day, '2026-12-31|dzuhur': { n: 2, at: 1 } };
+    expect(ibadahPoints(data({ ibadah: friday }))).toBe(25);
+    expect(fullDays(data({ ibadah: friday }))).toHaveLength(1);
+    expect(prayerSlot(PRAYERS[1], true, 2)).toEqual({ name: 'Jumat', rakaat: 2 });
+    expect(prayerSlot(PRAYERS[1], false, 2)).toEqual({ name: 'Zuhur', rakaat: 4 });
   });
   it('penukaran celengan mengurangi poin dan ikut digabung', () => {
     const d = data({ ibadah: day, buys: { a: { item: 'uang', name: 'c', cost: 20, rp: 200, at: 2 } } });

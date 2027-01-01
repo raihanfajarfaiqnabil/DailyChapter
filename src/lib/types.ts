@@ -121,6 +121,11 @@ export interface Data {
   profile?: { bio: string; photo: string; cover: string; at: number };
   /** Akun Sosmed yang diikuti dan unggahan yang disimpan. */
   social?: { follow: string[]; saved: string[]; at: number };
+  /** Pengaturan DailyChapter AI: gaya jawaban, instruksi, memori, dan jawaban yang disimpan. */
+  ai?: {
+    style: string; warmth: number; energy: number; lists: number; emoji: number; custom: string;
+    memory: string[]; library: { id: string; text: string; at: number }[]; at: number;
+  };
   stops?: Partial<Record<'pmo' | 'rokok' | 'judol', Stop>>;
   /** Kunci = tanggal bangun. */
   sleep?: Record<string, { start: number; end: number; manual?: boolean; at: number }>;

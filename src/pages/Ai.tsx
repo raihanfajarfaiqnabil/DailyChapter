@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BookOpen, CalendarPlus, Check, Languages, Menu, Mic, Plus, ReceiptText, SendHorizontal, Sparkles, SquarePen, Target, X } from 'lucide-react';
+import { BookMarked, BookOpen, CalendarPlus, Camera, Check, Copy, Gauge, Image as Photo, Languages, Menu, Mic, Paperclip, Plus, ReceiptText, RotateCcw, SendHorizontal, Sparkles, SquarePen, Target, Volume2, X } from 'lucide-react';
+import { AiDrawer, type Panel } from '../components/AiDrawer';
+import { AiSettings } from '../components/AiSettings';
+import { listChats, loadChats, newChat, saveChats, type Chat } from '../lib/chats';
 import { HINT, TOPIC } from '../components/AiEntry';
 import { toast } from '../components/Toaster';
 import { applyActions, describe } from '../lib/actions';
@@ -12,10 +15,9 @@ import { chatQuota, EXTRA_CHATS } from '../lib/quota';
 import { askPermission } from '../lib/reminders';
 import { balance } from '../lib/rewards';
 import { loadCloud, useSession } from '../lib/session';
-import { buy } from '../lib/store';
+import { aiPrefs, buy, saveAi } from '../lib/store';
 import type { Data } from '../lib/types';
 
-const CHAT = 'dailychapter:ai';
 const USED = 'dailychapter:ai-pakai';
 const AGREE = 'dailychapter:ai-setuju';
 const MODE = 'dailychapter:ai-mode';
@@ -38,18 +40,28 @@ const read = <T,>(key: string, fallback: T): T => {
   }
 };
 
-const toImage = async (file: File): Promise<Image & { url: string }> => {
-  const blob = await shrink(file, 1600);
-  const url = await new Promise<string>((done, fail) => {
-    const reader = new FileReader();
-    reader.onload = () => done(String(reader.result));
-    reader.onerror = fail;
-    reader.readAsDataURL(blob);
-  });
+const asDataUrl = (blob: Blob) => new Promise<string>((done, fail) => {
+  const reader = new FileReader();
+  reader.onload = () => done(String(reader.result));
+  reader.onerror = fail;
+  reader.readAsDataURL(blob);
+});
+
+interface Attached { name: string; url?: string; image?: Image; text?: string }
+
+/** Foto diperkecil, PDF dikirim utuh, berkas teks disisipkan ke pertanyaan. */
+const attach = async (file: File): Promise<Attached> => {
+  if (file.type.startsWith('text/') || /\.(txt|md|csv)$/i.test(file.name)) {
+    if (file.size > 200_000) throw new Error('Berkas teks terlalu besar.');
+    return { name: file.name, text: (await file.text()).slice(0, 3500) };
+  }
+  const isPhoto = file.type.startsWith('image/');
+  const url = await asDataUrl(isPhoto ? await shrink(file, 1600) : file);
   const [head, data] = url.split(',');
   const mime = head.slice(5, head.indexOf(';'));
-  if (!/^image\/(jpeg|png|webp)$/.test(mime) || data.length > 3_500_000) throw new Error('Pakai foto JPG atau PNG yang tidak terlalu besar.');
-  return { mime, data, url };
+  if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(mime)) throw new Error('Pakai foto JPG atau PNG, PDF, atau berkas teks.');
+  if (data.length > 3_500_000) throw new Error('Berkas terlalu besar. Batasnya sekitar 2,5 MB.');
+  return { name: file.name, url: isPhoto ? url : undefined, image: { mime, data } };
 };
 
 /** Dikte suara; hanya muncul bila browser mendukung. */
@@ -58,9 +70,16 @@ const Recognition = (globalThis as any).SpeechRecognition ?? (globalThis as any)
 export function Ai({ data }: { data: Data }) {
   const { user, ready } = useSession();
   const [agreed, setAgreed] = useState(() => localStorage.getItem(AGREE) === '1');
-  const [messages, setMessages] = useState<Message[]>(() => read(CHAT, []));
+  const [chats, setChats] = useState<Chat[]>(loadChats);
+  // Datang dari halaman fitur: mulai obrolan baru agar topiknya tidak tercampur.
+  const [current, setCurrent] = useState<Chat>(() => (sessionStorage.getItem(HINT) ? null : listChats(loadChats()).sort((a, b) => b.at - a.at)[0]) ?? newChat());
+  const messages = current.messages;
   const [text, setText] = useState('');
-  const [image, setImage] = useState<(Image & { url: string }) | null>(null);
+  const [file, setFile] = useState<Attached | null>(null);
+  const [drawer, setDrawer] = useState(false);
+  const [page, setPage] = useState<Panel | null>(null);
+  const [plus, setPlus] = useState(false);
+  const [deep, setDeep] = useState(false);
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState(false);
   const [listening, setListening] = useState(false);
@@ -70,53 +89,68 @@ export function Ai({ data }: { data: Data }) {
   const [share, setShare] = useState(() => localStorage.getItem(SHARE) === '1');
   const end = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null);
   const today = toKey(new Date());
   const [used, setUsed] = useState(() => { const u = read(USED, { day: '', n: 0 }); return u.day === toKey(new Date()) ? u.n : 0; });
   const left = Math.max(0, chatQuota(data, today) - used);
 
   useEffect(() => void loadCloud(), []);
   useEffect(() => { sessionStorage.removeItem(HINT); sessionStorage.removeItem(TOPIC); }, []);
-  useEffect(() => {
-    localStorage.setItem(CHAT, JSON.stringify(messages.slice(-40)));
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [messages, busy]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages, busy]);
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
-  const send = async (question: string) => {
-    const value = question.trim() || (image ? hint || 'Baca foto ini dan siapkan catatannya.' : '');
+  const keep = (list: Chat[]) => { saveChats(list); setChats(list); };
+  /** Tulis pesan ke obrolan `chat`, walau pengguna sudah pindah ke obrolan lain. */
+  const write = (chat: Chat, next: Message[]) => {
+    const saved = { ...loadChats().find((c) => c.id === chat.id) ?? chat, messages: next, at: Date.now() };
+    keep([saved, ...loadChats().filter((c) => c.id !== chat.id)]);
+    setCurrent((open) => (open.id === chat.id ? saved : open));
+  };
+
+  const send = async (question: string, history = messages) => {
+    const value = question.trim() || (file ? hint || 'Baca berkas ini dan siapkan catatannya.' : '');
     if (!value || busy) return;
     if (!user) return void (location.hash = '#/masuk');
     if (!left) return toast('Jatah hari ini habis. Tukar poin untuk menambah.');
-    const photo = image;
-    const next: Message[] = [...messages, { role: 'user', text: value, photo: !!photo }];
-    setMessages(next);
+    const sent = file;
+    const chat = current;
+    const full = sent?.text ? `${value}\n\nIsi berkas ${sent.name}:\n${sent.text}` : value;
+    const next: Message[] = [...history, { role: 'user', text: value, photo: !!sent }];
+    write(chat, next);
     setText('');
-    setImage(null);
+    setFile(null);
     setBusy(true);
     try {
-      const answer = await (await import('../lib/chat')).askAi(next, mode, share ? progressSummary(data) : '', photo ? { mime: photo.mime, data: photo.data } : undefined, topic);
-      setMessages([...next, answer]);
+      const { library: _, at: __, ...prefs } = aiPrefs(data);
+      const answer = await (await import('../lib/chat')).askAi([...next.slice(0, -1), { role: 'user', text: full.slice(0, 4000) }], {
+        mode, topic, deep, prefs, image: sent?.image, context: share ? progressSummary(data) : '',
+      });
+      write(chat, [...next, answer]);
       setUsed(used + 1);
       localStorage.setItem(USED, JSON.stringify({ day: today, n: used + 1 }));
     } catch (e) {
       // Cadangan di HP: pertanyaan yang sama pernah dijawab.
-      const i = photo ? -1 : messages.findIndex((m, k) => m.role === 'user' && !m.photo && m.text.toLowerCase() === value.toLowerCase() && messages[k + 1]?.role === 'ai');
-      if (i >= 0) setMessages([...next, { ...messages[i + 1], actions: [], cached: true }]);
+      const old = loadChats().flatMap((c) => c.messages);
+      const i = sent ? -1 : old.findIndex((m, k) => m.role === 'user' && !m.photo && m.text.toLowerCase() === value.toLowerCase() && old[k + 1]?.role === 'ai');
+      if (i >= 0) write(chat, [...next, { ...old[i + 1], actions: [], cached: true }]);
       else {
-        setMessages(messages);
+        write(chat, history);
         setText(question);
-        setImage(photo);
+        setFile(sent);
         toast(e instanceof Error ? e.message : 'AI belum bisa dihubungi.');
       }
     }
     setBusy(false);
   };
 
-  const pick = async (file?: File) => {
-    if (!file) return;
+  const pick = async (picked?: File) => {
+    setPlus(false);
+    if (!picked) return;
     try {
-      setImage(await toImage(file));
+      setFile(await attach(picked));
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Foto tidak bisa dibaca.');
+      toast(e instanceof Error ? e.message : 'Berkas tidak bisa dibaca.');
     }
   };
   const dictate = () => {
@@ -128,14 +162,33 @@ export function Ai({ data }: { data: Data }) {
     setListening(true);
     rec.start();
   };
+  /** Dibacakan hanya bila tombolnya ditekan. */
+  const speak = (value: string) => {
+    const speech = window.speechSynthesis;
+    if (speech.speaking) return speech.cancel();
+    const line = new SpeechSynthesisUtterance(value);
+    line.lang = mode === 'english' ? 'en-US' : 'id-ID';
+    speech.speak(line);
+  };
+  const star = (value: string) => {
+    const { library } = aiPrefs(data);
+    if (library.some((x) => x.text === value)) return toast('Sudah ada di Pustaka.');
+    saveAi({ library: [{ id: Date.now().toString(36), text: value.slice(0, 2000), at: Date.now() }, ...library].slice(0, 50) });
+    toast('Disimpan ke Pustaka.');
+  };
+  const fresh = () => { setCurrent(newChat()); setDrawer(false); setFile(null); };
+  const manage = (id: string, patch: Partial<Chat> | null) => {
+    keep(patch ? chats.map((c) => (c.id === id ? { ...c, ...patch } : c)) : chats.filter((c) => c.id !== id));
+    if (id === current.id) setCurrent(patch ? { ...current, ...patch } : newChat());
+  };
   const save = (index: number) => {
     const actions = messages[index].actions!;
     if (actions.some((a) => a.time)) void askPermission();
     const count = applyActions(actions);
-    setMessages(messages.map((m, i) => (i === index ? { ...m, saved: true } : m)));
+    write(current, messages.map((m, i) => (i === index ? { ...m, saved: true } : m)));
     toast(count ? `${count} catatan disimpan.` : 'Semua sudah ada sebelumnya.');
   };
-  const drop = (index: number, item: number) => setMessages(messages.map((m, i) => (i === index ? { ...m, actions: m.actions!.filter((_, k) => k !== item) } : m)));
+  const drop = (index: number, item: number) => write(current, messages.map((m, i) => (i === index ? { ...m, actions: m.actions!.filter((_, k) => k !== item) } : m)));
 
   if (!agreed) return (
     <div className="page narrow">
@@ -153,10 +206,13 @@ export function Ai({ data }: { data: Data }) {
   return (
     <div className="page narrow ai">
       <header className="gpt-head">
-        <button className="round" onClick={() => setPanel(!panel)} aria-expanded={panel} aria-label="Pengaturan AI"><Menu size={20} /></button>
-        <span className="pill">{MODES.find((m) => m.id === mode)!.label}, sisa {left}</span>
-        <button className="round" onClick={() => messages.length && confirm('Mulai obrolan baru? Obrolan ini dihapus dari HP.') && setMessages([])} aria-label="Obrolan baru"><SquarePen size={20} /></button>
+        <button className="round" onClick={() => setDrawer(true)} aria-label="Menu AI"><Menu size={20} /></button>
+        <button className="pill" onClick={() => setPanel(!panel)} aria-expanded={panel}>{MODES.find((m) => m.id === mode)!.label}, sisa {left}</button>
+        <button className="round" onClick={fresh} aria-label="Obrolan baru"><SquarePen size={20} /></button>
       </header>
+      {drawer && <AiDrawer chats={chats} current={current.id} onClose={() => setDrawer(false)} onNew={fresh} onChange={manage}
+        onOpen={(id) => { setCurrent(chats.find((c) => c.id === id)!); setDrawer(false); }} onPanel={(next) => { setPage(next); setDrawer(false); }} />}
+      {page && <AiSettings panel={page} data={data} onClose={() => setPage(null)} />}
       {panel && (
         <section className="card ai-panel">
           <div className="chips" role="group" aria-label="Mode">
@@ -175,7 +231,7 @@ export function Ai({ data }: { data: Data }) {
       <div className="chat" aria-live="polite">
         {!messages.length && (
           <div className="gpt-hello">
-            <h1>{hint || `${format(today, { weekday: 'long' })}! Apa rencananya?`}</h1>
+            <h1>{hint || (data.name ? <>Senang bertemu, <b>{data.name}</b>.</> : `${format(today, { weekday: 'long' })}! Apa rencananya?`)}</h1>
             {!share && (
               <div className="card consent">
                 <p><strong>Biar AI paham kondisimu</strong>{SHARED} Jawabannya ikut tersimpan terenkripsi.</p>
@@ -191,9 +247,17 @@ export function Ai({ data }: { data: Data }) {
         )}
         {messages.map((m, i) => (
           <div key={i} className={`bubble ${m.role}`}>
-            {m.photo && <small>Foto terkirim</small>}
+            {m.photo && <small>Lampiran terkirim</small>}
             {m.role === 'ai' ? tidy(m.text) : m.text}
             {m.cached && <small>Jawaban tersimpan</small>}
+            {m.role === 'ai' && (
+              <div className="tools">
+                <button onClick={() => void navigator.clipboard.writeText(tidy(m.text)).then(() => toast('Disalin.'))} aria-label="Salin"><Copy size={16} /></button>
+                {!!window.speechSynthesis && <button onClick={() => speak(tidy(m.text))} aria-label="Bacakan"><Volume2 size={16} /></button>}
+                <button onClick={() => star(m.text)} aria-label="Simpan ke Pustaka"><BookMarked size={16} /></button>
+                {i === messages.length - 1 && !busy && messages[i - 1] && !messages[i - 1].photo && <button onClick={() => void send(messages[i - 1].text, messages.slice(0, i - 1))} aria-label="Ulangi jawaban"><RotateCcw size={16} /></button>}
+              </div>
+            )}
             {!!m.actions?.length && (
               <div className="proposals">
                 {m.actions.map((a, k) => (
@@ -212,12 +276,23 @@ export function Ai({ data }: { data: Data }) {
       </div>
       {!user && ready && <a className="card join" href="#/masuk">Masuk untuk bertanya.</a>}
       <form className="ask" onSubmit={(e: FormEvent) => { e.preventDefault(); void send(text); }}>
-        {image && <div className="attach"><img src={image.url} alt="Foto yang akan dikirim" /><button type="button" onClick={() => setImage(null)} aria-label="Buang foto"><X size={14} /></button></div>}
-        <button type="button" className="plain" onClick={() => picker.current?.click()} aria-label="Lampirkan foto"><Plus size={22} /></button>
+        {file && <div className="attach">{file.url ? <img src={file.url} alt="Foto yang akan dikirim" /> : <span>{file.name}</span>}<button type="button" onClick={() => setFile(null)} aria-label="Buang lampiran"><X size={14} /></button></div>}
+        {deep && <button type="button" className="deep" onClick={() => setDeep(false)}><Gauge size={14} /> Berpikir lebih keras <X size={13} /></button>}
+        {plus && (
+          <div className="plus-menu">
+            <button type="button" onClick={() => camera.current?.click()}><Camera size={20} /> Kamera</button>
+            <button type="button" onClick={() => picker.current?.click()}><Photo size={20} /> Foto</button>
+            <button type="button" onClick={() => files.current?.click()}><Paperclip size={20} /> File (PDF atau teks)</button>
+            <button type="button" aria-pressed={deep} onClick={() => { setDeep(!deep); setPlus(false); }}><Gauge size={20} /> Berpikir lebih keras</button>
+          </div>
+        )}
+        <button type="button" className="plain" onClick={() => setPlus(!plus)} aria-expanded={plus} aria-label="Lampiran dan pilihan"><Plus size={22} /></button>
+        <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
         <input ref={picker} type="file" accept="image/*" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
+        <input ref={files} type="file" accept="application/pdf,text/plain,text/csv,.txt,.md,.csv" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
         <input value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} placeholder="Tanya apa saja" aria-label="Pertanyaan" />
         {Recognition && <button type="button" className={listening ? 'plain on' : 'plain'} onClick={dictate} disabled={listening} aria-label="Bicara"><Mic size={20} /></button>}
-        <button className="send" disabled={busy || (!text.trim() && !image)} aria-label="Kirim"><SendHorizontal size={19} /></button>
+        <button className="send" disabled={busy || (!text.trim() && !file)} aria-label="Kirim"><SendHorizontal size={19} /></button>
       </form>
     </div>
   );

@@ -107,6 +107,7 @@ export const mergeData = (local: Data, remote: Data): Data => {
     school: union(local.school, remote.school),
     budget,
     profile,
+    ai: [local.ai, remote.ai].filter((x) => x && x.at >= resetAt).sort((a, b) => b!.at - a!.at || (stable(a) < stable(b) ? 1 : -1))[0],
     social: [local.social, remote.social].filter((x) => x && x.at >= resetAt).sort((a, b) => b!.at - a!.at || (stable(a) < stable(b) ? 1 : -1))[0],
     ibadah: union(local.ibadah, remote.ibadah),
     stops: union(local.stops as Record<string, Stop>, remote.stops as Record<string, Stop>),

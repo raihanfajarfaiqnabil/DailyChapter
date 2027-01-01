@@ -15,7 +15,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class AlarmReceiver extends BroadcastReceiver {
-    static final String CHANNEL = "layar";
+    /** Nama baru: suara kanal Android tidak bisa diubah setelah dibuat. */
+    static final String CHANNEL = "layar-senyap";
 
     /** Satu notifikasi per kegiatan, agar pengingat lain tidak saling menimpa. */
     static int id(JSONObject alarm) {
@@ -46,10 +47,11 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Pengingat layar penuh", NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(Uri.parse("android.resource://" + context.getPackageName() + "/raw/alarm"),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
             channel.enableVibration(true);
             channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             manager.createNotificationChannel(channel);
+            manager.deleteNotificationChannel("layar"); // kanal lama memakai volume alarm dan tetap bunyi saat senyap
             builder = new Notification.Builder(context, CHANNEL);
         } else {
             builder = new Notification.Builder(context).setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
@@ -59,7 +61,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             .setSmallIcon(context.getApplicationInfo().icon)
             .setContentTitle(alarm.optString("title"))
             .setContentText(alarm.optString("body"))
-            .setCategory(Notification.CATEGORY_ALARM)
+            .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setFullScreenIntent(open, true)
             .setAutoCancel(false)

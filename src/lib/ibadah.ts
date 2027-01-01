@@ -5,6 +5,9 @@ export const PRAYERS = [
   { id: 'subuh', name: 'Subuh', rakaat: 2 }, { id: 'dzuhur', name: 'Zuhur', rakaat: 4 }, { id: 'ashar', name: 'Asar', rakaat: 4 },
   { id: 'maghrib', name: 'Magrib', rakaat: 3 }, { id: 'isya', name: 'Isya', rakaat: 4 },
 ];
+/** Hari Jumat slot Zuhur boleh diisi Salat Jumat; tandanya n = 2. */
+export const prayerSlot = (p: (typeof PRAYERS)[number], friday: boolean, n: number) =>
+  friday && p.id === 'dzuhur' && n === 2 ? { name: 'Jumat', rakaat: 2 } : { name: p.name, rakaat: p.rakaat };
 export const COUNTERS = [
   { id: 'istighfar', name: 'Istighfar', say: 'Astaghfirullah', goal: 100, points: 5 },
   { id: 'sholawat', name: 'Selawat', say: 'Allahumma sholli ‘ala Muhammad', goal: 100, points: 5 },

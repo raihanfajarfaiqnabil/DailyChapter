@@ -161,6 +161,7 @@ export const restore = (next: Data) =>
       rate: next.rate && { ...next.rate, at },
       profile: next.profile && { ...next.profile, at },
       social: next.social && { ...next.social, at },
+      ai: next.ai && { ...next.ai, at },
     };
   });
 
@@ -226,3 +227,7 @@ export const toggleSocial = (key: 'follow' | 'saved', id: string) =>
     const list = social[key] ?? [];
     return { ...d, social: { ...social, [key]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id].slice(-500) } };
   });
+
+export type AiPrefs = NonNullable<Data['ai']>;
+export const aiPrefs = (d: Data): AiPrefs => ({ style: 'default', warmth: 1, energy: 1, lists: 1, emoji: 0, custom: '', memory: [], library: [], at: 0, ...d.ai });
+export const saveAi = (change: Partial<AiPrefs>) => update((d) => ({ ...d, ai: { ...aiPrefs(d), ...change, at: stamp(d.ai?.at) } }));
