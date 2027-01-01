@@ -16,7 +16,11 @@ import org.json.JSONObject;
 
 public class AlarmReceiver extends BroadcastReceiver {
     static final String CHANNEL = "layar";
-    static final int NOTIFICATION = 7001;
+
+    /** Satu notifikasi per kegiatan, agar pengingat lain tidak saling menimpa. */
+    static int id(JSONObject alarm) {
+        return alarm.optString("title").hashCode();
+    }
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -35,7 +39,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         Intent screen = new Intent(context, AlarmActivity.class)
             .putExtra("alarm", raw)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent open = PendingIntent.getActivity(context, 1, screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open = PendingIntent.getActivity(context, id(alarm), screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         Notification.Builder builder;
@@ -50,14 +54,15 @@ public class AlarmReceiver extends BroadcastReceiver {
         } else {
             builder = new Notification.Builder(context).setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
         }
-        manager.notify(NOTIFICATION, builder
+        // Tetap ada di panel notifikasi sampai dikerjakan, ditunda, atau digeser pengguna.
+        manager.notify(id(alarm), builder
             .setSmallIcon(context.getApplicationInfo().icon)
             .setContentTitle(alarm.optString("title"))
             .setContentText(alarm.optString("body"))
             .setCategory(Notification.CATEGORY_ALARM)
             .setContentIntent(open)
             .setFullScreenIntent(open, true)
-            .setAutoCancel(true)
+            .setAutoCancel(false)
             .build());
 
         // Saat HP sedang dipakai, Android hanya menampilkan notifikasi; izin ini membuka layarnya langsung.

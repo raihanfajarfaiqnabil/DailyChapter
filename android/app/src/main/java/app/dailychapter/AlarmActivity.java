@@ -76,7 +76,6 @@ public class AlarmActivity extends Activity {
         b.setLayoutParams(p);
         b.setOnClickListener(v -> {
             action.run();
-            getSystemService(NotificationManager.class).cancel(AlarmReceiver.NOTIFICATION);
             finish();
         });
         return b;
@@ -119,11 +118,21 @@ public class AlarmActivity extends Activity {
         root.addView(text(alarm.optString("body"), 16, Color.rgb(220, 214, 232)));
 
         final String habit = alarm.optString("habitId");
-        if (!habit.isEmpty()) root.addView(button("Sudah dikerjakan", ORANGE, NAVY, () -> done(habit)));
+        if (!habit.isEmpty()) root.addView(button("Sudah dikerjakan", ORANGE, NAVY, () -> {
+            done(habit);
+            dismiss(alarm);
+        }));
         root.addView(button("Ingatkan 10 menit lagi", Color.argb(60, 255, 255, 255), Color.WHITE,
-            () -> Alarms.set(this, Alarms.SNOOZE, System.currentTimeMillis() + 600_000, alarm)));
+            () -> {
+                Alarms.set(this, Alarms.SNOOZE, System.currentTimeMillis() + 600_000, alarm);
+                dismiss(alarm);
+            }));
         root.addView(button("Tutup", Color.TRANSPARENT, Color.rgb(220, 214, 232), () -> {}));
         setContentView(root);
+    }
+
+    private void dismiss(JSONObject alarm) {
+        getSystemService(NotificationManager.class).cancel(AlarmReceiver.id(alarm));
     }
 
     private void done(String habit) {
