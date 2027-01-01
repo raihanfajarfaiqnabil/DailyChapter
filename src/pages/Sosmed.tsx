@@ -6,7 +6,7 @@ import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X, MessageCi
 import { Composer } from '../components/Composer';
 import { ago, Avatar, PostCard, type Run } from '../components/PostCard';
 import { toast } from '../components/Toaster';
-import { arrange, CATEGORIES, episodes, search } from '../lib/feed';
+import { arrange, CATEGORIES, episodes, popular, search } from '../lib/feed';
 import { getData, toggleSocial, useData } from '../lib/store';
 import { loadCloud, useSession } from '../lib/session';
 import type { Feed, Post } from '../lib/social';
@@ -41,11 +41,12 @@ function Reels({ posts }: { posts: Post[] }) {
 type Tab = 'all' | 'follow' | 'video' | 'liked' | 'saved';
 const TABS: Record<Tab, string> = { all: 'Untuk Anda', follow: 'Mengikuti', video: 'Video', liked: 'Disukai', saved: 'Tersimpan' };
 
-export function Sosmed({ author, post }: { author?: string; post?: string }) {
+export function Sosmed({ author, post, topic }: { author?: string; post?: string; topic?: string }) {
   const { user, ready } = useSession();
   const [feed, setFeed] = useState<Feed | null>(null);
   const [error, setError] = useState(false);
-  const [category, setCategory] = useState('');
+  const category = topic ?? '';
+  const [sort, setSort] = useState<'popular' | 'new'>('popular');
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
@@ -68,7 +69,7 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
   }, [post]);
   useEffect(() => void load(), [load, ready, user?.uid]);
   useEffect(() => { setSeries(null); setOpen(post ?? null); }, [author, post]);
-  useEffect(() => { window.scrollTo(0, 0); }, [open, tab, category]);
+  useEffect(() => { window.scrollTo(0, 0); }, [open, tab]);
 
   const me = user?.uid ?? null;
   const all = feed?.posts ?? [];
@@ -109,7 +110,8 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
     setHidden(next);
     setOpen(null);
   };
-  const pick = (next: Tab, cat = '') => { setTab(next); setCategory(cat); setSeries(null); setDrawer(false); };
+  const pick = (next: Tab) => { setTab(next); setSeries(null); setDrawer(false); if (topic) location.hash = '#/sosmed'; };
+  const visit = (name: string) => { setDrawer(false); location.hash = `#/komunitas/${name}`; };
   const send = (e: FormEvent) => {
     e.preventDefault();
     const value = reply.trim();
@@ -123,6 +125,13 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
       reposts={repostsOf(p.id).length} reposted={repostsOf(p.id).find((r) => r.uid === me)?.id}
       onOpen={() => setOpen(p.id)} onSeries={() => { setOpen(null); setSeries({ uid: p.uid, name: p.series! }); }} />
   );
+
+  const heat = (id: string) => Object.keys(feed?.likes[id] ?? {}).length + 2 * (feed?.comments[id]?.length ?? 0) + 2 * repostsOf(id).length;
+  const items = topic && !series && sort === 'popular'
+    ? popular(shown.map((x) => x.original), heat).map((original) => ({ entry: original, original }))
+    : shown;
+  const members = Object.keys(feed?.members[category] ?? {});
+  const joined = !!me && members.includes(me);
 
   if (opened && feed) {
     const comments = feed.comments[opened.id] ?? [];
@@ -163,11 +172,21 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
 
   return (
     <div className="page narrow sosmed">
+      {topic && !series ? (
+        <header className="topic-head">
+          <a href="#/sosmed" aria-label="Kembali ke Sosmed"><ArrowLeft size={24} /></a>
+          <span><h1>{topic}</h1><small>Komunitas</small></span>
+          <button className={joined ? 'on' : ''} aria-pressed={joined} disabled={!feed}
+            onClick={() => void run((s) => s.joinCommunity(topic, !joined), joined ? `Keluar dari ${topic}.` : `Bergabung di ${topic}.`)}>
+            {joined ? 'Bergabung' : 'Gabung'}
+          </button>
+        </header>
+      ) : (
       <header className="sos-head">
         {author || series
           ? <button onClick={() => (series ? setSeries(null) : history.back())} aria-label="Kembali"><ArrowLeft size={24} /></button>
           : <button onClick={() => setDrawer(true)} aria-label="Menu Sosmed"><Menu size={24} /></button>}
-        <h1>{author ? 'Profil' : series ? series.name : tab === 'all' && !category ? 'Sosmed' : category || TABS[tab]}</h1>
+        <h1>{author ? 'Profil' : series ? series.name : tab === 'all' ? 'Sosmed' : TABS[tab]}</h1>
         {author || series
           ? <button onClick={() => void load()} aria-label="Muat ulang"><RefreshCw size={22} /></button>
           : <span className="sos-actions">
@@ -175,6 +194,14 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
               <a href="#/pesan" aria-label="Pesan"><MessageCircle size={23} /></a>
             </span>}
       </header>
+      )}
+
+      {topic && !series && feed && (
+        <div className="topic-members">
+          <span className="faces">{members.slice(0, 3).map((uid) => <Avatar key={uid} name={feed.profiles[uid]?.name || '?'} photo={feed.profiles[uid]?.photo} />)}</span>
+          <p><strong>{members.length} anggota</strong> · {shown.length} unggahan</p>
+        </div>
+      )}
 
       {drawer && (
         <div className="drawer" onClick={() => setDrawer(false)}>
@@ -185,8 +212,8 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
               <button onClick={() => pick('saved')} aria-label="Tersimpan"><Bookmark size={22} /></button>
             </div>
             <div className="list">
-              {(['all', 'follow', 'video'] as const).map((t) => <button key={t} aria-current={tab === t && !category} onClick={() => pick(t)}>{TABS[t]}</button>)}
-              {CATEGORIES.map((c) => <button key={c} aria-current={category === c} onClick={() => pick('all', c)}>{c}</button>)}
+              {(['all', 'follow', 'video'] as const).map((t) => <button key={t} aria-current={tab === t && !topic} onClick={() => pick(t)}>{TABS[t]}</button>)}
+              {CATEGORIES.map((c) => <button key={c} aria-current={category === c} onClick={() => visit(c)}>{c}</button>)}
             </div>
             <button className="link" onClick={() => { setDrawer(false); void load(); }}>Muat ulang</button>
           </nav>
@@ -211,21 +238,27 @@ export function Sosmed({ author, post }: { author?: string; post?: string }) {
       {!author && !series && !video && query === null && (
         <button className="starter" onClick={() => (me ? setWriting(true) : (location.hash = '#/masuk'))}>
           <Avatar name={data.name || '?'} photo={data.profile?.photo} />
-          <span><strong>{data.name || 'Tanpa nama'}</strong><small>{me ? 'Apa yang baru?' : 'Masuk untuk mengunggah, menyukai, dan membalas'}</small></span>
+          <span><strong>{data.name || 'Tanpa nama'}</strong><small>{!me ? 'Masuk untuk mengunggah, menyukai, dan membalas' : topic ? `Posting ke ${topic}...` : 'Apa yang baru?'}</small></span>
         </button>
+      )}
+      {topic && !series && (
+        <select className="topic-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Urutan unggahan">
+          <option value="popular">Postingan terpopuler</option>
+          <option value="new">Postingan terbaru</option>
+        </select>
       )}
       {error && <p className="error" role="alert">Sosmed belum bisa dimuat. Periksa koneksi lalu muat ulang.</p>}
       {!feed && !error && <div className="card skeleton" aria-label="Memuat" />}
 
       {feed && (video ? <Reels posts={list.filter((p) => p.kind === 'video')} /> : (
         <>
-          {shown.map(({ entry, original }) => (
+          {items.map(({ entry, original }) => (
             <div key={entry.id}>
               {entry.repost && <p className="repost-by"><Repeat2 size={15} /> {entry.uid === me ? 'Kamu' : feed.profiles[entry.uid]?.name || entry.name} memposting ulang</p>}
               {card(original)}
             </div>
           ))}
-          {!shown.length && <p className="muted empty">{query && !author ? 'Tidak ada yang cocok dengan pencarian.'
+          {!items.length && <p className="muted empty">{query && !author ? 'Tidak ada yang cocok dengan pencarian.'
             : !author && tab === 'follow' ? 'Belum ada unggahan dari akun yang kamu ikuti. Ketuk tanda + di foto seseorang.'
               : !author && tab === 'saved' ? 'Belum ada yang disimpan. Ketuk ikon pembatas buku pada unggahan.'
                 : !author && tab === 'liked' ? 'Belum ada yang kamu sukai.'

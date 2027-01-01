@@ -30,6 +30,8 @@ export interface Feed {
   likes: Record<string, Record<string, boolean>>;
   comments: Record<string, Comment[]>;
   profiles: Record<string, Profile>;
+  /** Anggota komunitas per kategori. */
+  members: Record<string, Record<string, boolean>>;
 }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -53,9 +55,9 @@ export const toPost = (id: string, raw: unknown): Post | null => {
 
 /** `extra`: unggahan dari tautan, yang mungkin sudah di luar 100 terbaru. */
 export const loadFeed = async (extra?: string): Promise<Feed> => {
-  const [posts, likes, comments, profiles, reports] = await Promise.all([
+  const [posts, likes, comments, profiles, reports, members] = await Promise.all([
     get(query(ref(db, `${ROOT}/posts`), orderByKey(), limitToLast(100))),
-    ...['likes', 'comments', 'profiles', 'reports'].map((p) => get(ref(db, `${ROOT}/${p}`))),
+    ...['likes', 'comments', 'profiles', 'reports', 'members'].map((p) => get(ref(db, `${ROOT}/${p}`))),
   ]).then((all) => all.map((s) => (s.val() ?? {}) as Record<string, any>));
   const missing = [extra, ...Object.values(posts).map((p) => p?.repost)].filter((id): id is string => typeof id === 'string' && /^[\w-]{1,40}$/.test(id) && !posts[id]);
   await Promise.all([...new Set(missing)].map(async (id) => {
@@ -70,6 +72,7 @@ export const loadFeed = async (extra?: string): Promise<Feed> => {
       return p && Object.keys(reports[id] ?? {}).length < 3 ? [p] : [];
     }),
     likes,
+    members,
     comments: Object.fromEntries(Object.entries(comments).map(([id, list]) => [id,
       Object.entries(list as Record<string, any>).map(([cid, c]) => ({ id: cid, uid: str(c?.uid, 128), name: str(c?.name, 30), text: str(c?.text, 500), at: Number(c?.at) || 0 }))])),
     profiles: Object.fromEntries(Object.entries(profiles).map(([uid, p]) => [uid, {
@@ -95,6 +98,7 @@ export const repostPost = (original: Post, name: string) =>
   set(push(ref(db, `${ROOT}/posts`)), clean({ uid: me(), name, repost: original.id, category: original.category, kind: 'text', caption: '', at: Date.now() }));
 export const boostPost = (id: string, until: number) => update(ref(db, `${ROOT}/posts/${id}`), { boostUntil: until });
 export const setLike = (id: string, on: boolean) => set(ref(db, `${ROOT}/likes/${id}/${me()}`), on || null);
+export const joinCommunity = (category: string, on: boolean) => set(ref(db, `${ROOT}/members/${category}/${me()}`), on || null);
 export const addComment = (id: string, name: string, text: string) => set(push(ref(db, `${ROOT}/comments/${id}`)), { uid: me(), name, text, at: Date.now() });
 export const deleteComment = (post: string, id: string) => remove(ref(db, `${ROOT}/comments/${post}/${id}`));
 export const report = (id: string) => set(ref(db, `${ROOT}/reports/${id}/${me()}`), true);
@@ -105,4 +109,5 @@ export const removeMine = async () => {
   const { posts } = await loadFeed();
   await Promise.all(posts.filter((p) => p.uid === uid).map((p) => deletePost(p.id)));
   await remove(ref(db, `${ROOT}/profiles/${uid}`));
+  await Promise.all(CATEGORIES.map((c) => remove(ref(db, `${ROOT}/members/${c}/${uid}`))));
 };

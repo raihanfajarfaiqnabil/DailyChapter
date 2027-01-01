@@ -92,7 +92,7 @@ export function PostCard({ post, me, profile, likes, replies, saved, following, 
       </div>
       <div className="body">
         <header>
-          <span><a href={`#/orang/${post.uid}`}><strong>{name}</strong></a> <em>› {(post.boostUntil ?? 0) > Date.now() ? 'Dipromosikan' : post.category}</em> <small>{ago(post.at)}</small></span>
+          <span><a href={`#/orang/${post.uid}`}><strong>{name}</strong></a> <em>› {(post.boostUntil ?? 0) > Date.now() ? 'Dipromosikan' : <a href={`#/komunitas/${post.category}`}>{post.category}</a>}</em> <small>{ago(post.at)}</small></span>
           <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Lainnya"><MoreHorizontal size={20} /></button>
         </header>
         {menu && (

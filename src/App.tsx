@@ -27,6 +27,7 @@ import { Sosmed } from './pages/Sosmed';
 import { Pesan } from './pages/Pesan';
 import { lazy, Suspense } from 'react';
 import { Ajak } from './pages/Ajak';
+import { CATEGORIES } from './lib/feed';
 import { Privasi } from './pages/Privasi';
 import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
@@ -134,7 +135,7 @@ export function App() {
       <nav className="nav" aria-label="Utama">
         <span className="brand"><img src="./logo.png" alt="" />DailyChapter<small>Make Every Day Count.</small></span>
         {PAGES.map(([key, label, Icon, cls]) => (
-          <a key={key} className={`to-${key} ${cls}`} href={`#/${key}`} aria-current={page === key ? 'page' : undefined}>
+          <a key={key} className={`to-${key} ${cls}`} href={`#/${key}`} aria-current={page === key || (key === 'sosmed' && page.startsWith('komunitas/')) ? 'page' : undefined}>
             <Icon size={23} /><span>{label}</span>
           </a>
         ))}
@@ -156,6 +157,7 @@ export function App() {
             : page === 'ai' ? <Ai data={data} />
             : page === 'yasin' ? <Suspense fallback={<div className="card skeleton" aria-label="Memuat" />}><Yasin data={data} today={today} /></Suspense>
             : page === 'ajak' ? <Ajak />
+            : page.startsWith('komunitas/') ? <Sosmed topic={CATEGORIES.find((c) => c === page.slice(10)) ?? 'Lainnya'} />
             : page.startsWith('post/') ? <Sosmed post={page.slice(5)} />
             : page === 'pesan' ? <Pesan />
             : page.startsWith('pesan/') ? <Pesan peer={page.slice(6)} />

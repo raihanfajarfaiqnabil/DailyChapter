@@ -1148,3 +1148,19 @@ body::after { bottom: 0; height: var(--bottom); }
 .repost-by { display: flex; align-items: center; gap: 6px; margin: 8px 0 -4px; padding-left: 8px; color: var(--muted); font-size: .85rem; font-weight: 600; }
 .thread footer button.reposted { color: var(--pine); }
 .open-app { display: block; text-align: center; margin-bottom: 10px; }
+
+/* Halaman komunitas */
+.sosmed em a { color: inherit; text-decoration: none; }
+.topic-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 10px; }
+.topic-head > a { display: grid; place-items: center; width: 36px; height: 40px; color: var(--ink); }
+.topic-head > span { flex: 1; min-width: 0; }
+.topic-head h1 { margin: 0; font-size: 1.3rem; }
+.topic-head small { color: var(--pine); font-weight: 600; }
+.topic-head button { min-height: 40px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--pine); color: var(--on-pine); font-weight: 700; }
+.topic-head button.on { background: transparent; color: var(--ink); border: 1px solid rgb(127 127 127 / .4); }
+.topic-members { display: flex; align-items: center; gap: 10px; padding: 10px 0 14px; border-top: 1px solid var(--line); }
+.topic-members p { margin: 0; }
+.topic-members .faces { display: flex; }
+.topic-members .faces .pfp { width: 30px; height: 30px; font-size: .8rem; margin-right: -8px; border: 2px solid var(--paper); }
+.topic-members .faces:not(:empty) { margin-right: 8px; }
+.topic-sort { width: auto; justify-self: start; margin: 6px 0; padding: 8px 4px; border: 0; background-color: transparent; color: var(--ink); font-weight: 800; font-size: 1rem; }
