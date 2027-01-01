@@ -1,51 +1,282 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Unduh DailyChapter</title>
-  <meta name="description" content="Aplikasi pembangun kebiasaan. Make Every Day Count." />
-  <meta property="og:title" content="Unduh DailyChapter" />
-  <meta property="og:description" content="Bangun kebiasaan, kumpulkan poin, naik peringkat." />
-  <meta property="og:image" content="https://dailychapter.vercel.app/icon-512.png" />
-  <link rel="icon" href="../icon-192.png" />
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: linear-gradient(165deg, #0b46d6, #040b26); color: #fff; text-align: center; padding: 24px; box-sizing: border-box; }
-    main { max-width: 360px; }
-    img { width: 120px; }
-    h1 { margin: 12px 0 4px; }
-    a { display: block; margin-top: 14px; padding: 16px; border-radius: 999px; font-weight: 700; text-decoration: none; background: #fff; color: #04185c; }
-    a.alt { background: transparent; color: #fff; border: 1px solid #ffffff88; }
-    ol { text-align: left; line-height: 1.6; opacity: .9; margin-top: 24px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unduh DailyChapter: salat, jadwal, dan kebiasaan dalam satu aplikasi</title>
+<meta name="description" content="Aplikasi Android gratis untuk kebiasaan, pengingat salat, jadwal, fokus, dan berhenti dari hal yang merusak.">
+<meta property="og:title" content="Unduh DailyChapter">
+<meta property="og:description" content="Setiap hari satu bab. Gratis untuk Android dan web.">
+<meta property="og:image" content="https://dailychapter.vercel.app/icon-512.png">
+<link rel="icon" href="../icon-192.png">
+<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--kertas:#fff8ee;--tinta:#1d1b36;--redup:#625d78;--jingga:#c4520a;--malam:#141a45;--garis:#eadfce}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 17px/1.6 Figtree,system-ui,sans-serif;background:var(--kertas);color:var(--tinta)}
+h1,h2,h3,p{margin:0 0 .6em}
+h1{font-size:clamp(2.5rem,9vw,4.6rem);line-height:1.02;letter-spacing:-.02em;font-weight:850}
+h2{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;font-weight:800}
+h3{font-size:1.15rem;line-height:1.3;font-weight:750}
+a{color:inherit}
+.isi{width:min(1040px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid #ffb23e;outline-offset:3px}
+
+header{background:var(--malam);color:#fff;padding:22px 0 0;overflow:hidden}
+.merek{display:flex;align-items:center;gap:10px;font-weight:800}
+.merek img{width:40px;height:40px;object-fit:contain}
+.pembuka{display:grid;gap:28px;grid-template-columns:1fr;padding-top:44px}
+.pembuka p.sub{font-size:1.15rem;color:#d6d8f5;max-width:30em}
+.tombol{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-block;padding:14px 26px;border-radius:14px;font:750 1rem Figtree,system-ui,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.utama{background:#ffd65a;color:#241a02}
+.kedua{border-color:#8b90c8;color:#fff}
+#ringkas{display:block;margin-top:16px;color:#d6d8f5;font-size:.95rem}
+#undangan{margin-top:20px;border:2px dashed #ffd65a;border-radius:14px;padding:14px 18px}
+.layar{width:min(270px,72vw);height:auto;border:9px solid #05071c;border-radius:38px;display:block;background:var(--kertas)}
+.pembuka .layar{justify-self:center;margin-bottom:-170px;transform:rotate(4deg)}
+@media(min-width:820px){.pembuka{grid-template-columns:1.4fr 1fr;align-items:center}.pembuka .layar{margin-bottom:-120px}}
+
+section{padding:72px 0}
+.hari{list-style:none;margin:32px 0 0;padding:0}
+.bab{display:grid;gap:18px;grid-template-columns:1fr;justify-items:center;padding:36px 22px;background:var(--langit);color:var(--teks,var(--tinta))}
+.bab:first-child{border-radius:26px 26px 0 0}.bab:last-child{border-radius:0 0 26px 26px}
+.jam{font-size:3.2rem;line-height:1;font-weight:850;font-variant-numeric:tabular-nums;margin-bottom:10px}
+.bab p{max-width:26em;margin:0}
+@media(min-width:720px){.bab{grid-template-columns:1fr 1fr;align-items:center;padding:48px 60px}.bab:nth-child(even) .cerita{order:2}}
+
+.fitur{columns:2 300px;column-gap:44px;margin-top:28px}
+.fitur div{break-inside:avoid;border-top:3px solid var(--tinta);padding-top:12px;margin-bottom:26px}
+.fitur p{color:var(--redup);margin:0}
+
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{text-align:left;vertical-align:top;padding:12px 0;border-bottom:1px solid var(--garis)}
+th{width:38%;color:var(--redup);font-weight:500;padding-right:14px}
+td{font-weight:650;overflow-wrap:anywhere}
+.dua{display:grid;gap:48px;grid-template-columns:1fr}
+@media(min-width:820px){.dua{grid-template-columns:1fr 1fr}}
+details{border-bottom:1px solid var(--garis);padding:12px 0}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--redup);margin:.5em 0 0}
+
+#rating{background:#fff;border-block:1px solid var(--garis)}
+.angka{font-size:5rem;line-height:1;font-weight:850}
+.bintang{color:#b86e00;letter-spacing:2px}
+.batang{display:grid;grid-template-columns:3.2em 1fr 2.4em;gap:10px;align-items:center;font-size:.92rem}
+.batang i{height:10px;border-radius:9px;background:linear-gradient(90deg,#e79a12 var(--isi),#f0e8da var(--isi))}
+fieldset{border:0;padding:0;margin:0 0 12px;display:flex;flex-direction:row-reverse;justify-content:flex-end}
+legend{font-weight:700;padding:0}
+fieldset input{position:absolute;opacity:0}
+fieldset label{font-size:2.4rem;line-height:1.2;color:#d8cfbf;cursor:pointer;padding:0 3px}
+fieldset input:checked~label,fieldset label:hover,fieldset label:hover~label{color:#e79a12}
+fieldset input:focus-visible+label{outline:3px solid var(--jingga)}
+input[type=text],textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--garis);border-radius:12px;margin-bottom:10px;background:var(--kertas)}
+form .btn{background:var(--jingga);color:#fff}
+#ulasan article{border-top:1px solid var(--garis);padding:16px 0}
+#ulasan p{margin:0;overflow-wrap:anywhere}
+small{color:var(--redup)}
+footer{background:var(--malam);color:#d6d8f5;padding:44px 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <main>
-    <img src="../logo.png" alt="" />
-    <h1>DailyChapter</h1>
-    <p>Make Every Day Count.</p>
-    <section id="undangan" hidden>
-      <p>Kamu diundang. Kode undanganmu <strong id="kode"></strong></p>
-      <a id="buka">Sudah punya aplikasinya? Buka di sini</a>
-    </section>
-    <a id="apk" href="https://github.com/raihanfajarfaiqnabil/DailyChapter/releases/download/apk-terbaru/DailyChapter.apk">Unduh APK Android</a>
-    <a id="web" class="alt" href="../">Pakai di web</a>
-    <ol>
-      <li>Ketuk berkas APK yang sudah terunduh.</li>
-      <li>Jika diminta, izinkan pemasangan dari peramban.</li>
-      <li>Ini versi uji coba, jadi Android bisa menampilkan peringatan.</li>
+<header>
+  <div class="isi">
+    <div class="merek"><img src="../logo.png" alt="">DailyChapter</div>
+    <div class="pembuka">
+      <div>
+        <h1>Setiap hari,<br>satu bab.</h1>
+        <p class="sub">Aplikasi gratis untuk salat tepat waktu, jadwal kuliah, kebiasaan baik, dan berhenti dari yang merusak. Untuk Android dan web.</p>
+        <div id="undangan" hidden>Kamu diundang. Kode undanganmu <strong id="kode"></strong><br><a id="buka">Sudah punya aplikasinya? Buka di sini</a></div>
+        <div class="tombol">
+          <a class="btn utama apk" href="https://github.com/raihanfajarfaiqnabil/DailyChapter/releases/download/apk-terbaru/DailyChapter.apk">Unduh APK Android</a>
+          <a class="btn kedua" id="web" href="../">Pakai di web</a>
+        </div>
+        <a id="ringkas" href="#rating">Lihat rating pengguna</a>
+      </div>
+      <img class="layar" src="ss-beranda.webp" width="540" height="1110" alt="Beranda DailyChapter: 30 hari beruntun dan daftar kebiasaan hari ini">
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="isi">
+    <h2>Sehari bersama DailyChapter</h2>
+    <p>Tampilan asli aplikasi, diisi data contoh.</p>
+    <ol class="hari">
+      <li class="bab" style="--langit:#232a63;--teks:#fff"><div class="cerita"><div class="jam">04.30</div><h3>Subuh dan ibadah</h3><p>Catat salat lima waktu dan zikir harian. Hari Jumat bisa pilih Salat Jumat atau Zuhur.</p></div><img class="layar" loading="lazy" src="ss-ibadah.webp" width="540" height="1110" alt="Layar ibadah: salat lima waktu dan zikir"></li>
+      <li class="bab" style="--langit:#ffd9c2"><div class="cerita"><div class="jam">06.00</div><h3>Lihat jadwal hari ini</h3><p>Kebiasaan dan kegiatan tersusun menurut jam, dengan pengingat sebelum waktunya.</p></div><img class="layar" loading="lazy" src="ss-jadwal.webp" width="540" height="1110" alt="Layar jadwal harian"></li>
+      <li class="bab" style="--langit:#d5ebfa"><div class="cerita"><div class="jam">12.00</div><h3>Kumpulkan poin</h3><p>Selesaikan misi, klaim poin, buka gelar, dan naik peringkat kalau kamu mau ikut.</p></div><img class="layar" loading="lazy" src="ss-reward.webp" width="540" height="1110" alt="Layar reward berisi misi dan poin"></li>
+      <li class="bab" style="--langit:#f3a66b"><div class="cerita"><div class="jam">18.00</div><h3>Baca Surat Yasin</h3><p>83 ayat dengan tulisan Arab, latin, dan arti. Ukuran huruf bisa diatur.</p></div><img class="layar" loading="lazy" src="ss-yasin.webp" width="540" height="1110" alt="Layar Surat Yasin"></li>
+      <li class="bab" style="--langit:#141a45;--teks:#fff"><div class="cerita"><div class="jam">21.30</div><h3>Tutup hari dengan melihat progres</h3><p>Persentase minggu dan bulan ini, serta rentetan hari terbaikmu.</p></div><img class="layar" loading="lazy" src="ss-progres.webp" width="540" height="1110" alt="Layar progres 30 hari"></li>
     </ol>
-  </main>
-  <script>
-    const code = (new URLSearchParams(location.search).get('ajak') || '').toUpperCase();
-    if (/^[0-9A-F]{8}$/.test(code)) {
-      document.getElementById('undangan').hidden = false;
-      document.getElementById('kode').textContent = code;
-      document.getElementById('buka').href = 'dailychapter://ajak/' + code;
-      document.getElementById('web').href = '../?ajak=' + code;
-      // Disalin saat mengunduh; aplikasi membacanya ketika pertama dibuka.
-      document.getElementById('apk').addEventListener('click', () => navigator.clipboard?.writeText('DC-AJAK-' + code).catch(() => {}));
-    }
-  </script>
+  </div>
+</section>
+
+<section>
+  <div class="isi">
+    <h2>Isinya apa saja</h2>
+    <div class="fitur">
+      <div><h3>Kebiasaan dan jadwal</h3><p>Target harian, rutinitas berlangkah, pengingat layar penuh, dan timer fokus.</p></div>
+      <div><h3>Kuliah dan sekolah</h3><p>Jam berangkat, jam mulai, tenggat tugas, dan mode belajar yang mengunci gangguan.</p></div>
+      <div><h3>Ibadah</h3><p>Salat, istighfar, selawat, zikir, doa, dan Surat Yasin.</p></div>
+      <div><h3>Berhenti</h3><p>Stop PMO, Stop Merokok, dan Stop Judol dengan hitungan hari serta ayat dan doa saat tergoda.</p></div>
+      <div><h3>Waktu layar</h3><p>Blokir aplikasi, situs dewasa dan judi, hitung video pendek, serta deteksi jam tidur. Khusus Android.</p></div>
+      <div><h3>DailyChapter AI</h3><p>Bertanya, membaca foto jadwal atau struk, dan membantu menyusun kebiasaan.</p></div>
+      <div><h3>Sosmed</h3><p>Unggahan per kategori, komunitas, bagikan ulang, dan pesan pribadi.</p></div>
+      <div><h3>Keuangan dan lainnya</h3><p>Catatan pemasukan dan pengeluaran, scan produk, cadangan cloud, serta ajak teman.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="isi dua">
+    <div>
+      <h2>Tentang APK ini</h2>
+      <table>
+        <tr><th>Nama</th><td>DailyChapter</td></tr>
+        <tr><th>Paket</th><td>app.dailychapter</td></tr>
+        <tr><th>Versi</th><td id="versi">Versi terbaru</td></tr>
+        <tr><th>Ukuran</th><td id="ukuran">Sekitar 17 MB</td></tr>
+        <tr><th>Diperbarui</th><td id="tanggal">1 Januari 2027</td></tr>
+        <tr><th>Android</th><td>7.0 ke atas</td></tr>
+        <tr><th>Harga</th><td>Gratis, tanpa iklan di dalam aplikasi</td></tr>
+        <tr><th>Pembuat</th><td>Raihan Fajar Fa'iq Nabil (<a href="https://instagram.com/raihanevermore">@raihanevermore</a>)</td></tr>
+        <tr><th>Status</th><td>Versi uji coba, dibagikan di luar Play Store</td></tr>
+        <tr><th>Kode sumber</th><td><a href="https://github.com/raihanfajarfaiqnabil/DailyChapter">GitHub</a></td></tr>
+        <tr><th>Sidik SHA-256</th><td id="sidik"><a href="https://github.com/raihanfajarfaiqnabil/DailyChapter/releases/tag/apk-terbaru">Lihat di halaman rilis</a></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Izin dan data</h2>
+      <details><summary>Aksesibilitas (hanya untuk fitur blokir)</summary><p>Melihat aplikasi yang dibuka dan alamat situs di browser untuk memblokir dan menghitung video pendek. Bila filter dewasa atau judi menyala, teks halaman diperiksa di HP dan tidak disimpan. Boleh tidak diberikan.</p></details>
+      <details><summary>Akses penggunaan</summary><p>Menghitung waktu layar dan memperkirakan jam tidur. Boleh tidak diberikan.</p></details>
+      <details><summary>Notifikasi, alarm, tampil di atas aplikasi</summary><p>Untuk pengingat tepat waktu dan layar pengingat penuh.</p></details>
+      <details><summary>Kalender</summary><p>Untuk menaruh pengingat di kalender HP.</p></details>
+      <details><summary>Ke mana datanya?</summary><p>Catatan ada di HP. Bila kamu masuk dan cadangan cloud menyala, salinannya disimpan di Google Firebase tanpa enkripsi dari aplikasi. Obrolan AI diproses Google Gemini dan bisa dibuka pemilik aplikasi. Selengkapnya di <a href="../#/privasi">Syarat dan privasi</a>.</p></details>
+      <h3 style="margin-top:28px">Cara memasang</h3>
+      <ol>
+        <li>Unduh, lalu ketuk berkas DailyChapter.apk.</li>
+        <li>Bila diminta, izinkan pemasangan dari peramban.</li>
+        <li>Android bisa menampilkan peringatan karena aplikasi ini tidak dari Play Store.</li>
+        <li>Buka aplikasinya. Masuk boleh dilewati.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="rating">
+  <div class="isi dua">
+    <div>
+      <h2>Rating pengguna</h2>
+      <div class="angka" id="rata">-</div>
+      <div class="bintang" id="rata-bintang" aria-hidden="true">☆☆☆☆☆</div>
+      <p id="jumlah">Memuat rating...</p>
+      <div id="sebaran"></div>
+      <div id="ulasan" style="margin-top:28px"></div>
+    </div>
+    <form id="form">
+      <h3>Sudah mencoba? Beri nilai</h3>
+      <fieldset><legend hidden>Bintang</legend></fieldset>
+      <input type="text" id="nama" maxlength="30" placeholder="Nama (boleh kosong)" aria-label="Nama">
+      <textarea id="teks" rows="4" maxlength="400" placeholder="Apa yang kamu suka atau yang perlu diperbaiki?" aria-label="Ulasan"></textarea>
+      <button class="btn" type="submit">Kirim rating</button>
+      <p id="pesan" role="status"></p>
+      <small>Nama dan ulasan tampil untuk semua orang. Satu perangkat satu rating, bisa diubah dengan mengirim lagi.</small>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="isi">
+    <p>DailyChapter. Make every day count.</p>
+    <a class="btn utama apk" href="https://github.com/raihanfajarfaiqnabil/DailyChapter/releases/download/apk-terbaru/DailyChapter.apk">Unduh APK Android</a>
+  </div>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const code = (new URLSearchParams(location.search).get('ajak') || '').toUpperCase();
+if (/^[0-9A-F]{8}$/.test(code)) {
+  $('undangan').hidden = false;
+  $('kode').textContent = code;
+  $('buka').href = 'dailychapter://ajak/' + code;
+  $('web').href = '../?ajak=' + code;
+  // Disalin saat mengunduh; aplikasi membacanya ketika pertama dibuka.
+  for (const a of document.querySelectorAll('.apk')) a.addEventListener('click', () => navigator.clipboard?.writeText('DC-AJAK-' + code).catch(() => {}));
+}
+
+// Versi, ukuran, dan tanggal dibaca dari rilis terbaru.
+fetch('https://api.github.com/repos/raihanfajarfaiqnabil/DailyChapter/releases/tags/apk-terbaru').then((r) => r.ok ? r.json() : null).then((d) => {
+  const apk = d?.assets?.find((a) => a.name.endsWith('.apk'));
+  if (!apk) return;
+  const build = /build=(\d+)/.exec(d.body || '')?.[1];
+  if (build) $('versi').textContent = '1.' + build;
+  $('ukuran').textContent = (apk.size / 1e6).toFixed(1).replace('.', ',') + ' MB';
+  $('tanggal').textContent = new Date(apk.updated_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (apk.digest) $('sidik').textContent = apk.digest.replace('sha256:', '');
+}).catch(() => {});
+
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const box = document.querySelector('fieldset');
+for (let n = 5; n >= 1; n--) {
+  const i = Object.assign(document.createElement('input'), { type: 'radio', name: 'bintang', id: 'b' + n, value: n });
+  const l = el('label', '★'); l.htmlFor = 'b' + n; l.setAttribute('aria-label', n + ' bintang');
+  box.append(i, l);
+}
+
+const show = (d) => {
+  const avg = d.total ? d.average.toFixed(1).replace('.', ',') : '-';
+  $('rata').textContent = avg;
+  $('rata-bintang').textContent = stars(Math.round(d.average));
+  $('jumlah').textContent = d.total ? 'dari ' + d.total + ' rating' : 'Belum ada rating. Jadilah yang pertama.';
+  if (d.total) $('ringkas').textContent = '★ ' + avg + ' dari ' + d.total + ' rating';
+  $('sebaran').replaceChildren(...[5, 4, 3, 2, 1].map((s) => {
+    const row = el('div', '', 'batang');
+    const bar = document.createElement('i');
+    bar.style.setProperty('--isi', (d.total ? (d.counts[s - 1] / d.total) * 100 : 0) + '%');
+    row.append(el('span', s + ' ★'), bar, el('span', d.counts[s - 1]));
+    return row;
+  }));
+  $('ulasan').replaceChildren(...d.reviews.map((r) => {
+    const a = document.createElement('article');
+    const date = new Date(r.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    a.dataset.id = r.id;
+    a.append(el('strong', r.name + ' '), el('span', stars(r.stars), 'bintang'), el('p', r.text), el('small', date));
+    return a;
+  }));
+};
+const api = async (options) => {
+  const res = await fetch('/api/rating', options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.counts) throw new Error(data.error || 'Rating belum bisa dihubungi. Coba lagi.');
+  return data;
+};
+api().then(show).catch((e) => { $('jumlah').textContent = e.message; });
+
+$('form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const picked = document.querySelector('input[name=bintang]:checked');
+  if (!picked) return void ($('pesan').textContent = 'Pilih jumlah bintang dulu.');
+  let device;
+  try {
+    device = localStorage.getItem('dc:rating') || crypto.randomUUID();
+    localStorage.setItem('dc:rating', device);
+  } catch { device = crypto.randomUUID(); }
+  const button = event.target.querySelector('button');
+  button.disabled = true;
+  try {
+    show(await api({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stars: Number(picked.value), device, name: $('nama').value, text: $('teks').value }) }));
+    $('pesan').textContent = 'Terima kasih, rating kamu sudah masuk.';
+  } catch (e) {
+    $('pesan').textContent = e.message;
+  }
+  button.disabled = false;
+});
+</script>
 </body>
 </html>

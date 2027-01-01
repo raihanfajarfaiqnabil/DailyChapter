@@ -9,6 +9,7 @@ const PRIVACY: [string, string][] = [
   ['Izin di Android', 'Aksesibilitas: melihat nama aplikasi yang dibuka, alamat situs di browser, teks halaman di browser bila filter dewasa atau judi menyala (diperiksa di HP saja dan tidak disimpan), dan geseran video pendek, untuk memblokir dan menghitung. Akses penggunaan: waktu layar dan jam tidur. Kalender dan notifikasi: pengingat. Nama aplikasi, alamat situs, dan waktu layar tidak dikirim ke cloud.'],
   ['Iklan dan penjualan data', 'DailyChapter tidak menampilkan iklan dan tidak menjual datamu.'],
   ['Pilihanmu', 'Di Profil kamu bisa mematikan cadangan cloud, menghapus salinan di cloud, mengekspor data, menghapus semua data, atau menghapus akun.'],
+  ['Rating di halaman unduh', 'Bintang, nama, dan ulasan yang kamu kirim di halaman unduh ditampilkan untuk semua orang. Server juga mencatat tanda acak perangkat dan sidik alamat jaringan untuk membatasi kiriman berulang.'],
   ['Ajak teman', 'Server mencatat siapa mengundang siapa untuk memberi poin. Aplikasi Android membaca papan klip sekali, saat pertama dibuka, hanya untuk mencari kode undangan DailyChapter.'],
 ];
 const TERMS: [string, string][] = [
