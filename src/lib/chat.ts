@@ -4,7 +4,7 @@ import type { Action } from './actions';
 
 export interface Message { role: 'user' | 'ai'; text: string; cached?: boolean; actions?: Action[]; saved?: boolean; photo?: boolean }
 export interface Image { mime: string; data: string }
-export interface Extra { mode: string; context: string; topic: string; deep: boolean; prefs: object; image?: Image }
+export interface Extra { mode: string; context: string; topic: string; deep: boolean; prefs: object; images?: Image[] }
 const API = isNative ? 'https://dailychapter.vercel.app/api/ai' : '/api/ai';
 
 export const askAi = async (messages: Message[], extra: Extra): Promise<Message> => {

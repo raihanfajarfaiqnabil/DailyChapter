@@ -114,6 +114,13 @@ export const cleanImage = (image) =>
   image && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(image.mime) && typeof image.data === 'string' && image.data.length <= 3_500_000 && /^[A-Za-z0-9+/=]+$/.test(image.data)
     ? { mime: image.mime, data: image.data } : null;
 
+/** Maksimal 6 lampiran dan total di bawah batas badan permintaan Vercel. APK lama masih mengirim satu `image`. */
+export const cleanImages = (body) => {
+  const list = Array.isArray(body?.images) ? body.images : body?.image ? [body.image] : [];
+  const out = list.map(cleanImage);
+  return list.length <= 6 && out.every(Boolean) && out.reduce((n, x) => n + x.data.length, 0) <= 4_000_000 ? out : null;
+};
+
 /** Coba setiap kunci bergantian; kunci yang kena batas atau mati dilewati. */
 export const ask = async (messages, env = process.env, fetcher = fetch, system = SYSTEM, image = null, deep = false) => {
   const list = keys(env);
@@ -123,7 +130,7 @@ export const ask = async (messages, env = process.env, fetcher = fetch, system =
     systemInstruction: { parts: [{ text: system }] },
     contents: messages.map((m, i) => ({
       role: m.role === 'ai' ? 'model' : 'user',
-      parts: [{ text: m.text }, ...(image && i === messages.length - 1 ? [{ inlineData: { mimeType: image.mime, data: image.data } }] : [])],
+      parts: [{ text: m.text }, ...(i === messages.length - 1 ? [].concat(image ?? []).map((x) => ({ inlineData: { mimeType: x.mime, data: x.data } })) : [])],
     })),
     generationConfig: { maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: SCHEMA },
   });
@@ -194,11 +201,11 @@ export default async function handler(req, res) {
   const { mode, context, topic, deep } = req.body ?? {};
   const prefs = persona(req.body?.prefs);
   // Jawaban yang memakai data pribadi tidak boleh jadi cadangan untuk orang lain.
-  const image = cleanImage(req.body?.image);
-  if (req.body?.image && !image) return res.status(400).json({ error: 'Berkas tidak bisa dibaca atau terlalu besar.' });
-  const cacheId = secret && messages.length === 1 && !context && !image && !topic && !prefs && !deep ? questionId(mode && mode !== 'umum' ? `${mode} ${last.text}` : last.text, secret) : null;
+  const images = cleanImages(req.body);
+  if (!images) return res.status(400).json({ error: 'Lampiran tidak bisa dibaca, terlalu besar, atau lebih dari 6.' });
+  const cacheId = secret && messages.length === 1 && !context && !images.length && !topic && !prefs && !deep ? questionId(mode && mode !== 'umum' ? `${mode} ${last.text}` : last.text, secret) : null;
   const today = new Date(Date.now() + 7 * 3_600_000).toLocaleDateString('id-ID', { weekday: 'long', timeZone: 'UTC' }) + ` ${day}`;
-  const raw = await ask(messages, process.env, fetch, instruction(mode, context, topic) + prefs + actionRules(today), image, deep === true);
+  const raw = await ask(messages, process.env, fetch, instruction(mode, context, topic) + prefs + actionRules(today), images, deep === true);
   let { text: answer, actions } = raw ? parseReply(raw) : { text: null, actions: [] };
   let cached = false;
   if (!answer && cacheId) {
@@ -212,7 +219,7 @@ export default async function handler(req, res) {
 
   if (secret) {
     await Promise.all([
-      db(`ai/logs/${day}`, token, 'POST', seal({ uid, at: Date.now(), question: image ? `${last.text} [foto]` : last.text, answer, cached }, secret)),
+      db(`ai/logs/${day}`, token, 'POST', seal({ uid, at: Date.now(), question: images.length ? `${last.text} [${images.length} lampiran]` : last.text, answer, cached }, secret)),
       cacheId && !cached && !actions.length ? db(`ai/cache/${cacheId}`, token, 'PUT', seal({ answer }, secret)) : null,
     ]);
   }

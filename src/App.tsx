@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { AddSheet } from './components/AddSheet';
 import { CalendarClock, Camera, ChartColumn, Gift, House, ListChecks, Plus, Sparkles, UserRound, Users } from 'lucide-react';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { startCalendarSync } from './lib/calendar';
@@ -89,6 +90,8 @@ export function App() {
   const page = signedOut && hash !== 'privasi' ? 'masuk' : hash || (firstVisit ? 'masuk' : 'beranda');
   const saveFailed = useSaveFailed();
   const [editing, setEditing] = useState<{ habit: Habit; isNew: boolean } | null>(null);
+  const [adding, setAdding] = useState(false);
+  const closeSheet = useCallback(() => setAdding(false), []);
   useTheme(data.theme);
   useFocusWatcher();
   useReminders();
@@ -114,7 +117,7 @@ export function App() {
             <Icon size={23} /><span>{label}</span>
           </a>
         ))}
-        <button className="nav-add" onClick={() => onNew()} aria-label="Kebiasaan baru"><Plus size={28} /><span>Tambah baru</span></button>
+        <button className="nav-add" onClick={() => setAdding(true)} aria-label="Tambah dan semua fitur" aria-haspopup="dialog"><Plus size={28} /><span>Tambah baru</span></button>
       </nav>
       <main>
         {saveFailed && <p className="error" role="alert">Perubahan tidak tersimpan: penyimpanan perangkat penuh atau diblokir.</p>}
@@ -145,6 +148,7 @@ export function App() {
             : <Today data={data} today={today} onNew={onNew} />}
         </div>
       </main>
+      {adding && <AddSheet onNew={() => onNew()} onClose={closeSheet} />}
       <Celebrate data={data} today={today} />
       <Toaster />
       <UpdatePrompt />

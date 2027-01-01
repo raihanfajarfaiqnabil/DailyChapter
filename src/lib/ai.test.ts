@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error fungsi server ditulis dalam JavaScript
-import { ask, keys, open, questionId, seal } from '../../api/ai.js';
+import { ask, cleanImages, keys, open, questionId, seal } from '../../api/ai.js';
 
 describe('server AI', () => {
   it('berganti kunci bila satu kunci kena batas', async () => {
@@ -26,5 +26,16 @@ describe('server AI', () => {
     expect(open(sealed, 'rahasia')).toEqual({ q: 'pertanyaan' });
     expect(() => open(sealed, 'lain')).toThrow();
     expect(questionId('Apa itu Habit?', 'r')).toBe(questionId('  apa itu habit ', 'r'));
+  });
+});
+
+describe('lampiran AI', () => {
+  const one = { mime: 'image/jpeg', data: 'aGFsbw==' };
+  it('menerima beberapa gambar dan bentuk lama, menolak lebih dari enam', () => {
+    expect(cleanImages({ images: [one, one, one] })).toHaveLength(3);
+    expect(cleanImages({ image: one })).toHaveLength(1);
+    expect(cleanImages({})).toEqual([]);
+    expect(cleanImages({ images: Array(7).fill(one) })).toBeNull();
+    expect(cleanImages({ images: [one, { mime: 'text/html', data: 'x' }] })).toBeNull();
   });
 });
