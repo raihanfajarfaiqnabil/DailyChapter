@@ -1,6 +1,7 @@
+import { PEER_NAME } from './Pesan';
 import { ask } from '../components/Dialog';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X } from 'lucide-react';
+import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X, MessageCircle } from 'lucide-react';
 import { Composer } from '../components/Composer';
 import { ago, Avatar, PostCard, type Run } from '../components/PostCard';
 import { toast } from '../components/Toaster';
@@ -149,7 +150,10 @@ export function Sosmed({ author }: { author?: string }) {
         <h1>{author ? 'Profil' : series ? series.name : tab === 'all' && !category ? 'Sosmed' : category || TABS[tab]}</h1>
         {author || series
           ? <button onClick={() => void load()} aria-label="Muat ulang"><RefreshCw size={22} /></button>
-          : <button onClick={() => setQuery(query === null ? '' : null)} aria-label="Cari"><Search size={23} /></button>}
+          : <span className="sos-actions">
+              <button onClick={() => setQuery(query === null ? '' : null)} aria-label="Cari"><Search size={23} /></button>
+              <a href="#/pesan" aria-label="Pesan"><MessageCircle size={23} /></a>
+            </span>}
       </header>
 
       {drawer && (
@@ -177,6 +181,7 @@ export function Sosmed({ author }: { author?: string }) {
           {profile?.bio && <p>{profile.bio}</p>}
           <p className="muted">{all.filter((p) => p.uid === author).length} unggahan</p>
           {author !== me && <button className={following ? 'follow on' : 'primary follow'} aria-pressed={following} onClick={() => toggleSocial('follow', author)}>{following ? 'Mengikuti' : 'Ikuti'}</button>}
+          {author !== me && <a className="secondary follow" href={me ? `#/pesan/${author}` : '#/masuk'} onClick={() => sessionStorage.setItem(PEER_NAME, authorName)}><MessageCircle size={18} /> Kirim pesan</a>}
         </section>
       )}
 

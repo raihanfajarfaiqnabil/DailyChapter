@@ -24,6 +24,7 @@ import { Smoke } from './pages/Smoke';
 import { Block } from './pages/Block';
 import { Ai } from './pages/Ai';
 import { Sosmed } from './pages/Sosmed';
+import { Pesan } from './pages/Pesan';
 import { Privasi } from './pages/Privasi';
 import { Sekolah } from './pages/Sekolah';
 import { Judol } from './pages/Judol';
@@ -135,6 +136,8 @@ export function App() {
             : page === 'sekolah' ? <Sekolah data={data} />
             : page === 'privasi' ? <Privasi />
             : page === 'ai' ? <Ai data={data} />
+            : page === 'pesan' ? <Pesan />
+            : page.startsWith('pesan/') ? <Pesan peer={page.slice(6)} />
             : page === 'sosmed' ? <Sosmed />
             : page.startsWith('orang/') ? <Sosmed author={page.slice(6)} />
             : page === 'blokir' ? <Block />

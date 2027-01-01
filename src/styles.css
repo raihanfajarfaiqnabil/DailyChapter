@@ -1099,3 +1099,19 @@ body::after { bottom: 0; height: var(--bottom); }
 .popup button.danger { background: var(--danger); border-color: var(--danger); color: var(--paper); }
 @keyframes popup-in { from { transform: scale(.85); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .popup[open] { animation: none; } }
+
+/* Pesan pribadi */
+.sos-head a { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--ink); }
+.sos-head h1 a { min-width: 0; text-decoration: none; }
+.sos-actions { display: flex; justify-content: flex-end; }
+.person a.follow { display: flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; }
+.dm-row { display: flex; gap: 12px; align-items: center; margin-top: 10px; text-decoration: none; color: var(--ink); }
+.dm-row > span:not(.meta, .pfp) { flex: 1; min-width: 0; display: grid; }
+.dm-row small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.dm-row .meta { display: grid; justify-items: end; gap: 4px; }
+.dm-row b { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--pine); color: var(--on-pine); font-size: .75rem; text-align: center; }
+.dm .chat { padding-bottom: 90px; }
+.dm .bubble { overflow-wrap: anywhere; }
+.dm .bubble small { display: block; margin-top: 2px; font-size: .68rem; opacity: .7; color: inherit; }
+.sos-head:has(.sos-actions) { grid-template-columns: 88px 1fr 88px; }
+.dm .chat .bubble { margin-bottom: 8px; }
