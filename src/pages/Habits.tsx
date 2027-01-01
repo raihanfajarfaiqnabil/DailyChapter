@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { Archive, ArchiveRestore, CircleCheck, Pencil, Plus, ScanText, Trash2 } from 'lucide-react';
@@ -64,7 +65,7 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
                   <>
                     <button className="icon-btn" onClick={() => move(h, 'active')} aria-label={`Aktifkan lagi ${h.name}`} title="Aktifkan lagi"><ArchiveRestore size={18} /></button>
                     <button className="icon-btn" title="Hapus permanen" aria-label={`Hapus permanen ${h.name}`}
-                      onClick={() => confirm(`Hapus "${h.name}" beserta seluruh riwayatnya? Ini tidak bisa dibatalkan.`) && deleteHabit(h.id)}>
+                      onClick={() => void ask(`Hapus "${h.name}" beserta seluruh riwayatnya? Ini tidak bisa dibatalkan.`, { ok: 'Hapus', danger: true }).then((ok) => ok && deleteHabit(h.id))}>
                       <Trash2 size={18} />
                     </button>
                   </>

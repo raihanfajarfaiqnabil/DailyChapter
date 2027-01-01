@@ -1,3 +1,4 @@
+import { ask } from './Dialog';
 import { useState } from 'react';
 import { toast } from './Toaster';
 import { parseAmount, rupiah } from '../lib/daily';
@@ -24,9 +25,9 @@ export function Jar({ data, today }: { data: Data; today: string }) {
         <h2>Tukar poin</h2>
         <div className="jar-buttons">
           {[100, 500, 1000].map((p) => (
-            <button key={p} className="primary" disabled={p > points} onClick={() => {
+            <button key={p} className="primary" disabled={p > points} onClick={async () => {
               const rp = Math.round((p / 100) * rate);
-              if (!confirm(`Tukar ${p} poin menjadi ${rupiah(rp)} di celengan?`)) return;
+              if (!(await ask(`Tukar ${p} poin menjadi ${rupiah(rp)} di celengan?`, { ok: 'Tukar' }))) return;
               moveJar(p, rp, `Celengan ${rupiah(rp)}`);
               toast(`${rupiah(rp)} masuk celengan.`);
             }}>{p} poin</button>

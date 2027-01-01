@@ -1,3 +1,4 @@
+import { ask } from './Dialog';
 import { useState } from 'react';
 import { CloudUpload, DatabaseBackup, HardDriveDownload, Unplug } from 'lucide-react';
 import { backupNow, connectDrive, disconnectDrive, restoreDrive, useDrive } from '../lib/drive';
@@ -20,7 +21,7 @@ export function CloudSettings() {
       .catch((e: Error & { code?: string }) => e.code !== 'auth/popup-closed-by-user' && toast(e.code ? 'Belum berhasil tersambung ke Google.' : e.message))
       .finally(() => setBusy(false));
   };
-  const restore = () => confirm('Ganti catatan di HP ini dengan cadangan Drive?') && run(restoreDrive, 'Catatan dipulihkan dari Drive.');
+  const restore = () => void ask('Ganti catatan di HP ini dengan cadangan Drive?', { ok: 'Pulihkan' }).then((ok) => ok && run(restoreDrive, 'Catatan dipulihkan dari Drive.'));
   const linked = drive.mode !== 'off';
   const expired = linked && (drive.expires ?? 0) <= Date.now();
 
@@ -30,7 +31,7 @@ export function CloudSettings() {
         <h2>Cadangan cloud</h2>
         <label className="switch"><input type="checkbox" checked={cloud} onChange={async (e) => {
           const next = e.target.checked;
-          const wipe = !next && !!user && confirm('Hapus juga salinan yang sudah ada di cloud? Pilih Batal untuk membiarkannya.');
+          const wipe = !next && !!user && (await ask('Hapus juga salinan yang sudah ada di cloud?', { ok: 'Hapus salinan', cancel: 'Biarkan saja', danger: true }));
           await setCloud(next, wipe);
         }} /> Simpan catatan ke cloud</label>
         <p className="muted">{!user ? 'Masuk dulu agar catatanmu tersimpan di cloud.' : cloud ? 'Semua catatan tersimpan otomatis, termasuk catatan Stop dan jam tidur.' : 'Catatan hanya ada di perangkat ini. Bila aplikasi dihapus, datanya hilang.'}</p>
@@ -52,7 +53,7 @@ export function CloudSettings() {
             <div className="buttons">
               {expired && <button className="primary" disabled={busy} onClick={() => run(connectDrive)}>Sambungkan lagi</button>}
               <button className="secondary" disabled={busy} onClick={restore}><HardDriveDownload size={18} /> Pulihkan</button>
-              <button className="secondary" disabled={busy} onClick={() => (drive.mode !== 'pilih' || confirm('Timpa cadangan lama dengan catatan di HP ini?')) && run(backupNow, 'Sudah dicadangkan ke Drive.')}>
+              <button className="secondary" disabled={busy} onClick={() => void (async () => { if (drive.mode !== 'pilih' || (await ask('Timpa cadangan lama dengan catatan di HP ini?', { ok: 'Timpa' }))) run(backupNow, 'Sudah dicadangkan ke Drive.'); })()}>
                 <CloudUpload size={18} /> {drive.mode === 'pilih' ? 'Timpa dengan data HP ini' : 'Cadangkan sekarang'}
               </button>
               <button className="secondary" onClick={() => void disconnectDrive(true)}><Unplug size={18} /> Putuskan Drive</button>

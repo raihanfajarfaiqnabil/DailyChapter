@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { DailyCheck, ModePick, StartDate, StopTools, type Mode } from '../components/Stop';
@@ -80,7 +81,7 @@ export function Smoke({ today }: { today: string }) {
         <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Untuk kesehatan, keluarga, atau tabungan" onChange={(e) => save({ ...state, reason: e.target.value })} />
       </section>
 
-      <button className="secondary" onClick={() => confirm('Catat merokok lagi dan mulai hitung dari hari ini?') && save(check(state, today, false))}>Aku merokok lagi</button>
+      <button className="secondary" onClick={() => void ask('Catat merokok lagi dan mulai hitung dari hari ini?', { ok: 'Ya, catat' }).then((ok) => ok && save(check(state, today, false)))}>Aku merokok lagi</button>
       <p className="muted">Sekali gagal bukan berarti usahamu sia-sia. Butuh bantuan? Kementerian Kesehatan punya konseling berhenti merokok gratis di <a href="tel:08001776565">0800-177-6565</a> (Senin sampai Sabtu, 08.00-16.00 WIB), atau tanyakan di puskesmas.</p>
     </div>
   );

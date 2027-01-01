@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { AiEntry } from '../components/AiEntry';
 import { useEffect, useState, type FormEvent } from 'react';
 import { BookOpenCheck, Check, Lock, Pencil, X } from 'lucide-react';
@@ -86,7 +87,7 @@ export function Sekolah({ data }: { data: Data }) {
     syncStudy(data);
   };
   const startNow = (minutes: number) => {
-    if (confirm(`Mulai belajar ${minutes} menit? Aplikasi lain dikunci sampai waktunya habis.`)) updateStudy({ until: Date.now() + minutes * 60_000 });
+    void ask(`Mulai belajar ${minutes} menit? Aplikasi lain dikunci sampai waktunya habis.`, { ok: 'Mulai' }).then((ok) => ok && updateStudy({ until: Date.now() + minutes * 60_000 }));
   };
 
   const items = schoolItems(data, tab === 'Jadwal' ? 'class' : tab === 'Belajar' ? 'study' : 'due');
@@ -139,7 +140,7 @@ export function Sekolah({ data }: { data: Data }) {
                   : x.kind === 'class' ? `${dayText(x.days)}, berangkat ${departure(x)}, mulai ${x.time}` : `${dayText(x.days)}, ${x.time} sampai ${x.end}`}</small>
               </span>
               <button className="drop" disabled={x.kind === 'study' && locked} aria-label={`Ubah ${x.title}`} onClick={() => edit(id, x)}><Pencil size={15} /></button>
-              <button className="drop" disabled={x.kind === 'study' && locked} aria-label={`Hapus ${x.title}`} onClick={() => confirm(`Hapus ${x.title}?`) && changeSchool(id, { gone: true })}><X size={16} /></button>
+              <button className="drop" disabled={x.kind === 'study' && locked} aria-label={`Hapus ${x.title}`} onClick={() => void ask(`Hapus ${x.title}?`, { ok: 'Hapus', danger: true }).then((ok) => ok && changeSchool(id, { gone: true }))}><X size={16} /></button>
             </li>
           ))}
         </ul>

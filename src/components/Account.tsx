@@ -1,3 +1,4 @@
+import { ask } from './Dialog';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, History, KeyRound, LogOut, Trash2, Unplug, Bell } from 'lucide-react';
 import { format } from '../lib/date';
@@ -49,10 +50,10 @@ export function Account() {
         {canNotify && <Item icon={<Bell size={20} />} label={token ? 'Matikan notifikasi web' : 'Aktifkan notifikasi web'} onClick={token ? disableNotifications : enableNotifications} />}
         {user.password && <Item icon={<KeyRound size={20} />} label="Ganti kata sandi" onClick={async () => (await resetPassword(user.email)) && toast('Tautan ganti kata sandi dikirim ke email Anda.')} />}
         <Item icon={<History size={20} />} label="Cadangan harian" onClick={async () => setBackups(await listBackups().catch(() => []))} />
-        {user.google && <Item icon={<Unplug size={20} />} label="Putuskan akun Google" onClick={() => confirm('Putuskan akun Google dari DailyChapter di perangkat ini? Catatan di HP tetap ada.') && void disconnectGoogle()} />}
-        <Item icon={<LogOut size={20} />} label="Keluar" onClick={() => confirm('Keluar dari akun ini?') && void logout()} />
+        {user.google && <Item icon={<Unplug size={20} />} label="Putuskan akun Google" onClick={() => void ask('Putuskan akun Google dari DailyChapter di perangkat ini? Catatan di HP tetap ada.', { ok: 'Putuskan', danger: true }).then((ok) => void (ok && disconnectGoogle()))} />}
+        <Item icon={<LogOut size={20} />} label="Keluar" onClick={() => void ask('Yakin mau keluar dari akun ini?', { ok: 'Keluar', cancel: 'Tetap di sini' }).then((ok) => void (ok && logout()))} />
         <Item icon={<Trash2 size={20} />} label="Hapus akun" danger onClick={async () =>
-          confirm('Hapus akun beserta semua data di cloud dan perangkat ini? Ini tidak bisa dibatalkan.') && (await deleteAccount()) && toast('Akun dihapus.')} />
+          (await ask('Hapus akun beserta semua data di cloud dan perangkat ini? Ini tidak bisa dibatalkan.', { ok: 'Hapus akun', danger: true })) && (await deleteAccount()) && toast('Akun dihapus.')} />
       </ul>
 
       {backups && (
@@ -62,7 +63,7 @@ export function Account() {
             <div className="buttons">
               {backups.map((d) => (
                 <button key={d} className="secondary" onClick={async () =>
-                  confirm('Ganti data sekarang dengan cadangan tanggal ini?') && (await restoreBackup(d)) && toast('Cadangan dipulihkan.')}>
+                  (await ask('Ganti data sekarang dengan cadangan tanggal ini?', { ok: 'Pulihkan' })) && (await restoreBackup(d)) && toast('Cadangan dipulihkan.')}>
                   {format(d, { day: 'numeric', month: 'short' })}
                 </button>
               ))}

@@ -1088,3 +1088,14 @@ body::after { bottom: 0; height: var(--bottom); }
 .hub .primary { display: flex; justify-content: center; align-items: center; gap: 8px; }
 @keyframes hub-up { from { transform: translateY(40px); opacity: 0; } }
 .ai .attach { left: 0; right: 0; padding: 12px 14px 8px; background: var(--paper); border-radius: 18px 18px 0 0; }
+/* Popup konfirmasi */
+.popup { width: min(340px, calc(100% - 40px)); border: 0; border-radius: 28px; padding: 24px 20px 20px; background: var(--leaf); color: var(--ink); box-shadow: var(--lift-lg); }
+.popup[open] { animation: popup-in .25s cubic-bezier(.3,1.4,.5,1); }
+.popup::backdrop { background: rgb(20 12 30 / .55); }
+.popup form { display: grid; gap: 10px; text-align: center; }
+.popup .mascot { justify-self: center; }
+.popup p { margin: 4px 0 8px; font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; }
+.popup button { width: 100%; min-height: 48px; justify-content: center; }
+.popup button.danger { background: var(--danger); border-color: var(--danger); color: var(--paper); }
+@keyframes popup-in { from { transform: scale(.85); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .popup[open] { animation: none; } }

@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { disconnectDrive } from './drive';
 import { useSyncExternalStore } from 'react';
 import { toKey, weekStart } from './date';
@@ -63,14 +64,18 @@ export const loadCloud = () =>
   (loading ??= import('./cloud')
     .then((c) => {
       cloud = c;
-      c.watchUser((user) => {
+      let latest = 0;
+      c.watchUser(async (user) => {
+        const turn = ++latest;
         stop?.();
         stop = undefined;
         if (user) {
           const owner = localStorage.getItem(OWNER);
           if (owner && owner !== user.uid) {
             // Jangan pernah mencampur data dua akun.
-            if (!confirm('Perangkat ini berisi data akun lain. Ganti dengan data akun yang baru masuk?')) return void c.logout();
+            if (!(await ask('Perangkat ini berisi data akun lain. Ganti dengan data akun yang baru masuk?', { ok: 'Ganti data' }))) return void c.logout();
+            // Status masuk bisa berubah selagi popup terbuka.
+            if (turn !== latest) return;
             void disconnectDrive();
             update((d) => ({ ...empty(), theme: d.theme }));
             localStorage.removeItem(PUSH);

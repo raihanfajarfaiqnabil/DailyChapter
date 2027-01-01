@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Composer } from '../components/Composer';
@@ -123,7 +124,7 @@ export function Sosmed({ author }: { author?: string }) {
             <div className="body">
               <header>
                 <span><strong>{c.name}</strong> <small>{ago(c.at)}</small> {c.uid === opened.uid && <b className="maker">Pembuat</b>}</span>
-                {(c.uid === me || opened.uid === me) && <button onClick={() => confirm('Hapus balasan ini?') && void run((s) => s.deleteComment(opened.id, c.id))} aria-label="Hapus balasan"><X size={16} /></button>}
+                {(c.uid === me || opened.uid === me) && <button onClick={() => void ask('Hapus balasan ini?', { ok: 'Hapus', danger: true }).then((ok) => void (ok && run((s) => s.deleteComment(opened.id, c.id))))} aria-label="Hapus balasan"><X size={16} /></button>}
               </header>
               <p className="caption">{c.text}</p>
               {c.uid !== me && <button className="answer" onClick={() => { setReply(`@${c.name} `); document.getElementById('balas')?.focus(); }}>Balas</button>}

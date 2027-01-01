@@ -1,3 +1,4 @@
+import { ask } from './Dialog';
 import { Share } from '@capacitor/share';
 import { useState } from 'react';
 import { Check, Share2 } from 'lucide-react';
@@ -39,7 +40,7 @@ export function DailyCheck({ verb, answer, onAnswer, mode, onMode }: { verb: str
       <h2>Hari ini bagaimana?</h2>
       <div>
         <button className="yes" aria-pressed={answer === 1} onClick={() => onAnswer(true)}><Check size={18} /> Tidak {verb}</button>
-        <button className="no" aria-pressed={answer === 0} onClick={() => answer !== 0 && confirm(`Catat hari ini ${verb}? Hitungan mulai lagi dari nol.`) && onAnswer(false)}>Hari ini {verb}</button>
+        <button className="no" aria-pressed={answer === 0} onClick={() => answer !== 0 && void ask(`Catat hari ini ${verb}? Hitungan mulai lagi dari nol.`, { ok: 'Ya, catat' }).then((ok) => ok && onAnswer(false))}>Hari ini {verb}</button>
       </div>
       <p className="muted" role="status">{answer === 1 ? 'Tercatat. Alhamdulillah, pertahankan.' : answer === 0 ? 'Tercatat jujur. Besok coba lagi, rekormu tetap tersimpan.' : 'Belum dijawab.'}</p>
       <button className="link" onClick={() => onMode(mode === 'belum' ? undefined : 'belum')}>{mode === 'belum' ? 'Aku sekarang sudah berhenti' : 'Aku sebenarnya belum berhenti'}</button>

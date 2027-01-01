@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
@@ -80,7 +81,7 @@ export function Profile({ data }: { data: Data }) {
     if (!f) return;
     try {
       const next = parseData(await f.text());
-      if (!confirm('Ganti semua data dengan isi cadangan? Jika sudah masuk, data di cloud ikut diganti.')) return;
+      if (!(await ask('Ganti semua data dengan isi cadangan? Jika sudah masuk, data di cloud ikut diganti.', { ok: 'Ganti data', danger: true }))) return;
       restore(next);
       toast('Data dipulihkan.');
     } catch {
@@ -143,7 +144,7 @@ export function Profile({ data }: { data: Data }) {
           <ul className="rows">
             <Row icon={<Download size={20} />} label="Ekspor cadangan" hint="Simpan berkas .json" onClick={exportData} />
             <Row icon={<Upload size={20} />} label="Pulihkan dari cadangan" onClick={() => file.current?.click()} />
-            <Row icon={<Trash2 size={20} />} label="Hapus semua data" danger onClick={() => confirm('Hapus semua kebiasaan dan riwayat? Jika sudah masuk, data di cloud dan perangkat lain ikut terhapus. Ini tidak bisa dibatalkan.') && resetAll()} />
+            <Row icon={<Trash2 size={20} />} label="Hapus semua data" danger onClick={() => void ask('Hapus semua kebiasaan dan riwayat? Jika sudah masuk, data di cloud dan perangkat lain ikut terhapus. Ini tidak bisa dibatalkan.', { ok: 'Hapus semua', danger: true }).then((ok) => ok && resetAll())} />
           </ul>
           <p className="muted">Cadangan memuat semua catatan, termasuk catatan Stop dan jam tidur.</p>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={importData} />

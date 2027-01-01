@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { AiEntry } from '../components/AiEntry';
 import { useEffect, useState } from 'react';
 import { DailyCheck, ModePick, StartDate, StopTools, type Mode } from '../components/Stop';
@@ -72,7 +73,7 @@ export function Pmo({ today }: { today: string }) {
         <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Tulis untuk dibaca saat berat" onChange={(e) => save({ ...state, reason: e.target.value })} />
       </section>
 
-      <button className="secondary" onClick={() => confirm('Catat terpeleset dan mulai hitung lagi dari hari ini?') && save(check(state, today, false))}>Aku terpeleset</button>
+      <button className="secondary" onClick={() => void ask('Catat terpeleset dan mulai hitung lagi dari hari ini?', { ok: 'Ya, catat' }).then((ok) => ok && save(check(state, today, false)))}>Aku terpeleset</button>
       <p className="muted">Satu kali gagal bukan alasan menyerah: kembali bertobat dan lanjutkan. Rekor terbaikmu tetap tersimpan. Kalau terasa sangat sulit dikendalikan atau mengganggu hidupmu, psikolog atau konselor bisa membantu.</p>
     </div>
   );

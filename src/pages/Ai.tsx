@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BookMarked, BookOpen, CalendarPlus, Camera, Check, Copy, Gauge, Image as Photo, Languages, Menu, Mic, Paperclip, Plus, ReceiptText, RotateCcw, SendHorizontal, Sparkles, SquarePen, Target, Volume2, X } from 'lucide-react';
 import { AiDrawer, type Panel } from '../components/AiDrawer';
@@ -241,7 +242,7 @@ export function Ai({ data }: { data: Data }) {
           </label>
           <button className="link" onClick={() => {
             if (balance(data) < EXTRA_CHATS.cost) return toast(`Perlu ${EXTRA_CHATS.cost} poin.`);
-            if (confirm(`Tukar ${EXTRA_CHATS.cost} poin untuk ${EXTRA_CHATS.count} pertanyaan tambahan hari ini?`)) buy('ai-chat', 'Tambahan AI', EXTRA_CHATS.cost);
+            void ask(`Tukar ${EXTRA_CHATS.cost} poin untuk ${EXTRA_CHATS.count} pertanyaan tambahan hari ini?`, { ok: 'Tukar' }).then((ok) => ok && buy('ai-chat', 'Tambahan AI', EXTRA_CHATS.cost));
           }}>Tambah pertanyaan dengan poin</button>
         </section>
       )}

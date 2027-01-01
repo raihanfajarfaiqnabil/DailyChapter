@@ -1,3 +1,4 @@
+import { ask } from './Dialog';
 import { useState } from 'react';
 import { Bookmark, Heart, MessageCircle, MoreHorizontal, Music, Plus, Send } from 'lucide-react';
 import { Share } from '@capacitor/share';
@@ -54,9 +55,9 @@ export function PostCard({ post, me, profile, likes, replies, saved, following, 
     navigator.vibrate?.(15);
     await (await import('../lib/social')).setLike(post.id, !liked).catch(() => setLiked(liked));
   };
-  const boost = () => {
+  const boost = async () => {
     if (balance(getData()) < BOOST.cost) return toast(`Perlu ${BOOST.cost} poin untuk promosi.`);
-    if (!confirm(`Tukar ${BOOST.cost} poin agar unggahan ini tampil paling atas selama ${BOOST.hours} jam?`)) return;
+    if (!(await ask(`Tukar ${BOOST.cost} poin agar unggahan ini tampil paling atas selama ${BOOST.hours} jam?`, { ok: 'Tukar' }))) return;
     void run(async (s) => {
       await s.boostPost(post.id, Date.now() + BOOST.hours * 3_600_000);
       buy('boost', 'Promosi unggahan', BOOST.cost);
@@ -90,12 +91,12 @@ export function PostCard({ post, me, profile, likes, replies, saved, following, 
             {mine ? (
               <>
                 <button onClick={boost}>Promosikan ({BOOST.cost} poin)</button>
-                <button className="danger" onClick={() => confirm('Hapus unggahan ini?') && void run((s) => s.deletePost(post.id), 'Dihapus.')}>Hapus</button>
+                <button className="danger" onClick={() => void ask('Hapus unggahan ini?', { ok: 'Hapus', danger: true }).then((ok) => void (ok && run((s) => s.deletePost(post.id), 'Dihapus.')))}>Hapus</button>
               </>
             ) : (
               <>
-                <button onClick={() => confirm('Sembunyikan semua unggahan dari akun ini di HP-mu?') && onHide(post.uid)}>Sembunyikan akun</button>
-                <button className="danger" onClick={() => confirm('Laporkan unggahan ini sebagai tidak pantas?') && void run((s) => s.report(post.id), 'Terima kasih, sudah dilaporkan.')}>Laporkan</button>
+                <button onClick={() => void ask('Sembunyikan semua unggahan dari akun ini di HP-mu?', { ok: 'Sembunyikan' }).then((ok) => ok && onHide(post.uid))}>Sembunyikan akun</button>
+                <button className="danger" onClick={() => void ask('Laporkan unggahan ini sebagai tidak pantas?', { ok: 'Laporkan', danger: true }).then((ok) => void (ok && run((s) => s.report(post.id), 'Terima kasih, sudah dilaporkan.')))}>Laporkan</button>
               </>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -90,7 +91,7 @@ export function Money({ data, today }: { data: Data; today: string }) {
             <li key={id}>
               <span>{e.label}<small>{format(e.date, { day: 'numeric', month: 'short' })}{e.cat && e.cat !== e.label ? `, ${e.cat}` : ''}</small></span>
               <b className={e.type === 'in' ? 'plus' : ''}>{e.type === 'in' ? '+' : '-'}{rupiah(e.amount)}</b>
-              <button className="drop" aria-label={`Hapus ${e.label} ${rupiah(e.amount)}`} onClick={() => confirm(`Hapus ${e.label} ${rupiah(e.amount)}?`) && removeExpense(id)}><X size={16} /></button>
+              <button className="drop" aria-label={`Hapus ${e.label} ${rupiah(e.amount)}`} onClick={() => void ask(`Hapus ${e.label} ${rupiah(e.amount)}?`, { ok: 'Hapus', danger: true }).then((ok) => ok && removeExpense(id))}><X size={16} /></button>
             </li>
           ))}
         </ul>

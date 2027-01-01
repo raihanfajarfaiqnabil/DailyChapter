@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { useState, type FormEvent } from 'react';
 import { Check, Coins, Gift, Lock, Share2, Trash2, Trophy } from 'lucide-react';
 import { CountUp } from '../components/CountUp';
@@ -23,8 +24,8 @@ export function Rewards({ data, today }: { data: Data; today: string }) {
   const mine = Object.entries(data.rewards ?? {}).filter(([, r]) => !r.gone).sort(([, a], [, b]) => a.cost - b.cost);
   const history = Object.values(data.buys ?? {}).sort((a, b) => b.at - a.at).slice(0, 5);
 
-  const redeem = (item: string, label: string, price: number) => {
-    if (price > points || !confirm(`Tukar ${price} poin untuk "${label}"?`)) return;
+  const redeem = async (item: string, label: string, price: number) => {
+    if (price > points || !(await ask(`Tukar ${price} poin untuk "${label}"?`, { ok: 'Tukar' }))) return;
     buy(item, label, price);
     burst(`-${price}`);
     toast(`${label} ditukar. Nikmati!`);

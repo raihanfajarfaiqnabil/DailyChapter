@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Lock, X } from 'lucide-react';
 import { Mascot } from '../components/Mascot';
@@ -72,9 +73,7 @@ export function Block() {
   const addSites = (list: string[]) => save({ sites: [...new Set([...config.sites, ...list])] });
   const lock = (minutes: number) => {
     if (!config.apps.length && !config.sites.length && !config.adult && !config.gambling) return toast('Pilih dulu yang mau diblokir.');
-    if (confirm(`Kunci blokir selama ${minutes} menit? Di dalam aplikasi ini tidak bisa dimatikan sebelum waktunya habis.`)) {
-      save({ on: true, lockUntil: Date.now() + minutes * 60_000 });
-    }
+    void ask(`Kunci blokir selama ${minutes} menit? Di dalam aplikasi ini tidak bisa dimatikan sebelum waktunya habis.`, { ok: 'Kunci' }).then((ok) => ok && save({ on: true, lockUntil: Date.now() + minutes * 60_000 }));
   };
   const safeDns = dns === SAFE_DNS;
   const social = apps.filter((a) => SOCIAL_APPS.includes(a.id)).map((a) => a.id);

@@ -1,3 +1,4 @@
+import { ask, askText } from './Dialog';
 import { useState } from 'react';
 import { Archive, BookMarked, Brain, MoreHorizontal, Search, SlidersHorizontal, SquarePen } from 'lucide-react';
 import { listChats, titleOf, type Chat } from '../lib/chats';
@@ -29,9 +30,9 @@ export function AiDrawer({ chats, current, onOpen, onNew, onChange, onPanel, onC
       {menu === c.id && (
         <div className="post-menu">
           <button onClick={() => { onChange(c.id, { pinned: !c.pinned }); setMenu(''); }}>{c.pinned ? 'Lepas sematan' : 'Sematkan'}</button>
-          <button onClick={() => { const title = prompt('Nama obrolan', titleOf(c))?.trim(); if (title) onChange(c.id, { title: title.slice(0, 60) }); setMenu(''); }}>Ganti nama</button>
+          <button onClick={() => { setMenu(''); void askText('Nama obrolan', titleOf(c)).then((v) => v?.trim() && onChange(c.id, { title: v.trim().slice(0, 60) })); }}>Ganti nama</button>
           <button onClick={() => { onChange(c.id, { archived: !c.archived }); setMenu(''); }}>{c.archived ? 'Keluarkan dari arsip' : 'Arsipkan'}</button>
-          <button className="danger" onClick={() => confirm('Hapus obrolan ini dari HP?') && onChange(c.id, null)}>Hapus</button>
+          <button className="danger" onClick={() => void ask('Hapus obrolan ini dari HP?', { ok: 'Hapus', danger: true }).then((ok) => ok && onChange(c.id, null))}>Hapus</button>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { ask } from '../components/Dialog';
 import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { DailyCheck, ModePick, StartDate, StopTools, type Mode } from '../components/Stop';
@@ -92,7 +93,7 @@ export function Judol({ today }: { today: string }) {
         <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Tambahkan alasanmu sendiri" onChange={(e) => save({ ...state, reason: e.target.value })} />
       </section>
 
-      <button className="secondary wide" onClick={() => confirm('Catat bermain lagi dan mulai hitung dari hari ini?') && save(check(state, today, false))}>Aku bermain lagi</button>
+      <button className="secondary wide" onClick={() => void ask('Catat bermain lagi dan mulai hitung dari hari ini?', { ok: 'Ya, catat' }).then((ok) => ok && save(check(state, today, false)))}>Aku bermain lagi</button>
       <p className="muted">Gagal sekali bukan alasan menyerah. Kalau sudah berutang atau sulit berhenti, ceritakan pada keluarga, dan psikolog atau konselor bisa membantu.</p>
     </div>
   );

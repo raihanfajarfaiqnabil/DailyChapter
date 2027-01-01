@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AddSheet } from './components/AddSheet';
+import { Dialog } from './components/Dialog';
 import { CalendarClock, Camera, ChartColumn, Gift, House, ListChecks, Plus, Sparkles, UserRound, Users } from 'lucide-react';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { startCalendarSync } from './lib/calendar';
@@ -105,6 +106,7 @@ export function App() {
     <>
       <Auth />
       <Toaster />
+      <Dialog />
     </>
   );
 
@@ -151,6 +153,7 @@ export function App() {
       {adding && <AddSheet onNew={() => onNew()} onClose={closeSheet} />}
       <Celebrate data={data} today={today} />
       <Toaster />
+      <Dialog />
       <UpdatePrompt />
       <AlarmScreen />
       {editing && <HabitForm initial={editing.habit} isNew={editing.isNew} onClose={() => setEditing(null)} />}
