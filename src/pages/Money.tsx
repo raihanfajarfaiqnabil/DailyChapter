@@ -1,3 +1,4 @@
+import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { toast } from '../components/Toaster';
@@ -24,6 +25,7 @@ export function Money({ data, today }: { data: Data; today: string }) {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>Keuangan</h1></header>
+      <AiEntry title="Catat dari struk dengan AI" hint="Kirim foto struk, atau ketik misalnya: makan 15 ribu" />
 
       <section className="card money-total">
         <nav className="month-nav" aria-label="Pilih bulan">

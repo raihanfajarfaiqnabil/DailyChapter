@@ -1,3 +1,4 @@
+import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
 import { Archive, ArchiveRestore, CircleCheck, Pencil, Plus, ScanText, Trash2 } from 'lucide-react';
 import { DAY_SHORT } from '../lib/date';
@@ -28,6 +29,7 @@ export function Habits({ data, today, onNew, onEdit }: { data: Data; today: stri
         <h1>Kebiasaan</h1>
         <button className="primary" onClick={() => onNew()}><Plus size={18} /> Tambah</button>
       </header>
+      <AiEntry title="Buat kebiasaan dengan AI" hint="Ketik atau foto daftar rutinitasmu" />
       <a className="scan-link" href="#/scan"><ScanText size={20} /><span><strong>Scan teks</strong><small>Tempel daftar, jadi kebiasaan otomatis</small></span></a>
       <div className="segmented" role="group" aria-label="Status">
         {TABS.map(([key, label]) => <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}

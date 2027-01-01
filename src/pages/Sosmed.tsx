@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Plus, RefreshCw, Search } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, Bookmark, Heart, Menu, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Composer } from '../components/Composer';
-import { Avatar, PostCard } from '../components/PostCard';
+import { ago, Avatar, PostCard, type Run } from '../components/PostCard';
+import { toast } from '../components/Toaster';
 import { arrange, CATEGORIES, episodes, search } from '../lib/feed';
-import { toggleSocial, useData } from '../lib/store';
+import { getData, toggleSocial, useData } from '../lib/store';
 import { loadCloud, useSession } from '../lib/session';
 import type { Feed, Post } from '../lib/social';
 
@@ -34,15 +35,21 @@ function Reels({ posts }: { posts: Post[] }) {
   );
 }
 
+type Tab = 'all' | 'follow' | 'video' | 'liked' | 'saved';
+const TABS: Record<Tab, string> = { all: 'Untuk Anda', follow: 'Mengikuti', video: 'Video', liked: 'Disukai', saved: 'Tersimpan' };
+
 export function Sosmed({ author }: { author?: string }) {
   const { user, ready } = useSession();
   const [feed, setFeed] = useState<Feed | null>(null);
   const [error, setError] = useState(false);
   const [category, setCategory] = useState('');
-  const [tab, setTab] = useState<'all' | 'follow' | 'saved' | 'video'>('all');
-  const [query, setQuery] = useState('');
-  const social = useData().social;
-  const video = tab === 'video';
+  const [tab, setTab] = useState<Tab>('all');
+  const [query, setQuery] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [reply, setReply] = useState('');
+  const data = useData();
+  const social = data.social;
   const [series, setSeries] = useState<{ uid: string; name: string } | null>(null);
   const [writing, setWriting] = useState(false);
   const [hidden, setHidden] = useState<string[]>(() => JSON.parse(localStorage.getItem(HIDDEN) ?? '[]'));
@@ -57,32 +64,112 @@ export function Sosmed({ author }: { author?: string }) {
     }
   }, []);
   useEffect(() => void load(), [load, ready, user?.uid]);
-  useEffect(() => setSeries(null), [author]);
+  useEffect(() => { setSeries(null); setOpen(null); }, [author]);
+  useEffect(() => { window.scrollTo(0, 0); }, [open, tab, category]);
 
   const me = user?.uid ?? null;
   const all = feed?.posts ?? [];
   const pool = author ? all.filter((p) => p.uid === author)
     : tab === 'follow' ? all.filter((p) => social?.follow.includes(p.uid))
-      : tab === 'saved' ? all.filter((p) => social?.saved.includes(p.id)) : all;
-  const list = series ? episodes(all, series.uid, series.name) : arrange(author ? pool : search(pool, query), author ? '' : category, author ? [] : hidden, Date.now());
-  const following = !!author && !!social?.follow.includes(author);
+      : tab === 'saved' ? all.filter((p) => social?.saved.includes(p.id))
+        : tab === 'liked' ? all.filter((p) => me && feed?.likes[p.id]?.[me]) : all;
+  const list = series ? episodes(all, series.uid, series.name) : arrange(author ? pool : search(pool, query ?? ''), author ? '' : category, author ? [] : hidden, Date.now());
+  const opened = all.find((p) => p.id === open);
   const profile = author ? feed?.profiles[author] : undefined;
   const authorName = profile?.name || all.find((p) => p.uid === author)?.name || 'Pengguna';
+  const following = !!author && !!social?.follow.includes(author);
+  const video = tab === 'video' && !author && !series;
+
+  const run: Run = async (action, done) => {
+    if (!me) return void (location.hash = '#/masuk');
+    try {
+      await action(await import('../lib/social'));
+      if (done) toast(done);
+      await load();
+    } catch {
+      toast('Belum berhasil. Periksa koneksi.');
+    }
+  };
   const hide = (uid: string) => {
     const next = [...hidden, uid];
     localStorage.setItem(HIDDEN, JSON.stringify(next));
     setHidden(next);
+    setOpen(null);
   };
+  const pick = (next: Tab, cat = '') => { setTab(next); setCategory(cat); setSeries(null); setDrawer(false); };
+  const send = (e: FormEvent) => {
+    e.preventDefault();
+    const value = reply.trim();
+    if (!value || !open) return;
+    setReply('');
+    void run((s) => s.addComment(open, getData().name || 'Tanpa nama', value));
+  };
+  const card = (p: Post) => (
+    <PostCard key={p.id} post={p} me={me} profile={feed!.profiles[p.uid]} likes={feed!.likes[p.id] ?? {}} replies={feed!.comments[p.id]?.length ?? 0}
+      saved={!!social?.saved.includes(p.id)} following={!!social?.follow.includes(p.uid)} run={run} onHide={hide}
+      onOpen={() => setOpen(p.id)} onSeries={() => { setOpen(null); setSeries({ uid: p.uid, name: p.series! }); }} />
+  );
+
+  if (opened && feed) {
+    const comments = feed.comments[opened.id] ?? [];
+    const name = feed.profiles[opened.uid]?.name || opened.name;
+    return (
+      <div className="page narrow sosmed">
+        <header className="sos-head"><button onClick={() => setOpen(null)} aria-label="Kembali"><ArrowLeft size={24} /></button><h1>Utas</h1><span /></header>
+        {card(opened)}
+        {comments.map((c) => (
+          <article className="thread reply" key={c.id}>
+            <div className="who"><Avatar name={c.name || '?'} photo={feed.profiles[c.uid]?.photo} /></div>
+            <div className="body">
+              <header>
+                <span><strong>{c.name}</strong> <small>{ago(c.at)}</small> {c.uid === opened.uid && <b className="maker">Pembuat</b>}</span>
+                {(c.uid === me || opened.uid === me) && <button onClick={() => confirm('Hapus balasan ini?') && void run((s) => s.deleteComment(opened.id, c.id))} aria-label="Hapus balasan"><X size={16} /></button>}
+              </header>
+              <p className="caption">{c.text}</p>
+              {c.uid !== me && <button className="answer" onClick={() => { setReply(`@${c.name} `); document.getElementById('balas')?.focus(); }}>Balas</button>}
+            </div>
+          </article>
+        ))}
+        {!comments.length && <p className="muted empty">Belum ada balasan.</p>}
+        <form className="ask reply-bar" onSubmit={send}>
+          <input id="balas" value={reply} maxLength={500} onChange={(e) => setReply(e.target.value)} placeholder={`Balas ke ${name}`} aria-label="Tulis balasan" />
+          <button className="send" disabled={!reply.trim()}>Kirim</button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="page narrow sosmed">
-      <header className="page-head">
-        <h1>{author ? 'Profil' : 'Sosmed'}</h1>
-        <button className="icon-btn" onClick={() => void load()} aria-label="Muat ulang"><RefreshCw size={20} /></button>
+      <header className="sos-head">
+        {author || series
+          ? <button onClick={() => (series ? setSeries(null) : history.back())} aria-label="Kembali"><ArrowLeft size={24} /></button>
+          : <button onClick={() => setDrawer(true)} aria-label="Menu Sosmed"><Menu size={24} /></button>}
+        <h1>{author ? 'Profil' : series ? series.name : tab === 'all' && !category ? 'Sosmed' : category || TABS[tab]}</h1>
+        {author || series
+          ? <button onClick={() => void load()} aria-label="Muat ulang"><RefreshCw size={22} /></button>
+          : <button onClick={() => setQuery(query === null ? '' : null)} aria-label="Cari"><Search size={23} /></button>}
       </header>
 
-      {author ? (
-        <section className="card person">
+      {drawer && (
+        <div className="drawer" onClick={() => setDrawer(false)}>
+          <nav onClick={(e) => e.stopPropagation()} aria-label="Menu Sosmed">
+            <h2>Kabar</h2>
+            <div className="tiles">
+              <button onClick={() => pick('liked')} aria-label="Disukai"><Heart size={22} /></button>
+              <button onClick={() => pick('saved')} aria-label="Tersimpan"><Bookmark size={22} /></button>
+            </div>
+            <div className="list">
+              {(['all', 'follow', 'video'] as const).map((t) => <button key={t} aria-current={tab === t && !category} onClick={() => pick(t)}>{TABS[t]}</button>)}
+              {CATEGORIES.map((c) => <button key={c} aria-current={category === c} onClick={() => pick('all', c)}>{c}</button>)}
+            </div>
+            <button className="link" onClick={() => { setDrawer(false); void load(); }}>Muat ulang</button>
+          </nav>
+        </div>
+      )}
+
+      {author && (
+        <section className="person">
           <div className="cover">{profile?.cover && <img src={profile.cover} alt="" />}</div>
           <Avatar name={authorName} photo={profile?.photo} />
           <h2>{authorName}</h2>
@@ -90,39 +177,32 @@ export function Sosmed({ author }: { author?: string }) {
           <p className="muted">{all.filter((p) => p.uid === author).length} unggahan</p>
           {author !== me && <button className={following ? 'follow on' : 'primary follow'} aria-pressed={following} onClick={() => toggleSocial('follow', author)}>{following ? 'Mengikuti' : 'Ikuti'}</button>}
         </section>
-      ) : !series && (
-        <>
-          <label className="find"><Search size={18} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari unggahan atau nama" aria-label="Cari" /></label>
-          <div className="segmented" role="group" aria-label="Tampilan">
-            {([['all', 'Untukmu'], ['follow', 'Mengikuti'], ['saved', 'Tersimpan'], ['video', 'Video']] as const).map(([id, label]) => (
-              <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
-            ))}
-          </div>
-          <div className="chips" role="group" aria-label="Kategori">
-            {['', ...CATEGORIES].map((c) => <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}>{c || 'Semua'}</button>)}
-          </div>
-        </>
       )}
 
-      {series && <button className="link back" onClick={() => setSeries(null)}><ArrowLeft size={18} /> Kembali. Seri: {series.name}</button>}
-      {!user && ready && <a className="card join" href="#/masuk">Masuk untuk mengunggah, menyukai, dan berkomentar.</a>}
-      {error && <p className="error" role="alert">Sosmed belum bisa dimuat. Periksa koneksi lalu ketuk muat ulang.</p>}
+      {query !== null && !author && !series && (
+        <label className="find"><Search size={18} /><input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari unggahan atau nama" aria-label="Cari" /></label>
+      )}
+      {!author && !series && !video && query === null && (
+        <button className="starter" onClick={() => (me ? setWriting(true) : (location.hash = '#/masuk'))}>
+          <Avatar name={data.name || '?'} photo={data.profile?.photo} />
+          <span><strong>{data.name || 'Tanpa nama'}</strong><small>{me ? 'Apa yang baru?' : 'Masuk untuk mengunggah, menyukai, dan membalas'}</small></span>
+        </button>
+      )}
+      {error && <p className="error" role="alert">Sosmed belum bisa dimuat. Periksa koneksi lalu muat ulang.</p>}
       {!feed && !error && <div className="card skeleton" aria-label="Memuat" />}
 
-      {feed && (video && !author && !series ? <Reels posts={list.filter((p) => p.kind === 'video')} /> : (
+      {feed && (video ? <Reels posts={list.filter((p) => p.kind === 'video')} /> : (
         <>
-          {list.map((p) => (
-            <PostCard key={p.id} post={p} me={me} profile={feed.profiles[p.uid]} likes={feed.likes[p.id] ?? {}} comments={feed.comments[p.id] ?? []}
-              saved={!!social?.saved.includes(p.id)} onSeries={() => setSeries({ uid: p.uid, name: p.series! })} onChange={() => void load()} onHide={hide} />
-          ))}
+          {list.map(card)}
           {!list.length && <p className="muted empty">{query && !author ? 'Tidak ada yang cocok dengan pencarian.'
-            : !author && tab === 'follow' ? 'Belum ada unggahan dari akun yang kamu ikuti. Buka profil seseorang lalu ketuk Ikuti.'
+            : !author && tab === 'follow' ? 'Belum ada unggahan dari akun yang kamu ikuti. Ketuk tanda + di foto seseorang.'
               : !author && tab === 'saved' ? 'Belum ada yang disimpan. Ketuk ikon pembatas buku pada unggahan.'
-                : 'Belum ada unggahan di sini. Jadilah yang pertama.'}</p>}
+                : !author && tab === 'liked' ? 'Belum ada yang kamu sukai.'
+                  : 'Belum ada unggahan di sini. Jadilah yang pertama.'}</p>}
         </>
       ))}
 
-      {user && !author && <button className="fab" onClick={() => setWriting(true)}><Plus size={22} /> Unggah</button>}
+      {user && !author && <button className="fab" onClick={() => setWriting(true)} aria-label="Utas baru"><Plus size={28} /></button>}
       {writing && <Composer category={category} onClose={() => setWriting(false)} onDone={() => { setWriting(false); void load(); }} />}
     </div>
   );

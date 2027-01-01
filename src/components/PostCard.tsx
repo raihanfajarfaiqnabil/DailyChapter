@@ -1,16 +1,16 @@
-import { useState, type FormEvent } from 'react';
-import { Bookmark, EyeOff, Flag, Heart, MessageCircle, Music, Rocket, Share2, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Bookmark, Heart, MessageCircle, MoreHorizontal, Music, Plus, Send } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { isNative } from '../lib/native';
 import { balance } from '../lib/rewards';
 import { BOOST } from '../lib/quota';
 import { buy, getData, toggleSocial } from '../lib/store';
-import type { Comment, Post, Profile } from '../lib/social';
+import type { Post, Profile } from '../lib/social';
 import { toast } from './Toaster';
 
 export const ago = (at: number) => {
   const m = Math.max(0, Math.round((Date.now() - at) / 60_000));
-  return m < 1 ? 'baru saja' : m < 60 ? `${m} mnt` : m < 1440 ? `${Math.floor(m / 60)} jam` : `${Math.floor(m / 1440)} hari`;
+  return m < 1 ? 'baru saja' : m < 60 ? `${m} menit` : m < 1440 ? `${Math.floor(m / 60)} jam` : `${Math.floor(m / 1440)} hari`;
 };
 
 export const Avatar = ({ name, photo }: { name: string; photo?: string }) =>
@@ -18,55 +18,41 @@ export const Avatar = ({ name, photo }: { name: string; photo?: string }) =>
 
 export const Media = ({ post }: { post: Post }) => (
   <>
+    {post.music && <div className="music"><Music size={15} /><audio controls preload="none" src={post.music} /></div>}
     {post.kind === 'image' && <img className="post-media" src={post.media} alt={post.caption.slice(0, 80) || 'Foto unggahan'} loading="lazy" />}
     {post.kind === 'video' && <video className="post-media" src={post.media} controls playsInline preload="metadata" />}
     {post.kind === 'audio' && <audio controls preload="none" src={post.media} />}
-    {post.music && <div className="music"><Music size={16} /><audio controls preload="none" src={post.music} /></div>}
   </>
 );
+
+export type Run = (action: (s: typeof import('../lib/social')) => Promise<unknown>, done?: string) => Promise<void>;
 
 interface Props {
   post: Post;
   me: string | null;
   profile?: Profile;
   likes: Record<string, boolean>;
-  comments: Comment[];
+  replies: number;
   saved: boolean;
+  following: boolean;
+  run: Run;
+  onOpen: () => void;
   onSeries: () => void;
-  onChange: () => void;
   onHide: (uid: string) => void;
 }
 
-export function PostCard({ post, me, profile, likes, comments, saved, onSeries, onChange, onHide }: Props) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
+export function PostCard({ post, me, profile, likes, replies, saved, following, run, onOpen, onSeries, onHide }: Props) {
+  const [menu, setMenu] = useState(false);
   const [liked, setLiked] = useState(!!(me && likes[me]));
   const mine = me === post.uid;
   const count = Object.keys(likes).filter((u) => u !== me).length + (liked ? 1 : 0);
   const name = profile?.name || post.name;
 
-  const run = async (action: (s: typeof import('../lib/social')) => Promise<unknown>, done?: string) => {
-    if (!me) return void (location.hash = '#/masuk');
-    try {
-      await action(await import('../lib/social'));
-      if (done) toast(done);
-      onChange();
-    } catch {
-      toast('Belum berhasil. Periksa koneksi.');
-    }
-  };
   const like = async () => {
     if (!me) return void (location.hash = '#/masuk');
     setLiked(!liked);
     navigator.vibrate?.(15);
     await (await import('../lib/social')).setLike(post.id, !liked).catch(() => setLiked(liked));
-  };
-  const send = (e: FormEvent) => {
-    e.preventDefault();
-    const value = text.trim();
-    if (!value) return;
-    setText('');
-    void run((s) => s.addComment(post.id, getData().name || 'Tanpa nama', value));
   };
   const boost = () => {
     if (balance(getData()) < BOOST.cost) return toast(`Perlu ${BOOST.cost} poin untuk promosi.`);
@@ -89,48 +75,41 @@ export function PostCard({ post, me, profile, likes, comments, saved, onSeries, 
   };
 
   return (
-    <article className="card post">
-      <header>
-        <a href={`#/orang/${post.uid}`} className="author">
-          <Avatar name={name} photo={profile?.photo || post.photo} />
-          <span><strong>{name}</strong><small>{ago(post.at)}</small></span>
-        </a>
-        <span className="chip">{(post.boostUntil ?? 0) > Date.now() ? 'Dipromosikan' : post.category}</span>
-      </header>
-      {post.series && <button className="series" onClick={onSeries}>{post.series}{post.episode ? `, episode ${post.episode}` : ''}</button>}
-      {post.caption && <p className="caption">{post.caption}</p>}
-      <Media post={post} />
-      <footer>
-        <button className={liked ? 'liked' : ''} onClick={() => void like()} aria-pressed={liked} aria-label="Suka"><Heart size={20} key={String(liked)} />{count || ''}</button>
-        <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Komentar"><MessageCircle size={20} />{comments.length || ''}</button>
-        <button onClick={() => void share()} aria-label="Bagikan"><Share2 size={20} /></button>
-        <button className={saved ? 'liked' : ''} onClick={() => toggleSocial('saved', post.id)} aria-pressed={saved} aria-label="Simpan"><Bookmark size={20} fill={saved ? 'currentColor' : 'none'} /></button>
-        <span />
-        {mine ? (
-          <>
-            <button onClick={boost} aria-label="Promosikan"><Rocket size={20} /></button>
-            <button onClick={() => confirm('Hapus unggahan ini?') && void run((s) => s.deletePost(post.id), 'Dihapus.')} aria-label="Hapus"><Trash2 size={20} /></button>
-          </>
-        ) : (
-          <>
-            <button onClick={() => confirm('Sembunyikan semua unggahan dari akun ini di HP-mu?') && onHide(post.uid)} aria-label="Sembunyikan akun"><EyeOff size={20} /></button>
-            <button onClick={() => confirm('Laporkan unggahan ini sebagai tidak pantas?') && void run((s) => s.report(post.id), 'Terima kasih, sudah dilaporkan.')} aria-label="Laporkan"><Flag size={20} /></button>
-          </>
+    <article className="thread">
+      <div className="who">
+        <a href={`#/orang/${post.uid}`} aria-label={`Profil ${name}`}><Avatar name={name} photo={profile?.photo || post.photo} /></a>
+        {!mine && !following && <button onClick={() => toggleSocial('follow', post.uid)} aria-label={`Ikuti ${name}`}><Plus size={13} strokeWidth={3} /></button>}
+      </div>
+      <div className="body">
+        <header>
+          <span><a href={`#/orang/${post.uid}`}><strong>{name}</strong></a> <em>› {(post.boostUntil ?? 0) > Date.now() ? 'Dipromosikan' : post.category}</em> <small>{ago(post.at)}</small></span>
+          <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Lainnya"><MoreHorizontal size={20} /></button>
+        </header>
+        {menu && (
+          <div className="post-menu">
+            {mine ? (
+              <>
+                <button onClick={boost}>Promosikan ({BOOST.cost} poin)</button>
+                <button className="danger" onClick={() => confirm('Hapus unggahan ini?') && void run((s) => s.deletePost(post.id), 'Dihapus.')}>Hapus</button>
+              </>
+            ) : (
+              <>
+                <button onClick={() => confirm('Sembunyikan semua unggahan dari akun ini di HP-mu?') && onHide(post.uid)}>Sembunyikan akun</button>
+                <button className="danger" onClick={() => confirm('Laporkan unggahan ini sebagai tidak pantas?') && void run((s) => s.report(post.id), 'Terima kasih, sudah dilaporkan.')}>Laporkan</button>
+              </>
+            )}
+          </div>
         )}
-      </footer>
-      {open && (
-        <div className="comments">
-          {comments.map((c) => (
-            <p key={c.id}><strong>{c.name}</strong> {c.text}
-              {(c.uid === me || mine) && <button className="link" onClick={() => void run((s) => s.deleteComment(post.id, c.id))}>Hapus</button>}
-            </p>
-          ))}
-          <form onSubmit={send}>
-            <input value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="Tulis komentar" aria-label="Tulis komentar" />
-            <button className="primary">Kirim</button>
-          </form>
-        </div>
-      )}
+        {post.series && <button className="series" onClick={onSeries}>{post.series}{post.episode ? `, episode ${post.episode}` : ''}</button>}
+        {post.caption && <p className="caption" onClick={onOpen}>{post.caption}</p>}
+        <Media post={post} />
+        <footer>
+          <button className={liked ? 'liked' : ''} onClick={() => void like()} aria-pressed={liked} aria-label="Suka"><Heart size={20} key={String(liked)} />{count || ''}</button>
+          <button onClick={onOpen} aria-label="Komentar"><MessageCircle size={20} />{replies || ''}</button>
+          <button onClick={() => void share()} aria-label="Bagikan"><Send size={19} /></button>
+          <button onClick={() => toggleSocial('saved', post.id)} aria-pressed={saved} aria-label="Simpan"><Bookmark size={20} fill={saved ? 'currentColor' : 'none'} /></button>
+        </footer>
+      </div>
     </article>
   );
 }
