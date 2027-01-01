@@ -1,4 +1,5 @@
-import { DAY_SHORT, daysBetween, toKey } from './date';
+import { cleanDays } from './pmo';
+import { DAY_SHORT, toKey } from './date';
 import { balance } from './rewards';
 import { schoolItems } from './school';
 import { daySummary, dayStreak, isActiveOn, streak, getLog } from './stats';
@@ -25,7 +26,7 @@ export const progressSummary = (data: Data, today = toKey(new Date())) => {
   const names = { pmo: 'PMO', rokok: 'merokok', judol: 'judi online' } as const;
   section('Target berhenti:', (Object.keys(names) as (keyof typeof names)[]).flatMap((k) => {
     const stop = data.stops?.[k];
-    return stop?.start ? [`${names[k]}: sudah ${Math.max(0, daysBetween(stop.start, today))} hari, terpeleset ${stop.slips} kali`] : [];
+    return stop?.start ? [`${names[k]}: ${stop.mode === 'belum' ? 'belum berhenti, berturut-turut tidak melakukan' : stop.mode === 'tidak' ? 'memang tidak melakukan, tercatat' : 'sudah'} ${cleanDays(stop, today)} hari, terpeleset ${stop.slips} kali`] : [];
   }));
   section('Tugas belum selesai:', Object.values(data.tasks ?? {}).filter((t) => !t.done && !t.gone).slice(0, 8).map((t) => `${t.text.slice(0, 60)} (${t.date})`));
   section('Tenggat:', schoolItems(data, 'due').filter(([, x]) => !x.done).slice(0, 6).map(([, x]) => `${x.title.slice(0, 60)} (${x.due})`));

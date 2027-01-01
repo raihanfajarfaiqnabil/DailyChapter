@@ -1,17 +1,18 @@
 import { AiEntry } from '../components/AiEntry';
 import { useEffect, useState } from 'react';
-import { StartDate, StopTools } from '../components/Stop';
+import { DailyCheck, ModePick, StartDate, StopTools, type Mode } from '../components/Stop';
 import { saveStop, useData } from '../lib/store';
 import type { Stop } from '../lib/types';
 import { Doa } from '../components/Doa';
 import { DOA_PMO } from '../lib/doa';
-import { cleanDays, MILESTONES, slip } from '../lib/pmo';
+import { check, cleanDays, MILESTONES } from '../lib/pmo';
 
 const URGE = ['Baca istighfar: Astaghfirullah.', 'Baca QS. Ar-Ra’d ayat 28 di bawah.', 'Ambil wudhu.', 'Jauhkan HP dari jangkauan.', 'Berjalan atau bergerak 10 sampai 15 menit.'];
 
 export function Pmo({ today }: { today: string }) {
   const state = useData().stops?.pmo;
   const [since, setSince] = useState(today);
+  const [mode, setMode] = useState<Mode>('sudah');
   const [left, setLeft] = useState(0);
   useEffect(() => {
     if (!left) return;
@@ -25,9 +26,10 @@ export function Pmo({ today }: { today: string }) {
       <header className="page-head"><h1>Stop PMO</h1></header>
       <AiEntry topic="pmo" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita apa yang biasanya jadi pemicunya" />
       <section className="card">
-        <p>Hitung hari bersihmu. Sudah mulai dari kemarin atau lebih lama? Mundurkan tanggalnya. Tersimpan di akunmu tanpa enkripsi.</p>
-        <StartDate value={since} today={today} onChange={setSince} />
-        <button className="primary" onClick={() => save({ start: since, best: 0, slips: 0, reason: '' })}>Mulai hitung</button>
+        <p>Hitung hari bersihmu. Pilih posisimu sekarang. Tersimpan di akunmu tanpa enkripsi.</p>
+        <ModePick verb="PMO" value={mode} onChange={setMode} />
+        {mode === 'sudah' && <StartDate value={since} today={today} onChange={setSince} />}
+        <button className="primary" onClick={() => save({ start: mode === 'sudah' ? since : today, mode: mode === 'sudah' ? undefined : mode, best: 0, slips: 0, reason: '' })}>Mulai catat</button>
       </section>
     </div>
   );
@@ -38,6 +40,9 @@ export function Pmo({ today }: { today: string }) {
     <div className="page narrow">
       <header className="page-head"><h1>Stop PMO</h1></header>
       <AiEntry topic="pmo" title="Ngobrol dengan coach" sub="Bahas pemicu dan langkah berikutnya" hint="Cerita apa yang biasanya jadi pemicunya" />
+      <DailyCheck verb="PMO" answer={state.log?.[today]} mode={state.mode} onAnswer={(ok) => save(check(state, today, ok))}
+        onMode={(m) => save({ ...state, mode: m, start: m ? state.start : today })} />
+
       <section className="card pmo-count">
         <strong>{days}</strong>
         <p>hari bersih</p>
@@ -46,7 +51,7 @@ export function Pmo({ today }: { today: string }) {
         <ul>{MILESTONES.map((m) => <li key={m} className={Math.max(state.best, days) >= m ? 'on' : ''}>{m}</li>)}</ul>
       </section>
 
-      <StopTools start={state.start} today={today} days={days} text="bersih dari PMO" onStart={(start) => save({ ...state, start })} />
+      <StopTools start={state.start} today={today} days={days} text="bersih dari PMO" onStart={state.mode === 'belum' ? undefined : (start) => save({ ...state, start })} />
 
       <section className="card">
         <h2>Lagi ada dorongan?</h2>
@@ -67,7 +72,7 @@ export function Pmo({ today }: { today: string }) {
         <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Tulis untuk dibaca saat berat" onChange={(e) => save({ ...state, reason: e.target.value })} />
       </section>
 
-      <button className="secondary" onClick={() => confirm('Catat terpeleset dan mulai hitung lagi dari hari ini?') && save(slip(state, today))}>Aku terpeleset</button>
+      <button className="secondary" onClick={() => confirm('Catat terpeleset dan mulai hitung lagi dari hari ini?') && save(check(state, today, false))}>Aku terpeleset</button>
       <p className="muted">Satu kali gagal bukan alasan menyerah: kembali bertobat dan lanjutkan. Rekor terbaikmu tetap tersimpan. Kalau terasa sangat sulit dikendalikan atau mengganggu hidupmu, psikolog atau konselor bisa membantu.</p>
     </div>
   );

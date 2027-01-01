@@ -94,6 +94,10 @@ export interface Stop {
   sticks?: number;
   cost?: number;
   done?: number[];
+  /** Tanpa mode = sudah berhenti. */
+  mode?: 'belum' | 'tidak';
+  /** Jawaban harian: 1 = tidak melakukan, 0 = melakukan. */
+  log?: Record<string, 0 | 1>;
   at: number;
 }
 

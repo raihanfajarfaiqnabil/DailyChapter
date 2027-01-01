@@ -1,13 +1,13 @@
 import { AiEntry } from '../components/AiEntry';
 import { useState } from 'react';
-import { StartDate, StopTools } from '../components/Stop';
+import { DailyCheck, ModePick, StartDate, StopTools, type Mode } from '../components/Stop';
 import { saveStop, useData } from '../lib/store';
 import type { Stop } from '../lib/types';
 import { Doa } from '../components/Doa';
 import { toast } from '../components/Toaster';
 import { parseAmount, rupiah } from '../lib/daily';
 import { DOA_JUDOL } from '../lib/doa';
-import { cleanDays, MILESTONES, slip } from '../lib/pmo';
+import { check, cleanDays, MILESTONES } from '../lib/pmo';
 
 const ACTIONS = [
   'Hapus semua aplikasi dan bookmark situs slot.',
@@ -21,6 +21,7 @@ const ACTIONS = [
 export function Judol({ today }: { today: string }) {
   const state = useData().stops?.judol;
   const [since, setSince] = useState(today);
+  const [mode, setMode] = useState<Mode>('sudah');
   const [cost, setCost] = useState('');
   const save = (s: Omit<Stop, 'at'>) => saveStop('judol', s);
   const header = <>
@@ -35,12 +36,13 @@ export function Judol({ today }: { today: string }) {
         e.preventDefault();
         const value = cost.trim() ? parseAmount(cost) : 0;
         if (value === null) return toast('Jumlahnya belum terbaca. Contoh: 50rb.');
-        save({ start: since, best: 0, slips: 0, reason: '', cost: value, done: [] });
+        save({ start: mode === 'sudah' ? since : today, mode: mode === 'sudah' ? undefined : mode, best: 0, slips: 0, reason: '', cost: value, done: [] });
       }}>
         <p>Tersimpan di akunmu tanpa enkripsi.</p>
-        <StartDate value={since} today={today} onChange={setSince} />
+        <ModePick verb="main judol" value={mode} onChange={setMode} />
+        {mode === 'sudah' && <StartDate value={since} today={today} onChange={setSince} />}
         <label>Rata-rata deposit per hari (boleh kosong)<input value={cost} onChange={(e) => setCost(e.target.value)} placeholder="50rb" /></label>
-        <button className="primary">Mulai hitung, 0 deposit</button>
+        <button className="primary">Mulai catat</button>
       </form>
       <Doa list={DOA_JUDOL} />
     </div>
@@ -51,6 +53,9 @@ export function Judol({ today }: { today: string }) {
   return (
     <div className="page narrow">
       {header}
+      <DailyCheck verb="main judol" answer={state.log?.[today]} mode={state.mode} onAnswer={(ok) => save(check(state, today, ok))}
+        onMode={(m) => save({ ...state, mode: m, start: m ? state.start : today })} />
+
       <section className="card pmo-count">
         <strong>{days}</strong>
         <p>hari tanpa judi, 0 deposit</p>
@@ -61,7 +66,7 @@ export function Judol({ today }: { today: string }) {
         )}
       </section>
 
-      <StopTools start={state.start} today={today} days={days} text="tanpa judi, 0 deposit" onStart={(start) => save({ ...state, start })} />
+      <StopTools start={state.start} today={today} days={days} text="tanpa judi, 0 deposit" onStart={state.mode === 'belum' ? undefined : (start) => save({ ...state, start })} />
 
       <section className="card">
         <h2>Lagi ingin main?</h2>
@@ -87,7 +92,7 @@ export function Judol({ today }: { today: string }) {
         <textarea rows={3} maxLength={500} value={state.reason} aria-label="Alasanku berhenti" placeholder="Tambahkan alasanmu sendiri" onChange={(e) => save({ ...state, reason: e.target.value })} />
       </section>
 
-      <button className="secondary wide" onClick={() => confirm('Catat bermain lagi dan mulai hitung dari hari ini?') && save(slip(state, today))}>Aku bermain lagi</button>
+      <button className="secondary wide" onClick={() => confirm('Catat bermain lagi dan mulai hitung dari hari ini?') && save(check(state, today, false))}>Aku bermain lagi</button>
       <p className="muted">Gagal sekali bukan alasan menyerah. Kalau sudah berutang atau sulit berhenti, ceritakan pada keluarga, dan psikolog atau konselor bisa membantu.</p>
     </div>
   );
