@@ -1,10 +1,14 @@
 package app.dailychapter;
 
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.Settings;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -27,6 +31,13 @@ public class BlockerPlugin extends Plugin {
             if (mine.equals(ComponentName.unflattenFromString(s))) granted = true;
         }
         JSObject out = new JSObject();
+        String dns = "";
+        if (Build.VERSION.SDK_INT >= 28) {
+            ConnectivityManager net = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            LinkProperties link = net.getLinkProperties(net.getActiveNetwork());
+            if (link != null && link.getPrivateDnsServerName() != null) dns = link.getPrivateDnsServerName();
+        }
+        out.put("dns", dns);
         out.put("granted", granted);
         out.put("config", BlockConfig.prefs(getContext()).getString("config", ""));
         call.resolve(out);
@@ -41,6 +52,17 @@ public class BlockerPlugin extends Plugin {
     @PluginMethod
     public void saveStudy(PluginCall call) {
         BlockConfig.prefs(getContext()).edit().putString("study", call.getString("study", "")).apply();
+        call.resolve();
+    }
+
+    /** Halaman DNS pribadi tidak punya pintu resmi; bila tidak ada, buka setelan jaringan. */
+    @PluginMethod
+    public void openDnsSettings(PluginCall call) {
+        try {
+            getContext().startActivity(new Intent("android.settings.PRIVATE_DNS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            getContext().startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
         call.resolve();
     }
 

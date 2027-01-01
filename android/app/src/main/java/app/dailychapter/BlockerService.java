@@ -58,7 +58,9 @@ public class BlockerService extends AccessibilityService {
         }
         boolean studying = study.active();
         boolean over = overTimeLimit();
-        if (!studying && !over && !config.active()) return;
+        boolean active = over || config.active();
+        boolean filtering = config.adult || config.gambling;
+        if (!studying && !active && !filtering) return;
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
         boolean known = root != null && root.getPackageName() != null;
@@ -68,12 +70,12 @@ public class BlockerService extends AccessibilityService {
         if (!known && event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
 
         if (studying && study.blocks(this, pkg)) {
-            block(pkg, null, false, true);
+            block(pkg, null, false, true, null);
             return;
         }
-        if (!over && !config.active()) return;
+        if (!active && !filtering) return;
 
-        if (config.apps.contains(pkg)) {
+        if (active && config.apps.contains(pkg)) {
             block(pkg, null, over);
             return;
         }
@@ -85,8 +87,13 @@ public class BlockerService extends AccessibilityService {
         AccessibilityNodeInfo node = nodes.get(0);
         // Jangan bereaksi saat pengguna masih mengetik.
         if (node.isFocused() || node.getText() == null) return;
-        String host = BlockRules.host(node.getText().toString());
-        if (host != null && SystemClock.elapsedRealtime() > BlockedActivity.graceUntil && config.blocksSite(host)) block(pkg, host, over);
+        if (SystemClock.elapsedRealtime() <= BlockedActivity.graceUntil) return;
+        String text = node.getText().toString();
+        String host = BlockRules.host(text);
+        if (config.adult && ((host != null && BlockRules.adult(host)) || BlockRules.adultSearch(text)))
+            block(pkg, host != null ? host : "Pencarian ini", over, false, "adult");
+        else if (host != null && config.gambling && BlockRules.gambling(host)) block(pkg, host, over, false, "gambling");
+        else if (host != null && active && config.blocksSite(host)) block(pkg, host, over);
     }
 
     /** Dihitung ulang paling sering tiap 30 detik agar ringan. */
@@ -123,10 +130,10 @@ public class BlockerService extends AccessibilityService {
     }
 
     private void block(String pkg, String site, boolean limit) {
-        block(pkg, site, limit, false);
+        block(pkg, site, limit, false, null);
     }
 
-    private void block(String pkg, String site, boolean limit, boolean studying) {
+    private void block(String pkg, String site, boolean limit, boolean studying, String reason) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastBlock < 1200) return;
         lastBlock = now;
@@ -136,7 +143,8 @@ public class BlockerService extends AccessibilityService {
             .putExtra("pkg", pkg)
             .putExtra("site", site)
             .putExtra("limit", limit)
-            .putExtra("study", studying));
+            .putExtra("study", studying)
+            .putExtra("reason", reason));
         // Sebagian HP menolak layar dari latar belakang; kalau tidak muncul, kembali ke layar utama.
         handler.postDelayed(() -> {
             if (BlockedActivity.shownAt < now) performGlobalAction(GLOBAL_ACTION_HOME);

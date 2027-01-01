@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Lock, X } from 'lucide-react';
+import { Check, Lock, X } from 'lucide-react';
+import { Mascot } from '../components/Mascot';
 import { toast } from '../components/Toaster';
-import { Blocker, EMPTY, readConfig, toDomain, type App, type BlockConfig, type UsageToday } from '../lib/block';
+import { Blocker, EMPTY, readConfig, SAFE_DNS, SOCIAL_APPS, toDomain, type App, type BlockConfig, type UsageToday } from '../lib/block';
 import { duration } from '../lib/sleep';
 import { isNative } from '../lib/native';
 import { DOWNLOAD_PAGE } from '../lib/update';
@@ -14,6 +15,7 @@ export function Block() {
   const [apps, setApps] = useState<App[]>([]);
   const [find, setFind] = useState('');
   const [site, setSite] = useState('');
+  const [dns, setDns] = useState('');
   const [failed, setFailed] = useState(false);
   const [usage, setUsage] = useState<UsageToday | null>(null);
 
@@ -21,6 +23,7 @@ export function Block() {
     try {
       const s = await Blocker.status();
       setGranted(s.granted);
+      setDns(s.dns ?? '');
       setConfig(readConfig(s.config));
       setUsage(await Blocker.usage().catch(() => null));
       setApps((await Blocker.listApps()).apps.sort((a, b) => a.name.localeCompare(b.name)));
@@ -36,6 +39,7 @@ export function Block() {
     return () => document.removeEventListener('visibilitychange', back);
   }, [load]);
 
+  const copyDns = () => void navigator.clipboard.writeText(SAFE_DNS).then(() => toast('Tersalin. Tempel di kolom DNS pribadi.'), () => toast('Salin manual alamatnya ya.'));
   const header = <header className="page-head"><h1>Layar & blokir</h1></header>;
   if (!isNative || failed) return (
     <div className="page narrow">
@@ -43,6 +47,12 @@ export function Block() {
       <section className="card">
         <p>{failed ? 'Perbarui aplikasi untuk memakai fitur ini.' : 'Blokir aplikasi dan situs hanya bisa di aplikasi Android. Browser tidak diizinkan mengatur aplikasi lain.'}</p>
         <a className="primary" href={DOWNLOAD_PAGE}>Unduh aplikasi Android</a>
+      </section>
+      <section className="card">
+        <h2>Filter 18+ tanpa aplikasi</h2>
+        <p>Di Android: buka Setelan, cari "DNS pribadi", pilih nama host, lalu isi:</p>
+        <p><code>{SAFE_DNS}</code></p>
+        <button className="secondary" onClick={copyDns}>Salin alamatnya</button>
       </section>
     </div>
   );
@@ -66,21 +76,58 @@ export function Block() {
       save({ on: true, lockUntil: Date.now() + minutes * 60_000 });
     }
   };
+  const safeDns = dns === SAFE_DNS;
+  const social = apps.filter((a) => SOCIAL_APPS.includes(a.id)).map((a) => a.id);
+  const shielded = granted && config.adult && config.gambling;
+  const protect = () => {
+    save({ adult: true, gambling: true });
+    if (!granted) void Blocker.openSettings();
+    else if (!safeDns) toast('Sudah aktif. Lanjut langkah 2 biar lebih kuat.');
+  };
+  const focus = () => {
+    if (!social.length) return toast('Tidak ada aplikasi media sosial yang terdeteksi.');
+    save({ apps: [...new Set([...config.apps, ...social])], on: true, from: '', to: '' });
+    toast(`${social.length} aplikasi media sosial ditutup.`);
+    if (!granted) void Blocker.openSettings();
+  };
   const shown = apps
     .filter((a) => a.name.toLowerCase().includes(find.toLowerCase()))
     .sort((a, b) => Number(config.apps.includes(b.id)) - Number(config.apps.includes(a.id)));
 
   // Setelan yang tidak akan berefek, supaya tidak terlihat seperti rusak.
   const chosen = config.apps.length + config.sites.length > 0;
-  const filters = chosen || config.adult || config.gambling;
+  const filters = config.adult || config.gambling;
   const warnings: { text: string; action?: string; run?: () => void }[] = [];
-  if (filters && !config.on && !locked && !config.limitMinutes) warnings.push({ text: 'Pilihanmu belum diblokir karena "Blokir aktif" masih mati.', action: 'Aktifkan blokir', run: () => save({ on: true }) });
-  if ((config.on && !filters) || (config.limitMinutes > 0 && !chosen)) warnings.push({ text: 'Belum ada aplikasi atau situs yang dipilih di bawah, jadi tidak ada yang diblokir.' });
+  if (chosen && !config.on && !locked && !config.limitMinutes) warnings.push({ text: 'Pilihanmu belum diblokir karena "Blokir aktif" masih mati.', action: 'Aktifkan blokir', run: () => save({ on: true }) });
+  if ((config.on && !chosen && !filters) || (config.limitMinutes > 0 && !chosen)) warnings.push({ text: 'Belum ada aplikasi atau situs yang dipilih di bawah, jadi tidak ada yang diblokir.' });
   if (config.limitMinutes > 0 && usage && !usage.granted) warnings.push({ text: 'Batas waktu layar butuh izin Akses penggunaan.', action: 'Berikan izin', run: () => void Blocker.openUsageSettings() });
 
   return (
     <div className="page narrow">
       {header}
+
+      <section className={`card shield ${shielded ? 'on' : ''}`}>
+        <Mascot />
+        <h2>{shielded ? (safeDns ? 'Kamu terlindungi penuh' : 'Terlindungi, tinggal 1 langkah lagi') : 'Yuk, pasang pelindung'}</h2>
+        <p>Blokir situs 18+, pencarian porno, dan judi online.</p>
+        {!shielded && <button className="primary" onClick={protect}>Lindungi aku</button>}
+        <ol className="steps3">
+          <li className={shielded ? 'done' : ''}>
+            <span>{shielded ? <Check size={16} /> : 1}</span>
+            <div><b>Izin blokir</b><small>{granted ? 'Sudah menyala.' : 'Ketuk Lindungi aku, pilih DailyChapter Blokir, lalu nyalakan.'}</small></div>
+          </li>
+          <li className={safeDns ? 'done' : ''}>
+            <span>{safeDns ? <Check size={16} /> : 2}</span>
+            <div>
+              <b>Filter seluruh HP</b>
+              <small>{safeDns ? 'DNS aman aktif di semua browser dan aplikasi.' : 'Salin alamat, buka DNS pribadi, pilih nama host, tempel, simpan.'}</small>
+              {!safeDns && <div className="chips"><button onClick={copyDns}>Salin alamat</button><button onClick={() => { copyDns(); void Blocker.openDnsSettings(); }}>Buka DNS pribadi</button></div>}
+            </div>
+          </li>
+        </ol>
+        <button className="secondary" onClick={focus}>Mode fokus: tutup semua media sosial</button>
+        <small>Yang disaring adalah situs dan pencarian. Foto atau video di dalam aplikasi seperti Instagram dan TikTok belum bisa disensor satu per satu.</small>
+      </section>
 
       {!granted && (
         <section className="card">
@@ -137,6 +184,8 @@ export function Block() {
         <p className="muted">Batas waktu habis: aplikasi dan situs pilihanmu diblokir sampai besok. Batas video habis: geser video berikutnya langsung ditutup.</p>
       </section>
 
+      <details className="manual">
+        <summary>Atur sendiri (jam, situs, aplikasi)</summary>
       <section className="card">
         <label className="switch"><input type="checkbox" checked={config.on || locked} disabled={locked} onChange={(e) => save({ on: e.target.checked })} /> Blokir aktif</label>
         <div className="times">
@@ -186,6 +235,7 @@ export function Block() {
           ))}
         </ul>
       </section>
+      </details>
     </div>
   );
 }

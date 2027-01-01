@@ -1054,3 +1054,26 @@ body::before { content: ''; position: fixed; z-index: 5; top: 0; left: 0; right:
 .daily-check button.no[aria-pressed='true'] { border-color: var(--ink); }
 
 .card.warn { border: 2px solid var(--danger); }
+
+/* Layar & blokir */
+.shield { display: grid; gap: 12px; justify-items: stretch; text-align: center; }
+.shield .mascot { justify-self: center; animation: bob 1.8s ease-in-out infinite alternate; }
+.shield.on { border: 2px solid var(--pine); }
+.shield > small { color: var(--muted); }
+@keyframes bob { to { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .shield .mascot { animation: none; } }
+.steps3 { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; text-align: left; }
+.steps3 li { display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: var(--soft); }
+.steps3 li > span { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--leaf); font-weight: 700; }
+.steps3 li.done > span { background: var(--pine); color: var(--on-pine); }
+.steps3 li > div { display: grid; gap: 4px; min-width: 0; }
+.steps3 small { color: var(--muted); }
+.manual > summary { cursor: pointer; padding: 14px 16px; border-radius: 16px; background: var(--soft); font-weight: 700; margin-bottom: 14px; }
+code { overflow-wrap: anywhere; user-select: all; }
+/* Menu samping berhenti di atas menu bawah; isi tidak tembus ke tombol navigasi HP */
+.drawer { bottom: calc(var(--bottom) + 90px); }
+.drawer nav { padding-bottom: 28px; border-bottom-right-radius: 24px; }
+body::before, body::after { content: ''; position: fixed; z-index: 1000; left: 0; right: 0; background: var(--paper); pointer-events: none; }
+body::before { top: 0; height: var(--top); }
+body::after { bottom: 0; height: var(--bottom); }
+@media (min-width: 860px) { .drawer { bottom: 0; } .drawer nav { border-radius: 0; } }

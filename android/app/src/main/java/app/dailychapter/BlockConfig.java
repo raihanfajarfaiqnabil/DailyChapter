@@ -61,9 +61,8 @@ final class BlockConfig {
         return on && BlockRules.inWindow(now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE), from, to);
     }
 
+    /** Situs pilihan sendiri; filter dewasa dan judi diperiksa terpisah karena berlaku sepanjang waktu. */
     boolean blocksSite(String host) {
-        if (adult && BlockRules.adult(host)) return true;
-        if (gambling && BlockRules.gambling(host)) return true;
         for (String s : sites) if (BlockRules.siteMatches(host, s)) return true;
         return false;
     }

@@ -18,7 +18,8 @@ export const EMPTY: BlockConfig = { on: false, adult: false, gambling: false, ap
 export interface UsageToday { granted: boolean; total: number; videos: number; apps: { id: string; name: string; ms: number }[] }
 
 export const Blocker = registerPlugin<{
-  status(): Promise<{ granted: boolean; config: string }>;
+  status(): Promise<{ granted: boolean; config: string; dns?: string }>;
+  openDnsSettings(): Promise<void>;
   save(o: { config: string }): Promise<void>;
   saveStudy(o: { study: string }): Promise<void>;
   openSettings(): Promise<void>;
@@ -27,6 +28,10 @@ export const Blocker = registerPlugin<{
   openUsageSettings(): Promise<void>;
   listApps(): Promise<{ apps: App[] }>;
 }>('Blocker');
+
+/** Filter keluarga gratis CleanBrowsing: memblokir situs dewasa dan memaksa pencarian aman. */
+export const SAFE_DNS = 'family-filter-dns.cleanbrowsing.org';
+export const SOCIAL_APPS = ['com.instagram.android', 'com.zhiliaoapp.musically', 'com.ss.android.ugc.trill', 'com.google.android.youtube', 'com.facebook.katana', 'com.twitter.android', 'com.snapchat.android', 'com.instagram.barcelona'];
 
 export const readConfig = (raw: string): BlockConfig => {
   try {
